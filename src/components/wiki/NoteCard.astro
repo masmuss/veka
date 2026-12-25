@@ -7,6 +7,7 @@ import {
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import type { GrowthStage } from "@/lib/wiki/types";
+import GrowthStageBadge from "./GrowthStageBadge.astro";
 
 interface Props {
   id: string;
@@ -33,9 +34,7 @@ const href = id === "index" ? "/wiki/" : `/wiki/${id}/`;
       )
     }
     <CardFooter class="flex items-center gap-2">
-      <Badge variant="secondary" class="text-[11px] leading-none">
-        {growthStage}
-      </Badge>
+      <GrowthStageBadge stage={growthStage} />
       {
         isPinned && (
           <Badge variant="outline" class="text-[11px] leading-none">
