@@ -56,9 +56,9 @@ const tocHeadings = headings.filter((h) => h.depth > 1 && h.depth <= 4);
 >
   <div class="min-h-screen bg-background text-foreground">
     <div
-      class="grid grid-cols-1 md:grid-cols-[0.5fr_1fr_250px] max-w-10/12 md:gap-8 lg:gap-16 mx-auto px-4 relative md:pb-12 lg:pb-20"
+      class="relative mx-auto grid w-full max-w-7xl grid-cols-1 gap-8 px-4 pb-12 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-10 xl:grid-cols-[220px_minmax(0,1fr)_240px] xl:pb-20"
     >
-      <aside class="hidden md:block">
+      <aside class="hidden lg:block">
         <WikiSidebarLeft />
       </aside>
 
@@ -111,7 +111,7 @@ const tocHeadings = headings.filter((h) => h.depth > 1 && h.depth <= 4);
         }
         {
           tocHeadings.length > 0 && (
-            <details class="fixed bottom-4 right-4 z-40 w-64 max-w-[calc(100vw-2rem)] rounded-lg border border-border bg-background shadow-lg md:hidden">
+            <details class="fixed bottom-4 right-4 z-40 w-64 max-w-[calc(100vw-2rem)] rounded-lg border border-border bg-background shadow-lg xl:hidden">
               <summary class="flex cursor-pointer list-none items-center justify-between px-4 py-2.5 text-xs font-semibold uppercase tracking-widest text-muted-foreground [&::-webkit-details-marker]:hidden">
                 On this page
                 <span aria-hidden="true" class="text-base leading-none">
@@ -140,13 +140,13 @@ const tocHeadings = headings.filter((h) => h.depth > 1 && h.depth <= 4);
         }
       </main>
 
-      <aside class="hidden md:block">
+      <aside class="hidden xl:block">
         <WikiSidebarRight headings={headings} {tags} />
       </aside>
     </div>
 
     <!-- Mobile nav drawer -->
-    <div id="mobile-nav" class="fixed inset-0 z-50 md:hidden" inert>
+    <div id="mobile-nav" class="fixed inset-0 z-50 lg:hidden" inert>
       <div
         id="mobile-nav-backdrop"
         class="fixed inset-0 bg-black/30 backdrop-blur-sm"
