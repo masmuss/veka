@@ -15,6 +15,7 @@ import {
 } from "./src/lib/wiki/wiki-link-resolver.ts";
 import { remarkCustomSyntax } from "./src/lib/wiki/remark-custom-syntax.mjs";
 import { remarkStripContentH1 } from "./src/lib/wiki/remark-strip-h1.mjs";
+import { rehypeLazyImages } from "./src/lib/wiki/rehype-lazy-images.mjs";
 import { remarkAlert } from "remark-github-blockquote-alert";
 import { remarkDefinitionList } from "remark-definition-list";
 import mdx from "@astrojs/mdx";
@@ -71,7 +72,7 @@ export default defineConfig({
         remarkCustomSyntax,
         remarkAlert,
       ],
-      rehypePlugins: [rehypeKatex],
+      rehypePlugins: [rehypeKatex, rehypeLazyImages],
     }),
     shikiConfig: {
       themes: {

@@ -1,7 +1,7 @@
 ---
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import GrowthStageBadge from "./GrowthStageBadge.astro";
 import WikiBreadcrumbs from "./WikiBreadcrumbs.astro";
 import type { Breadcrumb as BreadcrumbType } from "@/lib/wiki/generate-breadcrumbs";
 import type { GrowthStage } from "@/lib/wiki/types";
@@ -54,7 +54,7 @@ const showDownload = Boolean(rawContent && downloadFilename);
 
   <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
     <div class="flex flex-wrap items-center gap-3">
-      <Badge variant="secondary">{growthStage}</Badge>
+      <GrowthStageBadge stage={growthStage} />
       <span class="text-sm text-muted-foreground">
         Last update on {formatDate(updatedAt)}
       </span>

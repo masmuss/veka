@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 import {
+  buildBreadcrumbList,
   formatCanonicalURL,
   normalizeDescription,
   normalizeTitle,
@@ -76,5 +77,46 @@ describe("formatCanonicalURL", () => {
       formatCanonicalURL(new URL("https://example.com")),
       "https://example.com/",
     );
+  });
+});
+
+describe("buildBreadcrumbList", () => {
+  it("includes home, linked ancestors, and the canonical current page", () => {
+    const list = buildBreadcrumbList(
+      [
+        { label: "Wiki", href: "/wiki/" },
+        { label: "Architecture", href: "/wiki/architecture/" },
+        { label: "CI/CD Pipeline", current: true },
+      ],
+      "/wiki/architecture/ci-cd/",
+      "https://demo-veka.khoirul.me",
+    );
+
+    assert.deepEqual(list, [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "Home",
+        item: "https://demo-veka.khoirul.me/",
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "Wiki",
+        item: "https://demo-veka.khoirul.me/wiki/",
+      },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: "Architecture",
+        item: "https://demo-veka.khoirul.me/wiki/architecture/",
+      },
+      {
+        "@type": "ListItem",
+        position: 4,
+        name: "CI/CD Pipeline",
+        item: "https://demo-veka.khoirul.me/wiki/architecture/ci-cd/",
+      },
+    ]);
   });
 });
