@@ -47,6 +47,7 @@ jobs:
             node_modules-${{ runner.os }}-${{ runner.arch }}-bun-1.5.0-
 
       - name: Install dependencies
+        if: steps.cache.outputs.cache-hit != 'true'
         run: bun install --frozen-lockfile
 
       - name: Warm formatter cache
@@ -59,8 +60,8 @@ jobs:
       - name: Enforce setup budget
         run: bun scripts/job-budget.mjs setup "$JOB_START_MS"
 
-      - name: Lint, format, link, and code audit checks
-        run: bun scripts/validate.mjs --only lint,format,links,fallow
+      - name: Lint, format, and link checks
+        run: bun scripts/validate.mjs --only lint,format,links
 
       - name: Exclude fallow binary from cache
         if: github.event_name == 'push' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main') && steps.cache.outputs.cache-hit != 'true'

@@ -54,23 +54,23 @@ Important Note for Search Features: Pagefind search works by reading the static 
 
 ### Useful scripts
 
-| Command                                 | Description                                                        |
-| --------------------------------------- | ------------------------------------------------------------------ |
-| `bun run dev`                           | Start the dev server                                               |
-| `bun run build`                         | Build the site and Pagefind index                                  |
-| `bun run preview`                       | Preview the production build                                       |
-| `bun run validate`                      | Run lint, format, link, fallow audit, type check, tests, and build |
-| `bun run lint` / `bun run format:check` | Code quality checks (Oxlint type-aware / Prettier)                 |
-| `bun run check`                         | Type-check TS, JS, and Astro files with Bun and the Astro mapper   |
-| `bun run check:links`                   | Validate wiki links, duplicates, drafts, and heading anchors       |
-| `bun run test`                          | Run unit tests with Bun's test runner                              |
-| `bun run test:affected`                 | Run only tests reachable from changed files (local diff)           |
-| `bun run audit:ci`                      | Audit recent GitHub Actions waiting/setup/running timings          |
-| `bun run audit:code`                    | Gate dead code, duplication, and health against fallow baselines   |
+| Command                                 | Description                                                      |
+| --------------------------------------- | ---------------------------------------------------------------- |
+| `bun run dev`                           | Start the dev server                                             |
+| `bun run build`                         | Build the site and Pagefind index                                |
+| `bun run preview`                       | Preview the production build                                     |
+| `bun run validate`                      | Run lint, format check, type check, link check, tests, and build |
+| `bun run lint` / `bun run format:check` | Code quality checks (Oxlint type-aware / Prettier)               |
+| `bun run check`                         | Type-check TS, JS, and Astro files with Bun and the Astro mapper |
+| `bun run check:links`                   | Validate wiki links, duplicates, drafts, and heading anchors     |
+| `bun run test`                          | Run unit tests with Bun's test runner                            |
+| `bun run test:affected`                 | Run only tests reachable from changed files (local diff)         |
+| `bun run audit:ci`                      | Audit recent GitHub Actions waiting/setup/running timings        |
+| `bun run audit:code`                    | Audit changed code with fallow against `origin/dev`              |
 
 Local git hooks are managed by [hk](https://hk.jdx.dev). `bun install` installs the hooks when `hk` is available: pre-commit formats and lints staged files, commit-msg runs Commitlint, and pre-push runs `bun run validate`. `bun run validate` enforces per-command budgets; CI also enforces setup and job budgets and exits non-zero when any check fails or exceeds its budget.
 
-Fallow gates compare dead code, duplication, and health findings against baselines in `.github/fallow/`; refresh a baseline only when intentionally accepting the updated findings.
+Fallow runs on pull requests in `.github/workflows/fallow.yml`, auditing changed code and posting its findings as a sticky comment.
 
 Zed project settings live in `.zed/settings.json` (workspace TypeScript, Astro language server, and formatter) with dev/check/validate tasks in `.zed/tasks.json`.
 
