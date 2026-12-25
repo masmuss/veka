@@ -1,7 +1,7 @@
 import type { WikiTreeNode } from "./nav-tree";
 
 function isTreeNodeFolder(node: WikiTreeNode): boolean {
-  return Object.keys(node.children).length > 0;
+  return node.kind === "category";
 }
 
 export function sortTreeNodes(
