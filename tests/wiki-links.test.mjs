@@ -71,6 +71,20 @@ describe("wiki target resolution", () => {
       ambiguous: [],
     });
   });
+
+  it("resolves aliases and reports ambiguous aliases", () => {
+    const aliasIndex = buildWikiIndex([
+      { id: "notes/git-workflow", aliases: ["git"] },
+      { id: "projects/roadmap", aliases: ["plan"] },
+      { id: "notes/other", aliases: ["plan"] },
+    ]);
+
+    assert.equal(resolveWikiTarget("git", aliasIndex).id, "notes/git-workflow");
+    assert.deepEqual(resolveWikiTarget("plan", aliasIndex), {
+      id: null,
+      ambiguous: ["projects/roadmap", "notes/other"],
+    });
+  });
 });
 
 describe("slugifyHeading", () => {

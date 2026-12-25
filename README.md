@@ -24,7 +24,7 @@ Production demo available at [demo-veka.khoirul.me](https://demo-veka.khoirul.me
 - **Ultra-Fast Static Search:** Powered by [Pagefind](https://pagefind.app/). Search is indexed locally during the build process — no third-party services required.
 - **Zod Schema Validation:** Frontmatter is strictly validated. No more build errors from a missing title or incorrectly formatted date.
 - **"Digital Garden" Concept:** Comes with a `growthStage` property (`seedling`, `budding`, `evergreen`) to track the maturity level of each note, static backlinks, and pinned/recently updated sections on the home page.
-- **Wiki Links:** Use `[[note]]`, `[[note|alias]]`, and `[[note#heading]]` links. Unresolved links are highlighted, and `bun run check:links` reports broken or ambiguous links.
+- **Wiki Links:** Use `[[note]]`, `[[note|alias]]`, and `[[note#heading]]` links. Unresolved links are highlighted, and `bun run check:links` reports broken links, ambiguous basenames, missing heading anchors, and links to drafts.
 - **Feeds & Discovery:** RSS feed at `/rss.xml`, tag pages, sitemap, and `llms.txt` for AI discovery.
 - **100% Lighthouse Score:** The UI is built selectively using minimal components and vanilla JS for interactivity, ensuring zero runtime bloat.
 
@@ -62,7 +62,7 @@ Important Note for Search Features: Pagefind search works by reading the static 
 | `bun run validate`                      | Run lint, format check, type check, link check, tests, and build |
 | `bun run lint` / `bun run format:check` | Code quality checks (Oxlint type-aware / Prettier)               |
 | `bun run check`                         | Type-check TS, JS, and Astro files with Bun and the Astro mapper |
-| `bun run check:links`                   | Validate wiki links and detect duplicate basenames               |
+| `bun run check:links`                   | Validate wiki links, duplicates, drafts, and heading anchors     |
 | `bun run test`                          | Run unit tests with Bun's test runner                            |
 | `bun run test:affected`                 | Run only tests reachable from changed files (local diff)         |
 | `bun run audit:ci`                      | Audit recent GitHub Actions waiting/setup/running timings        |
@@ -84,10 +84,16 @@ updatedAt: 2026-07-05
 tags: ["concept", "idea"]
 isPinned: false
 growthStage: "seedling" # Options: seedling | budding | evergreen
+draft: false # true hides the note from production output
+aliases: ["alt-name"] # optional alternative targets for wiki links
 ---
 
 Write your thoughts here using Markdown...
 ```
+
+`draft: true` hides a note from the production build: navigation, homepage sections, tags, backlinks, RSS, `llms.txt`, and static routes. Drafts remain visible in `bun run dev` so you can preview them. Links from published notes to drafts fail `bun run check:links`.
+
+`aliases` adds alternative names accepted by `[[wiki links]]`, for example `[[alt-name]]` resolves to the canonical note. Aliases are link targets only—they do not create redirect routes. Heading links like `[[note#Setup Steps]]` are checked against the target note's headings (code block headings are ignored).
 
 ## 🏗️ Project Structure
 
@@ -151,3 +157,12 @@ Make sure your build command on the target platform is set to: `bun run build`
 This command will automatically run `astro build` and trigger the pagefind integration to build the search index.
 
 `public/_headers` adds baseline security headers and long-lived caching for `/_astro/*` on Cloudflare Pages and Netlify. If you deploy to Vercel, configure the equivalent headers there.
+
+## 🚫 Sengaja Tidak Didukung
+
+Veka focuses on being a small, fast digital garden wiki. These features are intentionally out of scope unless there is clear demand:
+
+- Dynamic OG images — Veka uses the static `public/og-image.png` configured in `site-config.ts`
+- Svelte islands for graph/filter UI — Veka stays framework-free on the client
+- Vitest — unit tests use Bun's built-in test runner (`bun:test`), including `bun run test:affected`
+- Alias redirect routes — `aliases` only resolves `[[wiki links]]`, not separate URLs

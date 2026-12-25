@@ -1,4 +1,4 @@
-import { getCollection, type CollectionEntry } from "astro:content";
+import type { CollectionEntry } from "astro:content";
 import type { GrowthStage } from "./types";
 
 export interface NoteSummary {
@@ -39,14 +39,19 @@ function byNameAsc(a: { name: string }, b: { name: string }): number {
   return a.name.localeCompare(b.name);
 }
 
-export async function getCategorizedNotes(): Promise<CategorizedNote[]> {
-  const allNotes = await getCollection("wiki");
+export function getCategory(noteId: string): string {
+  return noteId === "index" ? "overview" : noteId.split("/")[0];
+}
 
+export function buildCategorizedNotes(
+  entries: CollectionEntry<"wiki">[],
+): CategorizedNote[] {
   const grouped: Record<string, NoteSummary[]> = {};
-  for (const note of allNotes) {
-    const category = getCategory(note.id);
+
+  for (const entry of entries) {
+    const category = getCategory(entry.id);
     const notes = grouped[category] ?? [];
-    notes.push(toNoteSummary(note));
+    notes.push(toNoteSummary(entry));
     grouped[category] = notes;
   }
 
@@ -58,14 +63,11 @@ export async function getCategorizedNotes(): Promise<CategorizedNote[]> {
     .toSorted(byNameAsc);
 }
 
-export function getCategory(noteId: string): string {
-  return noteId === "index" ? "overview" : noteId.split("/")[0];
-}
-
-export async function getHomeSections(): Promise<HomeSections> {
-  const allNotes = await getCollection("wiki");
-  const summaries = allNotes
-    .filter((note) => note.id !== "index")
+export function buildHomeSections(
+  entries: CollectionEntry<"wiki">[],
+): HomeSections {
+  const summaries = entries
+    .filter((entry) => entry.id !== "index")
     .map(toNoteSummary)
     .toSorted(byUpdatedAtDesc);
 

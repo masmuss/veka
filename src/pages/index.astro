@@ -3,10 +3,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import { ArrowRight } from "@lucide/astro";
 import { Kbd } from "@/components/ui/kbd";
 import { SITE } from "@/lib/site-config";
-import {
-  getCategorizedNotes,
-  getHomeSections,
-} from "@/lib/wiki/get-categorized-notes";
+import { getCategorizedNotes, getHomeSections } from "@/lib/wiki/content";
 import NoteCard from "@/components/wiki/NoteCard.astro";
 
 const [categories, { pinned, recentlyUpdated }] = await Promise.all([

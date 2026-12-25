@@ -1,12 +1,12 @@
 ---
-import { getCollection, render } from "astro:content";
+import { render } from "astro:content";
 import WikiLayout from "@/layouts/WikiLayout.astro";
-import { getBacklinkMap } from "@/lib/wiki/backlinks";
-import { toNoteSummary } from "@/lib/wiki/get-categorized-notes";
+import { getBacklinkMap, getVisibleWikiEntries } from "@/lib/wiki/content";
+import { toNoteSummary } from "@/lib/wiki/notes";
 
 export async function getStaticPaths() {
   const [wikiEntries, backlinkMap] = await Promise.all([
-    getCollection("wiki"),
+    getVisibleWikiEntries(),
     getBacklinkMap(),
   ]);
 
