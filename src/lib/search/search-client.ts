@@ -188,17 +188,16 @@ class SearchController {
 
   private closeSearch() {
     this.query = "";
-    if (this.debounceTimer) clearTimeout(this.debounceTimer);
-    this.results = [];
-    this.totalResults = 0;
-    this.selectedIndex = -1;
-    this.isSearching = false;
-    this.render();
+    this.clearSearchState();
     this.emit("close");
   }
 
   private reset() {
     this.query = "";
+    this.clearSearchState();
+  }
+
+  private clearSearchState() {
     if (this.debounceTimer) clearTimeout(this.debounceTimer);
     this.results = [];
     this.totalResults = 0;
@@ -212,12 +211,7 @@ class SearchController {
     const requestId = ++this.searchRequestId;
 
     if (trimmed.length < 2) {
-      if (this.debounceTimer) clearTimeout(this.debounceTimer);
-      this.results = [];
-      this.totalResults = 0;
-      this.selectedIndex = -1;
-      this.isSearching = false;
-      this.render();
+      this.clearSearchState();
       return;
     }
 
@@ -257,9 +251,7 @@ class SearchController {
     } catch (e) {
       if (this.isCurrentRequest(requestId)) {
         console.error("Search failed", e);
-        this.results = [];
-        this.totalResults = 0;
-        this.selectedIndex = -1;
+        this.clearSearchState();
       }
     } finally {
       if (this.isCurrentRequest(requestId)) {
@@ -314,7 +306,7 @@ class SearchController {
     if (this.el.count) {
       this.el.count.textContent = formatResultCount(
         this.results.length,
-        this.totalResults || this.results.length,
+        this.totalResults,
       );
     }
 
