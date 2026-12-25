@@ -67,7 +67,7 @@ Important Note for Search Features: Pagefind search works by reading the static 
 | `bun run test:affected`                 | Run only tests reachable from changed files (local diff)         |
 | `bun run audit:ci`                      | Audit recent GitHub Actions waiting/setup/running timings        |
 
-Local git hooks are managed by [hk](https://hk.jdx.dev). `bun install` installs the hooks when `hk` is available: pre-commit formats and lints staged files, commit-msg runs Commitlint, and pre-push runs `bun run validate`. All check scripts enforce the CI budgets and exit non-zero when a command fails or exceeds its budget.
+Local git hooks are managed by [hk](https://hk.jdx.dev). `bun install` installs the hooks when `hk` is available: pre-commit formats and lints staged files, commit-msg runs Commitlint, and pre-push runs `bun run validate`. `bun run validate` enforces per-command budgets; CI also enforces setup and job budgets and exits non-zero when any check fails or exceeds its budget.
 
 Zed project settings live in `.zed/settings.json` (workspace TypeScript, Astro language server, and formatter) with dev/check/validate tasks in `.zed/tasks.json`.
 

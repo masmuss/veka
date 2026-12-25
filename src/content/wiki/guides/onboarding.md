@@ -13,6 +13,5 @@ growthStage: "evergreen"
 Welcome! Please follow these steps:
 
 1. Clone the repository.
-2. Install dependencies using `pnpm install`.
-3. Copy `.env.example` to `.env` and fill in the DB credentials.
-4. Run `docker-compose up -d` to start local services.
+2. Install dependencies using `bun install`.
+3. Start the local server using `bun run dev`.
