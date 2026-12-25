@@ -119,6 +119,13 @@ jobs:
       - name: Typecheck
         run: bun scripts/budget.mjs typecheck -- bun check --runExternalCode --no-script --no-pretty -p tsconfig.check.json
 
+      - name: Save node_modules cache
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main') && steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: node_modules
+          key: node_modules-${{ runner.os }}-${{ runner.arch }}-bun-1.5.0-${{ hashFiles('bun.lock') }}
+
       - name: Enforce job budget
         run: bun scripts/job-budget.mjs job "$JOB_START_MS"
 
