@@ -48,7 +48,7 @@ bun install
 bun run dev
 ```
 
-> Requires Bun 1.5.0+ and Node.js 24+ (Node is used by Astro CLI, builds, and the Astro content mapper; version pinned in `.nvmrc`).
+> Requires Bun 1.5.0+ and Node.js 26.13+ (Node is used by Astro CLI, builds, the Astro content mapper, and release tooling; version pinned in `.nvmrc`).
 
 Important Note for Search Features: Pagefind search works by reading the static build output. To test search locally, you must run `bun run build` followed by `bun run preview`.
 
