@@ -9,6 +9,7 @@ import { Search, LoaderCircle } from "@lucide/astro";
   <DialogContent
     showCloseButton={false}
     class="sm:max-w-2xl p-0 gap-0 overflow-hidden"
+    aria-label="Search notes"
   >
     <div class="border-border relative flex items-center border-b px-4">
       <Search class="text-muted-foreground h-5 w-5 shrink-0" />
@@ -16,6 +17,14 @@ import { Search, LoaderCircle } from "@lucide/astro";
         data-search-input
         type="text"
         placeholder="Search notes..."
+        aria-label="Search notes"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+        role="combobox"
+        aria-controls="search-results"
+        aria-expanded="false"
+        aria-autocomplete="list"
         class="placeholder:text-muted-foreground h-12 w-full bg-transparent px-4 text-sm outline-none"
       />
       <div data-search-spinner class="hidden mr-2 shrink-0">
@@ -47,6 +56,7 @@ import { Search, LoaderCircle } from "@lucide/astro";
       </div>
 
       <div
+        id="search-results"
         data-search-list
         class="hidden max-h-[60vh] space-y-1 overflow-y-auto p-2"
         role="listbox"

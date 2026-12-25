@@ -1,0 +1,69 @@
+amends "hk:/Config.pkl"
+
+local linters = new Mapping<String, Step> {
+  ["format"] {
+    glob = List(
+      "**/*.js",
+      "**/*.mjs",
+      "**/*.cjs",
+      "**/*.ts",
+      "**/*.mts",
+      "**/*.cts",
+      "**/*.jsx",
+      "**/*.tsx",
+      "**/*.astro",
+      "**/*.json",
+      "**/*.jsonc",
+      "**/*.md",
+      "**/*.mdx",
+      "**/*.yaml",
+      "**/*.yml",
+      "**/*.css",
+    )
+    check = "bun fmt --check --no-script {{files}}"
+    fix = "bun fmt --no-script {{files}}"
+  }
+
+  ["lint"] {
+    glob = List(
+      "**/*.js",
+      "**/*.mjs",
+      "**/*.cjs",
+      "**/*.ts",
+      "**/*.mts",
+      "**/*.cts",
+      "**/*.jsx",
+      "**/*.tsx",
+      "**/*.astro",
+    )
+    check = "bun lint --no-script --type-aware {{files}}"
+  }
+}
+
+hooks {
+  ["pre-commit"] {
+    fix = true
+    stash = "git"
+    stage = true
+    timeout = "9s"
+    steps = linters
+  }
+
+  ["pre-push"] {
+    timeout = "9s"
+    steps {
+      ["validate"] {
+        check = "bun scripts/validate.mjs"
+      }
+    }
+  }
+
+  ["commit-msg"] {
+    timeout = "9s"
+    steps {
+      ["commitlint"] {
+        check = "bun run commitlint --edit {{commit_msg_file}}"
+      }
+    }
+  }
+}

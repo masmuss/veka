@@ -1,0 +1,37 @@
+---
+import { render } from "astro:content";
+import WikiLayout from "@/layouts/WikiLayout.astro";
+import type { NoteNavigation } from "@/lib/wiki/navigation";
+import type { NoteSummary } from "@/lib/wiki/notes";
+import { estimateReadingTime } from "@/lib/wiki/reading-time";
+import type { WikiEntry } from "@/lib/wiki/types";
+
+interface Props {
+  entry: WikiEntry;
+  backlinks: NoteSummary[];
+  navigation: NoteNavigation;
+}
+
+const { entry, backlinks, navigation } = Astro.props;
+const { Content, headings } = await render(entry);
+const { title, description, createdAt, updatedAt, tags, growthStage } =
+  entry.data;
+const readingTime = estimateReadingTime(entry.body ?? "");
+---
+
+<WikiLayout
+  title={title}
+  description={description}
+  headings={headings}
+  tags={tags}
+  createdAt={createdAt}
+  updatedAt={updatedAt}
+  growthStage={growthStage}
+  readingTime={readingTime}
+  backlinks={backlinks}
+  navigation={navigation}
+  rawContent={entry.body}
+  downloadFilename={entry.id.split("/").pop()}
+>
+  <Content />
+</WikiLayout>

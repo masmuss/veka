@@ -3,14 +3,17 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import { ArrowRight } from "@lucide/astro";
 import { Kbd } from "@/components/ui/kbd";
 import { SITE } from "@/lib/site-config";
-import { getCategorizedNotes } from "@/lib/wiki/get-categorized-notes";
-import NoteCard from "@/components/wiki/NoteCard.astro";
+import { getCategorizedNotes, getHomeSections } from "@/lib/wiki/content";
+import NoteGrid from "@/components/wiki/NoteGrid.astro";
 
-const categories = await getCategorizedNotes();
+const [categories, { pinned, recentlyUpdated }] = await Promise.all([
+  getCategorizedNotes(),
+  getHomeSections(),
+]);
 ---
 
 <BaseLayout title={`${SITE.title} - Home`}>
-  <main class="mx-auto max-w-5xl px-4 py-16 md:py-24" data-pagefind-body>
+  <main id="main-content" class="mx-auto max-w-5xl px-4 py-16 md:py-24">
     <header class="mb-16">
       <h1 class="text-3xl font-bold tracking-tight md:text-4xl">
         {SITE.name}
@@ -22,29 +25,42 @@ const categories = await getCategorizedNotes();
     </header>
 
     {
+      pinned.length > 0 && (
+        <section class="mb-14">
+          <h2 class="mb-4 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+            Pinned · {pinned.length} {pinned.length === 1 ? "note" : "notes"}
+          </h2>
+          <NoteGrid notes={pinned} />
+        </section>
+      )
+    }
+
+    {
+      recentlyUpdated.length > 0 && (
+        <section class="mb-14">
+          <h2 class="mb-4 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+            Recently updated
+          </h2>
+          <NoteGrid notes={recentlyUpdated} />
+        </section>
+      )
+    }
+
+    {
       categories.map(({ name, notes }) => (
         <section class="mb-14">
           <h2 class="mb-4 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
             {name} &middot; {notes.length}{" "}
             {notes.length === 1 ? "note" : "notes"}
           </h2>
-          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {notes.map((note) => (
-              <NoteCard
-                id={note.id}
-                title={note.title}
-                description={note.description}
-                growthStage={note.growthStage}
-              />
-            ))}
-          </div>
+          <NoteGrid notes={notes} />
         </section>
       ))
     }
 
     <footer class="flex justify-center">
       <a
-        href="/tags"
+        href="/tags/"
         class="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
       >
         Browse tags

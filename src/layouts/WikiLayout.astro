@@ -1,12 +1,16 @@
 ---
-import { X } from "@lucide/astro";
+import CodeCopy from "@/components/wiki/CodeCopy.astro";
+import HeadingAnchors from "@/components/wiki/HeadingAnchors.astro";
 import WikiHeader from "@/components/wiki/WikiHeader.astro";
-import WikiNav from "@/components/wiki/WikiNav.astro";
-import WikiSidebarLeft from "@/components/wiki/WikiSidebarLeft.astro";
+import WikiPager from "@/components/wiki/WikiPager.astro";
 import WikiSidebarRight from "@/components/wiki/WikiSidebarRight.astro";
-import BaseLayout from "./BaseLayout.astro";
+import WikiShell from "./WikiShell.astro";
+import { ChevronDown, List } from "@lucide/astro";
 import { generateBreadcrumbs } from "@/lib/wiki/generate-breadcrumbs";
-import { Button } from "@/components/ui/button";
+import { selectTocHeadings } from "@/lib/wiki/headings";
+import type { NoteNavigation } from "@/lib/wiki/navigation";
+import type { NoteSummary } from "@/lib/wiki/notes";
+import type { GrowthStage } from "@/lib/wiki/types";
 
 interface Heading {
   depth: number;
@@ -16,12 +20,15 @@ interface Heading {
 
 interface Props {
   title: string;
-  description: string;
-  growthStage: string;
+  description?: string;
+  growthStage: GrowthStage;
   createdAt: Date;
   updatedAt: Date;
+  readingTime?: number;
   headings?: Heading[];
   tags?: string[];
+  backlinks?: NoteSummary[];
+  navigation?: NoteNavigation;
   rawContent?: string;
   downloadFilename?: string;
 }
@@ -32,112 +39,116 @@ const {
   growthStage,
   createdAt,
   updatedAt,
+  readingTime = 1,
   headings = [],
   tags = [],
+  backlinks = [],
+  navigation = { previous: null, next: null },
   rawContent,
   downloadFilename,
 } = Astro.props;
 
-const breadcrumbs = generateBreadcrumbs(Astro.url.pathname);
+const breadcrumbs = generateBreadcrumbs(Astro.url.pathname, title);
+const tocHeadings = selectTocHeadings(headings);
 ---
 
-<BaseLayout
+<WikiShell
   title={title}
-  description={description}
+  description={description ?? title}
   pageType="article"
   publishedTime={createdAt}
   modifiedTime={updatedAt}
   tags={tags}
+  hasRightSidebar
 >
-  <div class="min-h-screen bg-background text-foreground">
-    <div
-      class="grid grid-cols-1 md:grid-cols-[0.5fr_1fr_250px] max-w-10/12 md:gap-8 lg:gap-16 mx-auto px-4 relative md:pb-12 lg:pb-20"
-    >
-      <aside class="hidden md:block">
-        <WikiSidebarLeft />
-      </aside>
+  <WikiHeader
+    {title}
+    summary={description}
+    {breadcrumbs}
+    {growthStage}
+    {updatedAt}
+    {readingTime}
+    {rawContent}
+    {downloadFilename}
+  />
 
-      <main class="min-w-0">
-        <WikiHeader
-          {title}
-          {breadcrumbs}
-          {growthStage}
-          {updatedAt}
-          {rawContent}
-          {downloadFilename}
-        />
+  <article class="custom-prose max-w-none" data-pagefind-body>
+    <slot />
+  </article>
 
-        <article class="custom-prose max-w-none" data-pagefind-body>
-          <slot />
-        </article>
-      </main>
-
-      <aside class="hidden md:block">
-        <WikiSidebarRight headings={headings} {tags} />
-      </aside>
-    </div>
-
-    <!-- Mobile nav drawer -->
-    <div id="mobile-nav" class="fixed inset-0 z-50 md:hidden" inert>
-      <div
-        id="mobile-nav-backdrop"
-        class="fixed inset-0 bg-black/30 backdrop-blur-sm"
+  {
+    backlinks.length > 0 && (
+      <section
+        aria-labelledby="backlinks-heading"
+        class="mt-12 border-t border-border pt-8"
       >
-      </div>
-      <div
-        id="mobile-nav-panel"
-        class="fixed inset-y-0 left-0 z-10 flex w-72 max-w-[80vw] flex-col bg-background border-r border-border shadow-lg"
-      >
-        <div
-          class="flex items-center justify-between border-b border-border h-16 px-4"
+        <h2
+          id="backlinks-heading"
+          class="mb-4 text-xs font-semibold uppercase tracking-widest text-muted-foreground"
         >
-          <span class="font-serif text-lg font-semibold tracking-tight"
-            >Navigation</span
-          >
-          <Button
-            variant="ghost"
-            size="icon"
-            id="mobile-nav-close"
-            aria-label="Close navigation"
-          >
-            <X class="size-5" />
-          </Button>
+          Linked from · {backlinks.length}{" "}
+          {backlinks.length === 1 ? "note" : "notes"}
+        </h2>
+        <div class="grid gap-2 sm:grid-cols-2">
+          {backlinks.map((note) => (
+            <a
+              href={`/wiki/${note.id}/`}
+              class="rounded-lg border border-border bg-card px-4 py-3 transition-colors hover:border-primary/40 hover:bg-muted"
+            >
+              <h3 class="font-serif text-base font-medium">{note.title}</h3>
+              {note.description && (
+                <p class="mt-1 line-clamp-2 text-sm text-muted-foreground">
+                  {note.description}
+                </p>
+              )}
+            </a>
+          ))}
         </div>
-        <div class="flex-1 overflow-y-auto px-4 py-4">
-          <WikiNav />
-        </div>
-      </div>
-    </div>
-  </div>
-</BaseLayout>
-
-<style is:global>
-  #mobile-nav {
-    pointer-events: none;
+      </section>
+    )
   }
 
-  #mobile-nav-backdrop {
-    opacity: 0;
-    transition: opacity 0.3s;
+  <WikiPager previous={navigation.previous} next={navigation.next} />
+
+  {
+    tocHeadings.length > 0 && (
+      <details class="group fixed bottom-4 right-4 z-40 w-auto max-w-[calc(100vw-2rem)] rounded-lg border border-border bg-background shadow-lg open:w-64 xl:hidden">
+        <summary class="flex cursor-pointer list-none items-center gap-2 px-3 py-2 text-xs font-semibold uppercase tracking-widest text-muted-foreground transition-colors hover:text-foreground [&::-webkit-details-marker]:hidden">
+          <List class="size-3.5 shrink-0" aria-hidden="true" />
+          Contents
+          <ChevronDown
+            class="ml-auto size-3.5 shrink-0 transition-transform group-open:rotate-180"
+            aria-hidden="true"
+          />
+        </summary>
+        <nav
+          aria-label="Table of contents"
+          class="max-h-[50vh] space-y-1 overflow-y-auto border-t border-border px-3 py-2"
+        >
+          {tocHeadings.map((h) => (
+            <a
+              href={`#${h.slug}`}
+              class:list={[
+                "block rounded py-1 text-sm leading-snug text-muted-foreground hover:text-foreground",
+                h.depth === 3 && "pl-3",
+                h.depth === 4 && "pl-6",
+              ]}
+            >
+              {h.text}
+            </a>
+          ))}
+        </nav>
+      </details>
+    )
   }
 
-  #mobile-nav-panel {
-    transform: translateX(-100%);
-    transition: transform 0.3s;
-  }
+  <Fragment slot="right">
+    <WikiSidebarRight headings={headings} {tags} />
+  </Fragment>
+</WikiShell>
 
-  html[data-mobile-nav="true"] #mobile-nav {
-    pointer-events: auto;
-  }
-
-  html[data-mobile-nav="true"] #mobile-nav-backdrop {
-    opacity: 1;
-  }
-
-  html[data-mobile-nav="true"] #mobile-nav-panel {
-    transform: translateX(0);
-  }
-</style>
+<CodeCopy />
+<HeadingAnchors />
 
 <script>
   let tocObserver: IntersectionObserver | null = null;

@@ -6,13 +6,13 @@ Veka is not a competitor to massive documentation frameworks. It is the antithes
 
 Drop your Markdown files into the folder, and let the system weave them together automatically.
 
-![Astro](https://img.shields.io/badge/Astro-3.0+-FF7E33?style=flat-square&logo=astro&logoColor=white)
+![Astro](https://img.shields.io/badge/Astro-7+-FF7E33?style=flat-square&logo=astro&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-38B2AC?style=flat-square&logo=tailwind-css&logoColor=white)
 ![Pagefind](https://img.shields.io/badge/Search-Pagefind-blue?style=flat-square)
 
-![Veka Dashboard Preview](./public/preview-home.png)
-![Note Preview](./public/preview-note.png)
-![Note Preview](./public/preview-note-2.png)
+![Veka Dashboard Preview](./docs/assets/preview-home.png)
+![Note Preview](./docs/assets/preview-note.png)
+![Note Preview](./docs/assets/preview-note-2.png)
 
 Production demo available at [demo-veka.khoirul.me](https://demo-veka.khoirul.me) or [wiki.khoirul.me](https://wiki.khoirul.me)
 
@@ -23,7 +23,9 @@ Production demo available at [demo-veka.khoirul.me](https://demo-veka.khoirul.me
 - **Zero-Config Routing:** No need to register navigation in a config file. Create folders as deep as you like (e.g. `src/content/wiki/koding/arsitektur/`), and URLs with sidebar navigation are generated automatically.
 - **Ultra-Fast Static Search:** Powered by [Pagefind](https://pagefind.app/). Search is indexed locally during the build process — no third-party services required.
 - **Zod Schema Validation:** Frontmatter is strictly validated. No more build errors from a missing title or incorrectly formatted date.
-- **"Digital Garden" Concept:** Comes with a `growthStage` property (`seedling`, `budding`, `evergreen`) to track the maturity level of each note.
+- **"Digital Garden" Concept:** Comes with a `growthStage` property (`seedling`, `budding`, `evergreen`) to track the maturity level of each note, static backlinks, and pinned/recently updated sections on the home page.
+- **Wiki Links:** Use `[[note]]`, `[[note|alias]]`, and `[[note#heading]]` links. Unresolved links are highlighted, and `bun run check:links` reports broken links, ambiguous basenames, missing heading anchors, and links to drafts.
+- **Feeds & Discovery:** RSS feed at `/rss.xml`, tag pages, sitemap, and `llms.txt` for AI discovery.
 - **100% Lighthouse Score:** The UI is built selectively using minimal components and vanilla JS for interactivity, ensuring zero runtime bloat.
 
 ---
@@ -34,19 +36,44 @@ Run these commands in your terminal to clone the template and start a local serv
 
 ```bash
 # 1. Clone this repository (or use degit)
-pnpm dlx degit masmuss/veka my-wiki
+bunx degit masmuss/veka my-wiki
 
 # 2. Enter the directory
 cd my-wiki
 
 # 3. Install dependencies
-pnpm install
+bun install
 
 # 4. Start the local server
-pnpm run dev
+bun run dev
 ```
 
-Important Note for Search Features: Pagefind search works by reading the static build output. To test search locally, you must run npm run build followed by npm run preview.
+> Requires Bun 1.5.0+ and Node.js 24+ (Node is used by Astro CLI, builds, and the Astro content mapper; version pinned in `.nvmrc`).
+
+Important Note for Search Features: Pagefind search works by reading the static build output. To test search locally, you must run `bun run build` followed by `bun run preview`.
+
+### Useful scripts
+
+| Command                                 | Description                                                      |
+| --------------------------------------- | ---------------------------------------------------------------- |
+| `bun run dev`                           | Start the dev server                                             |
+| `bun run build`                         | Build the site and Pagefind index                                |
+| `bun run preview`                       | Preview the production build                                     |
+| `bun run deploy:cloudflare`             | Deploy the current build to Cloudflare Pages via Wrangler        |
+| `bun run validate`                      | Run lint, format check, type check, link check, tests, and build |
+| `bun run lint` / `bun run format:check` | Code quality checks (Oxlint type-aware / Prettier)               |
+| `bun run check`                         | Type-check TS, JS, and Astro files with Bun and the Astro mapper |
+| `bun run check:links`                   | Validate wiki links, duplicates, drafts, and heading anchors     |
+| `bun run test`                          | Run unit tests with Bun's test runner                            |
+| `bun run test:affected`                 | Run only tests reachable from changed files (local diff)         |
+| `bun run audit:ci`                      | Audit recent GitHub Actions waiting/setup/running timings        |
+| `bun run audit:code`                    | Audit changed code with fallow against `origin/dev`              |
+
+Local git hooks are managed by [hk](https://hk.jdx.dev). `bun install` installs the hooks when `hk` is available: pre-commit formats and lints staged files, commit-msg runs Commitlint, and pre-push runs `bun run validate`. `bun run validate` enforces per-command budgets; CI also enforces setup and job budgets and exits non-zero when any check fails or exceeds its budget.
+
+Fallow runs on pull requests in `.github/workflows/fallow.yml`, auditing changed code and posting its findings as a sticky comment.
+
+Zed project settings live in `.zed/settings.json` (workspace TypeScript, Astro language server, and formatter) with dev/check/validate tasks in `.zed/tasks.json`.
 
 ## 📝 How to Write Notes
 
@@ -61,31 +88,45 @@ updatedAt: 2026-07-05
 tags: ["concept", "idea"]
 isPinned: false
 growthStage: "seedling" # Options: seedling | budding | evergreen
+draft: false # true hides the note from production output
+aliases: ["alt-name"] # optional alternative targets for wiki links
 ---
 
 Write your thoughts here using Markdown...
 ```
 
+`draft: true` hides a note from the production build: navigation, homepage sections, tags, backlinks, RSS, `llms.txt`, and static routes. Drafts remain visible in `bun run dev` so you can preview them. Links from published notes to drafts fail `bun run check:links`.
+
+`aliases` adds alternative names accepted by `[[wiki links]]`, for example `[[alt-name]]` resolves to the canonical note. Aliases are link targets only—they do not create redirect routes. Heading links like `[[note#Setup Steps]]` are checked against the target note's headings (code block headings are ignored).
+
+The frontmatter `title` renders as the page's only H1; top-level `#` headings in the note body are ignored.
+
 ## 🏗️ Project Structure
 
 ```plaintext
 ├── src/
-│   ├── components/
-│   │   ├── seo/             # Seo.astro, JsonLd.astro
-│   │   └── shell/           # BaseHead.astro, Header.astro
+│   ├── components/          # Header, search, ThemeToggle, SEO, wiki components
 │   ├── content/
-│   │   ├── config.ts        # Zod schema validation
 │   │   └── wiki/            # Your markdown files and folders
+│   ├── content.config.ts    # Zod schema validation
 │   ├── layouts/
 │   │   ├── BaseLayout.astro # HTML shell, delegates head to BaseHead
 │   │   └── WikiLayout.astro # 3-Column Grid (Nav, Content, TOC)
 │   ├── lib/
+│   │   ├── wiki/            # Wiki links, backlinks, remark plugins, nav helpers
 │   │   ├── seo.ts           # Title/description normalization & canonical URL
 │   │   └── site-config.ts   # Site-wide configuration (name, URL, OG image, etc.)
 │   └── pages/
 │       ├── index.astro      # Dashboard / Home
-│       └── wiki/
-│           └── [...slug].astro # Dynamic routing engine
+│       ├── 404.astro
+│       ├── rss.xml.ts       # RSS feed
+│       ├── llms.txt.ts      # AI-readable note index
+│       ├── robots.txt.ts    # Generated from SITE.url
+│       ├── tags/            # Tag index and detail pages
+│       └── wiki/[...slug].astro # Dynamic routing engine
+├── scripts/                 # Wiki check, CI budget, validation, and affected-test scripts
+├── tests/                   # Unit tests (bun:test)
+├── public/_headers          # Security and cache headers for static hosts
 └── astro.config.mjs
 ```
 
@@ -99,7 +140,7 @@ export const SITE = {
   title: "Veka", // Default page title
   description: "Minimalist Digital Garden", // Fallback meta description
   author: "Veka", // JSON-LD author
-  url: "https://veka-9tg.pages.dev", // Canonical base URL
+  url: "https://your-domain.com", // Canonical base URL (also used by sitemap & robots.txt)
   image: "/og-image.png", // Default Open Graph image
   favicon: "/favicon.svg", // Favicon path
 };
@@ -111,12 +152,25 @@ SEO features (auto-generated per page):
 - Description normalization — enforces 120–160 character range
 - Open Graph tags (`og:title`, `og:description`, `og:image`, `og:type`, `og:url`, `og:site_name`)
 - Twitter Card tags (`twitter:card`, `twitter:title`, `twitter:description`, `twitter:image`)
-- Canonical URL — strips hash and trailing slash
+- Canonical URL — strips hash and normalizes trailing slashes to match `trailingSlash: "always"`
 - JSON-LD structured data — `WebSite` for all pages, `Article` for wiki notes (with `datePublished`, `dateModified`, `keywords`)
 - Article metadata — `article:published_time`, `article:modified_time`, `article:tag` for wiki pages
 
 ## 🌍 Deployment
 
 Veka is configured as a Static Site Generator (SSG) by default. Deployment is seamless on platforms like Vercel, Netlify, or Cloudflare Pages.
-Make sure your build command on the target platform is set to: `pnpm run build`
+Make sure your build command on the target platform is set to: `bun run build`
 This command will automatically run `astro build` and trigger the pagefind integration to build the search index.
+
+Cloudflare Pages project settings live in `wrangler.jsonc` (`veka-9tg`, output `./dist`). After building and authenticating Wrangler, deploy with `bun run deploy:cloudflare`.
+
+`public/_headers` adds baseline security headers and long-lived caching for `/_astro/*` on Cloudflare Pages and Netlify. If you deploy to Vercel, configure the equivalent headers there.
+
+## 🚫 Sengaja Tidak Didukung
+
+Veka focuses on being a small, fast digital garden wiki. These features are intentionally out of scope unless there is clear demand:
+
+- Dynamic OG images — Veka uses the static `public/og-image.png` configured in `site-config.ts`
+- Svelte islands for graph/filter UI — Veka stays framework-free on the client
+- Vitest — unit tests use Bun's built-in test runner (`bun:test`), including `bun run test:affected`
+- Alias redirect routes — `aliases` only resolves `[[wiki links]]`, not separate URLs

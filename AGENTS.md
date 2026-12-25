@@ -1,5 +1,7 @@
 ## Development
 
+Use Bun 1.5.0+ with Node.js 24+ (pinned in `.nvmrc`). Install dependencies with `bun install`; do not reintroduce npm/pnpm/yarn lockfiles.
+
 When starting the dev server, use background mode:
 
 ```
@@ -7,6 +9,8 @@ astro dev --background
 ```
 
 Manage the background server with `astro dev stop`, `astro dev status`, and `astro dev logs`.
+
+Run `bun run validate` before pushing (lint, format, link check, tests, typecheck, and build; all have enforced budgets). Local hooks are managed by hk via `hk.pkl`: pre-commit formats/lints staged files, commit-msg runs Commitlint, and pre-push runs `bun run validate`. CI mirrors these checks in parallel jobs and runs `bun run test:affected` on pull requests and the full `bun run test` suite on merge queue/dev/main pushes. Use `bun run audit:ci` to inspect GitHub Actions waiting/setup/running percentiles.
 
 ## Documentation
 

@@ -2,7 +2,7 @@
   "extends": "astro/tsconfigs/strict",
   "compilerOptions": {
     "target": "es2020",
-    "lib": ["ES2020", "DOM"],
+    "lib": ["ES2023", "DOM"],
     "paths": {
       "@/*": ["./src/*"]
     }

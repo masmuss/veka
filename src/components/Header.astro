@@ -17,8 +17,10 @@ const path = Astro.url.pathname;
             variant="ghost"
             size="icon"
             id="nav-toggle"
-            class="md:hidden inline-flex"
-            aria-label="Toggle navigation"
+            class="lg:hidden inline-flex"
+            aria-label="Open navigation"
+            aria-controls="mobile-nav"
+            aria-expanded="false"
           >
             <Menu class="size-5" />
           </Button>
@@ -33,10 +35,11 @@ const path = Astro.url.pathname;
         variant="outline"
         size="sm"
         class="flex items-center gap-2"
-        onclick="window.__openSearch?.()"
+        data-open-search
+        aria-label="Open search"
       >
         <span>Search</span>
-        <Kbd>⌘K</Kbd>
+        <Kbd data-search-shortcut>⌘K</Kbd>
       </Button>
       <ThemeToggle />
     </div>
@@ -45,26 +48,63 @@ const path = Astro.url.pathname;
 
 <script>
   const NAV_ATTR = "data-mobile-nav";
+  let lastFocusedElement: HTMLElement | null = null;
 
-  function toggleNav() {
+  function focusableElements(container: HTMLElement) {
+    return Array.from(
+      container.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), input, [tabindex]:not([tabindex="-1"])',
+      ),
+    ).filter((el) => el.offsetParent !== null);
+  }
+
+  function setNavState(isOpen: boolean) {
     const html = document.documentElement;
-    const isOpen = html.getAttribute(NAV_ATTR) === "true";
-    html.setAttribute(NAV_ATTR, isOpen ? "false" : "true");
-    document.body.style.overflow = isOpen ? "" : "hidden";
+    html.setAttribute(NAV_ATTR, isOpen ? "true" : "false");
+    document.body.style.overflow = isOpen ? "hidden" : "";
     const nav = document.getElementById("mobile-nav");
-    if (nav) nav.inert = isOpen;
+    const toggle = document.getElementById("nav-toggle");
+    if (nav) nav.inert = !isOpen;
+    toggle?.setAttribute("aria-expanded", String(isOpen));
+    toggle?.setAttribute(
+      "aria-label",
+      isOpen ? "Close navigation" : "Open navigation",
+    );
+  }
+
+  function openNav() {
+    lastFocusedElement = document.activeElement as HTMLElement | null;
+    setNavState(true);
+    const nav = document.getElementById("mobile-nav");
+    if (nav) {
+      const first = focusableElements(nav)[0];
+      first?.focus();
+    }
   }
 
   function closeNav() {
-    document.documentElement.setAttribute(NAV_ATTR, "false");
-    document.body.style.overflow = "";
-    const nav = document.getElementById("mobile-nav");
-    if (nav) nav.inert = true;
+    setNavState(false);
+    lastFocusedElement?.focus();
+    lastFocusedElement = null;
+  }
+
+  function toggleNav() {
+    if (document.documentElement.getAttribute(NAV_ATTR) === "true") {
+      closeNav();
+    } else {
+      openNav();
+    }
   }
 
   document.addEventListener("click", (e) => {
     const target = e.target as HTMLElement | null;
     if (!target) return;
+
+    if (target.closest("[data-open-search]")) {
+      window.__openSearch?.();
+      return;
+    }
+
     const toggle = target.closest("#nav-toggle");
     const closeBtn = target.closest("#mobile-nav-close");
     const backdrop = target.closest("#mobile-nav-backdrop");
@@ -82,11 +122,43 @@ const path = Astro.url.pathname;
   });
 
   document.addEventListener("keydown", (e) => {
-    if (
-      e.key === "Escape" &&
-      document.documentElement.getAttribute(NAV_ATTR) === "true"
-    ) {
+    const isNavOpen =
+      document.documentElement.getAttribute(NAV_ATTR) === "true";
+    if (!isNavOpen) return;
+
+    if (e.key === "Escape") {
       closeNav();
+      return;
+    }
+
+    if (e.key !== "Tab") return;
+
+    const nav = document.getElementById("mobile-nav");
+    if (!nav) return;
+    const items = focusableElements(nav);
+    if (items.length === 0) return;
+
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
     }
   });
+
+  function setShortcutLabel() {
+    const isMac = /mac|iphone|ipad|ipod/i.test(
+      navigator.platform || navigator.userAgent,
+    );
+    document.querySelectorAll("[data-search-shortcut]").forEach((el) => {
+      el.textContent = isMac ? "⌘K" : "Ctrl K";
+    });
+  }
+
+  document.addEventListener("astro:after-swap", () => setNavState(false));
+  document.addEventListener("astro:page-load", setShortcutLabel);
+  setShortcutLabel();
 </script>

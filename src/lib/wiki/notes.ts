@@ -1,0 +1,71 @@
+import type { GrowthStage, WikiEntry } from "./types";
+
+export interface NoteSummary {
+  id: string;
+  title: string;
+  description: string;
+  growthStage: GrowthStage;
+  updatedAt: Date;
+  isPinned: boolean;
+}
+
+export interface CategorizedNote {
+  name: string;
+  notes: NoteSummary[];
+}
+
+export interface HomeSections {
+  pinned: NoteSummary[];
+  recentlyUpdated: NoteSummary[];
+}
+
+export function toNoteSummary(note: WikiEntry): NoteSummary {
+  return {
+    id: note.id,
+    title: note.data.title,
+    description: note.data.description || "",
+    growthStage: note.data.growthStage,
+    updatedAt: note.data.updatedAt,
+    isPinned: note.data.isPinned,
+  };
+}
+
+function byUpdatedAtDesc(a: NoteSummary, b: NoteSummary): number {
+  return b.updatedAt.valueOf() - a.updatedAt.valueOf();
+}
+
+function byNameAsc(a: { name: string }, b: { name: string }): number {
+  return a.name.localeCompare(b.name);
+}
+
+export function buildCategorizedNotes(entries: WikiEntry[]): CategorizedNote[] {
+  const grouped: Record<string, NoteSummary[]> = {};
+
+  for (const entry of entries) {
+    if (entry.id === "index") continue;
+
+    const category = entry.id.split("/")[0];
+    const notes = grouped[category] ?? [];
+    notes.push(toNoteSummary(entry));
+    grouped[category] = notes;
+  }
+
+  return Object.entries(grouped)
+    .map(([name, notes]) => ({
+      name,
+      notes: notes.toSorted(byUpdatedAtDesc),
+    }))
+    .toSorted(byNameAsc);
+}
+
+export function buildHomeSections(entries: WikiEntry[]): HomeSections {
+  const summaries = entries
+    .filter((entry) => entry.id !== "index")
+    .map(toNoteSummary)
+    .toSorted(byUpdatedAtDesc);
+
+  return {
+    pinned: summaries.filter((note) => note.isPinned),
+    recentlyUpdated: summaries.slice(0, 5),
+  };
+}

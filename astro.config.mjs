@@ -9,8 +9,12 @@ import { SITE } from "./src/lib/site-config";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import wikiLink from "remark-wiki-link";
-import { wikiLinkOptions } from "./src/lib/wiki/wiki-link-resolver.mjs";
+import {
+  remarkWikiLinkAnchors,
+  wikiLinkOptions,
+} from "./src/lib/wiki/wiki-link-resolver.ts";
 import { remarkCustomSyntax } from "./src/lib/wiki/remark-custom-syntax.mjs";
+import { remarkStripContentH1 } from "./src/lib/wiki/remark-strip-h1.mjs";
 import { remarkAlert } from "remark-github-blockquote-alert";
 import { remarkDefinitionList } from "remark-definition-list";
 import mdx from "@astrojs/mdx";
@@ -45,6 +49,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
   site: SITE.url,
+  trailingSlash: "always",
   fonts: BEJAMAS_ASTRO_FONTS,
   vite: {
     plugins: [tailwindcss()],
@@ -58,8 +63,10 @@ export default defineConfig({
   markdown: {
     processor: unified({
       remarkPlugins: [
+        remarkStripContentH1,
         remarkMath,
         [wikiLink, wikiLinkOptions],
+        remarkWikiLinkAnchors,
         remarkDefinitionList,
         remarkCustomSyntax,
         remarkAlert,

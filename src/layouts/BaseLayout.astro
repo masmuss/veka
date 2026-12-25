@@ -4,46 +4,26 @@ import "@/assets/styles/global.css";
 import BaseHead from "@/components/shell/BaseHead.astro";
 import Header from "@/components/Header.astro";
 import Search from "@/components/search/Search.astro";
-import { SITE } from "@/lib/site-config";
+import type { SeoProps } from "@/lib/seo";
 
-interface Props {
-  title: string;
-  description?: string;
-  image?: string;
-  pageType?: "website" | "article";
-  publishedTime?: Date;
-  modifiedTime?: Date;
-  tags?: string[];
-}
-
-const {
-  title,
-  description = SITE.description,
-  image,
-  pageType,
-  publishedTime,
-  modifiedTime,
-  tags,
-} = Astro.props;
+type Props = SeoProps;
 ---
 
 <!doctype html>
 <html lang="en" class="antialiased">
   <head>
-    <BaseHead
-      {title}
-      {description}
-      {image}
-      {pageType}
-      {publishedTime}
-      {modifiedTime}
-      {tags}
-    />
+    <BaseHead {...Astro.props} />
     <ClientRouter />
   </head>
   <body
     class="bg-background text-foreground min-h-screen selection:bg-primary/30 selection:text-primary"
   >
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-background focus:px-3 focus:py-2 focus:text-sm focus:ring-2 focus:ring-ring"
+    >
+      Skip to content
+    </a>
     <Header />
     <slot />
     <Search />
