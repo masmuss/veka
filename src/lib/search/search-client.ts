@@ -1,22 +1,10 @@
 import { navigate } from "astro:transitions/client";
-
-interface PagefindResultData {
-  url: string;
-  excerpt: string;
-  meta: {
-    title: string;
-    [key: string]: string;
-  };
-}
-
-interface PagefindSearchResult {
-  data: () => Promise<PagefindResultData>;
-}
-
-interface PagefindModule {
-  init: () => Promise<void>;
-  search: (query: string) => Promise<{ results: PagefindSearchResult[] }>;
-}
+import {
+  isSafeResultUrl,
+  normalizeResultUrl,
+  type PagefindModule,
+  type PagefindResultData,
+} from "./search-results";
 
 function readBooleanProperty(value: object, key: string): boolean | undefined {
   const candidate: unknown = Reflect.get(value, key);
@@ -32,16 +20,29 @@ function isPagefindModule(value: unknown): value is PagefindModule {
   );
 }
 
-function normalizeResultUrl(r: PagefindResultData): PagefindResultData {
-  const cleaned = r.url
-    .replace(/^\/dist\//, "/")
-    .replace(/\/index\.html$/, "/")
-    .replace(/\.html$/, "/");
+function appendSanitizedExcerpt(target: HTMLElement, excerpt: string): void {
+  const parsed = new DOMParser().parseFromString(excerpt, "text/html");
+  for (const node of Array.from(parsed.body.childNodes)) {
+    appendSanitizedNode(target, node);
+  }
+}
 
-  return {
-    ...r,
-    url: cleaned.endsWith("/") ? cleaned : `${cleaned}/`,
-  };
+function appendSanitizedNode(target: HTMLElement, node: Node): void {
+  if (node.nodeType === Node.TEXT_NODE) {
+    target.append(document.createTextNode(node.textContent ?? ""));
+    return;
+  }
+
+  if (node instanceof Element && node.tagName === "MARK") {
+    const mark = document.createElement("mark");
+    mark.textContent = node.textContent ?? "";
+    target.append(mark);
+    return;
+  }
+
+  for (const child of Array.from(node.childNodes)) {
+    appendSanitizedNode(target, child);
+  }
 }
 
 class SearchController {
@@ -228,7 +229,9 @@ class SearchController {
   }
 
   private applySearchResults(raw: PagefindResultData[]): void {
-    this.results = raw.map(normalizeResultUrl);
+    this.results = raw
+      .map(normalizeResultUrl)
+      .filter((result) => isSafeResultUrl(result.url));
     this.selectedIndex = this.results.length > 0 ? 0 : -1;
   }
 
@@ -297,44 +300,80 @@ class SearchController {
       this.el.count.textContent = `${this.results.length} results found`;
     }
 
-    this.el.list!.innerHTML = this.results
-      .map(
-        (r, i) => `
-      <a href="${r.url}"
-         id="search-result-${i}"
-         data-search-result
-         data-index="${i}"
-         class="group block rounded-lg p-3 transition-colors ${
-           this.selectedIndex === i
-             ? "bg-muted ring-border ring-1"
-             : "hover:bg-muted"
-         }"
-         role="option"
-         aria-selected="${this.selectedIndex === i}"
-      >
-        <div class="flex items-center justify-between">
-          <h3 class="text-sm font-semibold ${
-            this.selectedIndex === i
-              ? "text-primary"
-              : "group-hover:text-primary"
-          }">${this.esc(r.meta.title)}</h3>
-          <svg class="text-muted-foreground h-4 w-4 transition-transform ${
-            this.selectedIndex === i
-              ? "translate-x-1"
-              : "group-hover:translate-x-1"
-          }" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
-        </div>
-        <p class="text-muted-foreground mt-1 line-clamp-2 text-xs">${this.sanitize(r.excerpt)}</p>
-      </a>
-    `,
-      )
-      .join("");
+    const list = this.el.list;
+    if (!list) return;
+    list.replaceChildren(
+      ...this.results.map((result, index) =>
+        this.createResultElement(result, index),
+      ),
+    );
+  }
+
+  private createResultElement(
+    result: PagefindResultData,
+    index: number,
+  ): HTMLAnchorElement {
+    const selected = this.selectedIndex === index;
+    const link = document.createElement("a");
+    link.setAttribute("href", result.url);
+    link.id = `search-result-${index}`;
+    link.dataset.searchResult = "";
+    link.dataset.index = String(index);
+    link.setAttribute("role", "option");
+    link.setAttribute("aria-selected", String(selected));
+    link.className = `group block rounded-lg p-3 transition-colors ${
+      selected ? "bg-muted ring-border ring-1" : "hover:bg-muted"
+    }`;
+
+    const header = document.createElement("div");
+    header.className = "flex items-center justify-between";
+
+    const title = document.createElement("h3");
+    title.className = `text-sm font-semibold ${
+      selected ? "text-primary" : "group-hover:text-primary"
+    }`;
+    title.textContent = result.meta.title;
+
+    const chevron = document.createElementNS(
+      "http://www.w3.org/2000/svg",
+      "svg",
+    );
+    chevron.setAttribute(
+      "class",
+      `text-muted-foreground h-4 w-4 transition-transform ${
+        selected ? "translate-x-1" : "group-hover:translate-x-1"
+      }`,
+    );
+    chevron.setAttribute("width", "16");
+    chevron.setAttribute("height", "16");
+    chevron.setAttribute("viewBox", "0 0 24 24");
+    chevron.setAttribute("fill", "none");
+    chevron.setAttribute("stroke", "currentColor");
+    chevron.setAttribute("stroke-width", "2");
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", "M9 18l6-6-6-6");
+    chevron.append(path);
+
+    header.append(title, chevron);
+
+    const excerpt = document.createElement("p");
+    excerpt.className = "text-muted-foreground mt-1 line-clamp-2 text-xs";
+    appendSanitizedExcerpt(excerpt, result.excerpt);
+
+    link.append(header, excerpt);
+    return link;
   }
 
   private renderEmpty() {
     this.el.hint?.classList.add("hidden");
     this.el.empty?.classList.remove("hidden");
-    this.el.empty!.innerHTML = `<p class="text-muted-foreground">No results for "${this.esc(this.query)}"</p>`;
+    const empty = this.el.empty;
+    if (empty) {
+      const message = document.createElement("p");
+      message.className = "text-muted-foreground";
+      message.textContent = `No results for "${this.query}"`;
+      empty.replaceChildren(message);
+    }
     this.el.list?.classList.add("hidden");
     this.el.status?.classList.add("hidden");
   }
@@ -344,31 +383,6 @@ class SearchController {
     this.el.empty?.classList.add("hidden");
     this.el.list?.classList.add("hidden");
     this.el.status?.classList.add("hidden");
-  }
-
-  private sanitize(excerpt: string): string {
-    const tpl = document.createElement("template");
-    tpl.innerHTML = excerpt;
-    const elements = tpl.content.querySelectorAll("*");
-    elements.forEach((el) => this.sanitizeElement(el));
-    return tpl.innerHTML;
-  }
-
-  private sanitizeElement(el: Element) {
-    if (el.tagName !== "MARK") {
-      el.replaceWith(document.createTextNode(el.textContent ?? ""));
-      return;
-    }
-
-    while (el.attributes.length > 0) {
-      el.removeAttribute(el.attributes[0].name);
-    }
-  }
-
-  private esc(str: string): string {
-    const div = document.createElement("div");
-    div.textContent = str;
-    return div.innerHTML;
   }
 
   private onKeydown(e: KeyboardEvent) {
