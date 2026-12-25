@@ -30,10 +30,6 @@ const {
   downloadFilename,
 } = Astro.props;
 
-function formatBreadcrumbLabel(label: string): string {
-  return label.replace(/-/g, " ");
-}
-
 function formatDate(date: Date): string {
   return date.toLocaleDateString("en-US", { dateStyle: "medium" });
 }
@@ -50,7 +46,21 @@ const showDownload = rawContent && downloadFilename;
         breadcrumbs.map((breadcrumb, index) => (
           <>
             <BreadcrumbItem>
-              {formatBreadcrumbLabel(breadcrumb.label)}
+              {breadcrumb.href ? (
+                <a
+                  href={breadcrumb.href}
+                  class="transition-colors hover:text-foreground"
+                >
+                  {breadcrumb.label}
+                </a>
+              ) : (
+                <span
+                  aria-current={breadcrumb.current ? "page" : undefined}
+                  class={breadcrumb.current ? "text-foreground" : undefined}
+                >
+                  {breadcrumb.label}
+                </span>
+              )}
             </BreadcrumbItem>
             {index < breadcrumbs.length - 1 && <BreadcrumbSeparator />}
           </>
@@ -58,10 +68,12 @@ const showDownload = rawContent && downloadFilename;
       }
     </BreadcrumbList>
   </Breadcrumb>
-  <h1 class="text-4xl font-bold tracking-tight mb-4">{title}</h1>
+  <h1 class="mb-4 text-3xl font-bold tracking-tight md:text-4xl">
+    {title}
+  </h1>
 
-  <div class="flex items-center justify-between mb-6">
-    <div class="flex items-center gap-3">
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex flex-wrap items-center gap-3">
       <Badge variant="secondary">{growthStage}</Badge>
       <span class="text-sm text-muted-foreground">
         Last update on {formatDate(updatedAt)}

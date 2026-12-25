@@ -37,6 +37,19 @@ describe("normalizeDescription", () => {
     const result = normalizeDescription(long, "Fallback");
     assert.ok(result.length <= 160);
   });
+
+  it("avoids double punctuation when padding short descriptions", () => {
+    const result = normalizeDescription(
+      "Deployment pipeline using GitHub Actions.",
+      "Fallback",
+    );
+
+    assert.ok(
+      result.startsWith("Deployment pipeline using GitHub Actions. A living"),
+    );
+    assert.ok(!result.includes(".."));
+    assert.ok(result.length <= 160);
+  });
 });
 
 describe("formatCanonicalURL", () => {
