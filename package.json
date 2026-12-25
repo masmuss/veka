@@ -57,7 +57,7 @@
     "@astrojs/ts-plugin": "1.11.1",
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
-    "@semantic-release/commit-analyzer": "^13.0.1",
+    "@semantic-release/commit-analyzer": "^14.0.0",
     "@semantic-release/github": "^13.0.2",
     "@semantic-release/release-notes-generator": "^15.0.1",
     "@types/mdast": "4.0.4",
