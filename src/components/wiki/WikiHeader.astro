@@ -30,10 +30,6 @@ const {
   downloadFilename,
 } = Astro.props;
 
-function formatBreadcrumbLabel(label: string): string {
-  return label.replace(/-/g, " ");
-}
-
 function formatDate(date: Date): string {
   return date.toLocaleDateString("en-US", { dateStyle: "medium" });
 }
@@ -50,7 +46,21 @@ const showDownload = rawContent && downloadFilename;
         breadcrumbs.map((breadcrumb, index) => (
           <>
             <BreadcrumbItem>
-              {formatBreadcrumbLabel(breadcrumb.label)}
+              {breadcrumb.href ? (
+                <a
+                  href={breadcrumb.href}
+                  class="transition-colors hover:text-foreground"
+                >
+                  {breadcrumb.label}
+                </a>
+              ) : (
+                <span
+                  aria-current={breadcrumb.current ? "page" : undefined}
+                  class={breadcrumb.current ? "text-foreground" : undefined}
+                >
+                  {breadcrumb.label}
+                </span>
+              )}
             </BreadcrumbItem>
             {index < breadcrumbs.length - 1 && <BreadcrumbSeparator />}
           </>

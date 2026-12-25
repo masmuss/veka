@@ -43,7 +43,7 @@ const {
   downloadFilename,
 } = Astro.props;
 
-const breadcrumbs = generateBreadcrumbs(Astro.url.pathname);
+const breadcrumbs = generateBreadcrumbs(Astro.url.pathname, title);
 const tocHeadings = selectTocHeadings(headings);
 ---
 
@@ -155,12 +155,17 @@ const tocHeadings = selectTocHeadings(headings);
       </div>
       <div
         id="mobile-nav-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="mobile-nav-title"
         class="fixed inset-y-0 left-0 z-10 flex w-72 max-w-[80vw] flex-col bg-background border-r border-border shadow-lg"
       >
         <div
           class="flex items-center justify-between border-b border-border h-16 px-4"
         >
-          <span class="font-serif text-lg font-semibold tracking-tight"
+          <span
+            id="mobile-nav-title"
+            class="font-serif text-lg font-semibold tracking-tight"
             >Navigation</span
           >
           <Button
