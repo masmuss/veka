@@ -25,3 +25,14 @@ function extractHeadings(markdown: string): WikiHeading[] {
 export function extractHeadingSlugs(markdown: string): string[] {
   return extractHeadings(markdown).map((heading) => heading.slug);
 }
+
+export function selectTocHeadings<T extends { depth: number; slug: string }>(
+  headings: T[],
+): T[] {
+  return headings.filter(
+    (heading) =>
+      heading.depth >= 2 &&
+      heading.depth <= 4 &&
+      heading.slug !== "footnote-label",
+  );
+}

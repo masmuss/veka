@@ -6,6 +6,7 @@ import WikiSidebarLeft from "@/components/wiki/WikiSidebarLeft.astro";
 import WikiSidebarRight from "@/components/wiki/WikiSidebarRight.astro";
 import BaseLayout from "./BaseLayout.astro";
 import { generateBreadcrumbs } from "@/lib/wiki/generate-breadcrumbs";
+import { selectTocHeadings } from "@/lib/wiki/headings";
 import type { NoteSummary } from "@/lib/wiki/notes";
 import type { GrowthStage } from "@/lib/wiki/types";
 import { Button } from "@/components/ui/button";
@@ -43,7 +44,7 @@ const {
 } = Astro.props;
 
 const breadcrumbs = generateBreadcrumbs(Astro.url.pathname);
-const tocHeadings = headings.filter((h) => h.depth > 1 && h.depth <= 4);
+const tocHeadings = selectTocHeadings(headings);
 ---
 
 <BaseLayout
