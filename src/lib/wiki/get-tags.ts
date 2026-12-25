@@ -1,4 +1,5 @@
-import { getCollection } from "astro:content";
+import { getCollection, type CollectionEntry } from "astro:content";
+import type { GrowthStage } from "./types";
 
 export interface TagEntry {
   tag: string;
@@ -7,7 +8,7 @@ export interface TagEntry {
     id: string;
     title: string;
     description: string;
-    growthStage: string;
+    growthStage: GrowthStage;
     updatedAt: Date;
   }>;
 }
@@ -41,13 +42,13 @@ function getOrCreateTagEntry(
   return entry;
 }
 
-function addNoteToTagEntry(entry: TagEntry, note: any) {
+function addNoteToTagEntry(entry: TagEntry, note: CollectionEntry<"wiki">) {
   entry.count++;
   entry.items.push({
     id: note.id,
     title: note.data.title,
     description: note.data.description || "",
-    growthStage: note.data.growthStage || "",
+    growthStage: note.data.growthStage,
     updatedAt: note.data.updatedAt,
   });
 }

@@ -6,15 +6,17 @@ import {
   CardFooter,
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import type { GrowthStage } from "@/lib/wiki/types";
 
 interface Props {
   id: string;
   title: string;
   description?: string;
-  growthStage: string;
+  growthStage: GrowthStage;
+  isPinned?: boolean;
 }
 
-const { id, title, description, growthStage } = Astro.props;
+const { id, title, description, growthStage, isPinned = false } = Astro.props;
 const href = id === "index" ? "/wiki/" : `/wiki/${id}/`;
 ---
 
@@ -34,6 +36,13 @@ const href = id === "index" ? "/wiki/" : `/wiki/${id}/`;
       <Badge variant="secondary" class="text-[11px] leading-none">
         {growthStage}
       </Badge>
+      {
+        isPinned && (
+          <Badge variant="outline" class="text-[11px] leading-none">
+            Pinned
+          </Badge>
+        )
+      }
     </CardFooter>
   </Card>
 </a>
