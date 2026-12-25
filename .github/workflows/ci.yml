@@ -45,6 +45,9 @@ jobs:
       - name: Check wiki links
         run: pnpm check:links
 
+      - name: Test
+        run: pnpm test
+
   typecheck:
     name: typecheck
     runs-on: ubuntu-latest
