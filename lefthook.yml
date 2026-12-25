@@ -2,15 +2,21 @@ pre-commit:
   parallel: true
   jobs:
     - name: lint
-      run: pnpm lint {staged_files}
+      run: pnpm exec eslint --no-warn-ignored {staged_files}
       glob: "*.{js,ts,mjs,cjs,astro}"
 
-    - name: check
-      run: pnpm astro check
-
     - name: format
-      run: pnpm format --check {staged_files}
+      run: pnpm exec prettier --check {staged_files}
       glob: "*.{js,ts,mjs,cjs,astro,json,yaml,yml}"
+
+pre-push:
+  jobs:
+    - name: lint
+      run: pnpm lint
+    - name: format
+      run: pnpm format:check
+    - name: check
+      run: pnpm check
 
 commit-msg:
   jobs:

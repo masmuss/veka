@@ -12,6 +12,8 @@
     "preview": "astro preview",
     "astro": "astro",
     "lint": "eslint .",
+    "check": "astro check",
+    "validate": "pnpm lint && pnpm format:check && pnpm check && pnpm build",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "commitlint": "commitlint",
