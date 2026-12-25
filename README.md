@@ -166,7 +166,7 @@ Cloudflare Pages project settings live in `wrangler.jsonc` (`veka-9tg`, output `
 
 `public/_headers` adds baseline security headers and long-lived caching for `/_astro/*` on Cloudflare Pages and Netlify. If you deploy to Vercel, configure the equivalent headers there.
 
-## 🚫 Sengaja Tidak Didukung
+## 🚫 Intentionally Out of Scope
 
 Veka focuses on being a small, fast digital garden wiki. These features are intentionally out of scope unless there is clear demand:
 
