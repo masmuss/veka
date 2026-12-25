@@ -15,7 +15,7 @@ interface Props {
 }
 
 const { id, title, description, growthStage } = Astro.props;
-const href = id === "index" ? "/wiki" : `/wiki/${id}`;
+const href = id === "index" ? "/wiki/" : `/wiki/${id}/`;
 ---
 
 <a href={href} class="group block">

@@ -49,6 +49,7 @@
     "@semantic-release/release-notes-generator": "^14.1.1",
     "eslint": "^10.11.0",
     "eslint-plugin-astro": "^2.1.1",
+    "katex": "^0.16.47",
     "lefthook": "^2.1.14",
     "mdast-util-find-and-replace": "^3.0.2",
     "prettier": "^3.9.9",

@@ -1,5 +1,6 @@
 ---
 import { Font } from "astro:assets";
+import "katex/dist/katex.min.css";
 import ThemeScript from "@/components/ThemeScript.astro";
 import Seo from "@/components/seo/Seo.astro";
 import { SITE } from "@/lib/site-config";
@@ -27,7 +28,8 @@ const {
 
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<link rel="icon" type="image/x-icon" href={SITE.favicon} />
+<link rel="icon" type="image/svg+xml" href={SITE.favicon} />
+<link rel="icon" href="/favicon.ico" sizes="32x32" />
 <meta
   name="theme-color"
   content="#f8f5f0"
@@ -52,18 +54,5 @@ const {
 <Font cssVariable="--font-sans" />
 <Font cssVariable="--font-mono" />
 <Font cssVariable="--font-heading" />
-
-<link
-  rel="preload"
-  as="style"
-  href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css"
-  onload="this.onload=null;this.rel='stylesheet'"
-/>
-<noscript>
-  <link
-    rel="stylesheet"
-    href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css"
-  />
-</noscript>
 
 <ThemeScript />

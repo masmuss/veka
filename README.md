@@ -6,13 +6,13 @@ Veka is not a competitor to massive documentation frameworks. It is the antithes
 
 Drop your Markdown files into the folder, and let the system weave them together automatically.
 
-![Astro](https://img.shields.io/badge/Astro-3.0+-FF7E33?style=flat-square&logo=astro&logoColor=white)
+![Astro](https://img.shields.io/badge/Astro-7+-FF7E33?style=flat-square&logo=astro&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-38B2AC?style=flat-square&logo=tailwind-css&logoColor=white)
 ![Pagefind](https://img.shields.io/badge/Search-Pagefind-blue?style=flat-square)
 
-![Veka Dashboard Preview](./public/preview-home.png)
-![Note Preview](./public/preview-note.png)
-![Note Preview](./public/preview-note-2.png)
+![Veka Dashboard Preview](./docs/assets/preview-home.png)
+![Note Preview](./docs/assets/preview-note.png)
+![Note Preview](./docs/assets/preview-note-2.png)
 
 Production demo available at [demo-veka.khoirul.me](https://demo-veka.khoirul.me) or [wiki.khoirul.me](https://wiki.khoirul.me)
 
@@ -99,7 +99,7 @@ export const SITE = {
   title: "Veka", // Default page title
   description: "Minimalist Digital Garden", // Fallback meta description
   author: "Veka", // JSON-LD author
-  url: "https://veka-9tg.pages.dev", // Canonical base URL
+  url: "https://your-domain.com", // Canonical base URL (also used by sitemap & robots.txt)
   image: "/og-image.png", // Default Open Graph image
   favicon: "/favicon.svg", // Favicon path
 };

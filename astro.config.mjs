@@ -45,6 +45,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
   site: SITE.url,
+  trailingSlash: "always",
   fonts: BEJAMAS_ASTRO_FONTS,
   vite: {
     plugins: [tailwindcss()],

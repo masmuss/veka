@@ -56,7 +56,7 @@ function tocIndent(depth: number): string {
     tags.length > 0 && (
       <div>
         <a
-          href="/tags"
+          href="/tags/"
           class="mb-3 block text-xs font-semibold uppercase tracking-widest text-muted-foreground transition-colors hover:text-foreground"
         >
           Tags
@@ -64,7 +64,7 @@ function tocIndent(depth: number): string {
         <div class="flex flex-wrap gap-1.5">
           {tags.map((tag) => (
             <a
-              href={`/tag/${tag}`}
+              href={`/tag/${encodeURIComponent(tag)}/`}
               class="rounded bg-muted px-2 py-0.5 text-xs text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary"
             >
               {tag}

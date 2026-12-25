@@ -17,9 +17,14 @@ interface PagefindModule {
 }
 
 function normalizeResultUrl(r: PagefindResultData): PagefindResultData {
+  const cleaned = r.url
+    .replace(/^\/dist\//, "/")
+    .replace(/\/index\.html$/, "/")
+    .replace(/\.html$/, "/");
+
   return {
     ...r,
-    url: r.url.replace("/dist/", "/").replace(/\/$/, ""),
+    url: cleaned.endsWith("/") ? cleaned : `${cleaned}/`,
   };
 }
 

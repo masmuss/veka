@@ -20,7 +20,7 @@ const tags = await getTags();
       {
         tags.map(({ tag, count }) => (
           <a
-            href={`/tag/${tag}`}
+            href={`/tag/${encodeURIComponent(tag)}/`}
             class="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1.5 text-sm transition-colors hover:bg-primary/10 hover:text-primary"
           >
             {tag}

@@ -1,5 +1,6 @@
 ---
 import { SITE } from "@/lib/site-config";
+import { formatCanonicalURL } from "@/lib/seo";
 
 interface Props {
   title: string;
@@ -22,7 +23,9 @@ const {
 } = Astro.props;
 
 const siteUrl = Astro.site ? Astro.site.toString() : SITE.url;
-const canonicalUrl = Astro.url.href;
+const canonicalUrl = formatCanonicalURL(
+  new URL(Astro.url.pathname, Astro.site ?? SITE.url),
+);
 
 const graph: Record<string, unknown>[] = [
   {

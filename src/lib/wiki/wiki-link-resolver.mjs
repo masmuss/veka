@@ -42,6 +42,6 @@ export const wikiLinkOptions = {
   },
   hrefTemplate: (permalink) => {
     const resolved = wikiLinksMap.get(permalink) || permalink;
-    return `/wiki/${resolved}`;
+    return resolved === "index" ? "/wiki/" : `/wiki/${resolved}/`;
   },
 };
