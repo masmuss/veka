@@ -3,17 +3,10 @@ import { Font } from "astro:assets";
 import "katex/dist/katex.min.css";
 import ThemeScript from "@/components/ThemeScript.astro";
 import Seo from "@/components/seo/Seo.astro";
+import type { SeoProps } from "@/lib/seo";
 import { SITE } from "@/lib/site-config";
 
-interface Props {
-  title: string;
-  description?: string;
-  image?: string;
-  pageType?: "website" | "article";
-  publishedTime?: Date;
-  modifiedTime?: Date;
-  tags?: string[];
-}
+type Props = SeoProps;
 
 const {
   title,

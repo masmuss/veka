@@ -1,4 +1,4 @@
-import { getCollection, type CollectionEntry } from "astro:content";
+import { getCollection } from "astro:content";
 import { buildBacklinkMap } from "./backlinks";
 import {
   buildCategorizedNotes,
@@ -6,9 +6,8 @@ import {
   type CategorizedNote,
   type HomeSections,
 } from "./notes";
+import type { WikiEntry } from "./types";
 import { filterVisibleEntries } from "./visibility";
-
-export type WikiEntry = CollectionEntry<"wiki">;
 
 export async function getVisibleWikiEntries(): Promise<WikiEntry[]> {
   const entries = await getCollection("wiki");

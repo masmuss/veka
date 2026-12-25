@@ -7,7 +7,7 @@ export const ROOT = path.resolve(
   "../..",
 );
 
-function killProcessTree(child, signal) {
+export function killProcessTree(child, signal) {
   try {
     if (process.platform !== "win32" && child.pid) {
       process.kill(-child.pid, signal);

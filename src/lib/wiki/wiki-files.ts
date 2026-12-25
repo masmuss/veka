@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { splitFrontmatter } from "./frontmatter";
 
-export interface WikiDocument {
+interface WikiDocument {
   id: string;
   relativePath: string;
   body: string;

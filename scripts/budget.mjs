@@ -1,6 +1,7 @@
 #!/usr/bin/env bun
 import { spawn } from "node:child_process";
 import { BUDGETS_MS, formatMs } from "./budgets.mjs";
+import { killProcessTree } from "./lib/commands.mjs";
 
 const rawArgs = process.argv.slice(2);
 const [name, ...rest] = rawArgs;
@@ -26,18 +27,6 @@ let timedOut = false;
 let settled = false;
 let timer = null;
 let hardKillTimer = null;
-
-function killProcessTree(child, signal) {
-  try {
-    if (process.platform !== "win32" && child.pid) {
-      process.kill(-child.pid, signal);
-    } else {
-      child.kill(signal);
-    }
-  } catch {
-    // The process may have exited between the timeout and the signal.
-  }
-}
 
 function finish(exitCode) {
   if (settled) return;

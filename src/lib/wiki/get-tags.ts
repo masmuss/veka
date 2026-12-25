@@ -1,8 +1,7 @@
-import type { CollectionEntry } from "astro:content";
 import { getVisibleWikiEntries } from "./content";
-import type { GrowthStage } from "./types";
+import type { GrowthStage, WikiEntry } from "./types";
 
-export interface TagEntry {
+interface TagEntry {
   tag: string;
   count: number;
   items: Array<{
@@ -43,7 +42,7 @@ function getOrCreateTagEntry(
   return entry;
 }
 
-function addNoteToTagEntry(entry: TagEntry, note: CollectionEntry<"wiki">) {
+function addNoteToTagEntry(entry: TagEntry, note: WikiEntry) {
   entry.count++;
   entry.items.push({
     id: note.id,
