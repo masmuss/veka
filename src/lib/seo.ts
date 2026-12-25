@@ -1,3 +1,13 @@
+export interface SeoProps {
+  title: string;
+  description?: string;
+  image?: string;
+  pageType?: "website" | "article";
+  publishedTime?: Date;
+  modifiedTime?: Date;
+  tags?: string[];
+}
+
 const TITLE_MAX_LENGTH = 60;
 const DESCRIPTION_MIN_LENGTH = 120;
 const DESCRIPTION_MAX_LENGTH = 160;

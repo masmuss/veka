@@ -1,11 +1,9 @@
-import type { CollectionEntry } from "astro:content";
+import type { WikiEntry } from "./types";
 import {
   buildWikiIndex,
   extractWikiLinks,
   resolveWikiTarget,
 } from "./wiki-links";
-
-export type WikiEntry = CollectionEntry<"wiki">;
 
 function byUpdatedAtDesc(a: WikiEntry, b: WikiEntry): number {
   return b.data.updatedAt.valueOf() - a.data.updatedAt.valueOf();

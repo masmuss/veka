@@ -1,6 +1,6 @@
 import { parse } from "yaml";
 
-export interface ParsedMarkdown {
+interface ParsedMarkdown {
   data: Record<string, unknown>;
   body: string;
 }

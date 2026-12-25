@@ -4,7 +4,7 @@ import { ArrowRight } from "@lucide/astro";
 import { Kbd } from "@/components/ui/kbd";
 import { SITE } from "@/lib/site-config";
 import { getCategorizedNotes, getHomeSections } from "@/lib/wiki/content";
-import NoteCard from "@/components/wiki/NoteCard.astro";
+import NoteGrid from "@/components/wiki/NoteGrid.astro";
 
 const [categories, { pinned, recentlyUpdated }] = await Promise.all([
   getCategorizedNotes(),
@@ -30,17 +30,7 @@ const [categories, { pinned, recentlyUpdated }] = await Promise.all([
           <h2 class="mb-4 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
             Pinned · {pinned.length} {pinned.length === 1 ? "note" : "notes"}
           </h2>
-          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {pinned.map((note) => (
-              <NoteCard
-                id={note.id}
-                title={note.title}
-                description={note.description}
-                growthStage={note.growthStage}
-                isPinned={note.isPinned}
-              />
-            ))}
-          </div>
+          <NoteGrid notes={pinned} />
         </section>
       )
     }
@@ -51,17 +41,7 @@ const [categories, { pinned, recentlyUpdated }] = await Promise.all([
           <h2 class="mb-4 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
             Recently updated
           </h2>
-          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {recentlyUpdated.map((note) => (
-              <NoteCard
-                id={note.id}
-                title={note.title}
-                description={note.description}
-                growthStage={note.growthStage}
-                isPinned={note.isPinned}
-              />
-            ))}
-          </div>
+          <NoteGrid notes={recentlyUpdated} />
         </section>
       )
     }
@@ -73,17 +53,7 @@ const [categories, { pinned, recentlyUpdated }] = await Promise.all([
             {name} &middot; {notes.length}{" "}
             {notes.length === 1 ? "note" : "notes"}
           </h2>
-          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {notes.map((note) => (
-              <NoteCard
-                id={note.id}
-                title={note.title}
-                description={note.description}
-                growthStage={note.growthStage}
-                isPinned={note.isPinned}
-              />
-            ))}
-          </div>
+          <NoteGrid notes={notes} />
         </section>
       ))
     }

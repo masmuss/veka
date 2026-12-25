@@ -1,12 +1,12 @@
 import GithubSlugger from "github-slugger";
 
-export interface WikiLinkReference {
+interface WikiLinkReference {
   target: string;
   alias?: string;
   heading?: string;
 }
 
-export interface WikiDocument {
+interface WikiDocument {
   id: string;
   aliases?: string[];
 }
@@ -17,7 +17,7 @@ export interface WikiIndex {
   byAlias: Map<string, string[]>;
 }
 
-export interface WikiTargetResolution {
+interface WikiTargetResolution {
   id: string | null;
   ambiguous: string[];
 }
@@ -33,7 +33,7 @@ export function normalizeWikiTarget(target: string): string {
     .toLowerCase();
 }
 
-export function stripCodeFromMarkdown(markdown: string): string {
+function stripCodeFromMarkdown(markdown: string): string {
   return markdown.replace(/```[\s\S]*?```/g, "").replace(/`[^`\n]*`/g, "");
 }
 

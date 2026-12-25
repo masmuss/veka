@@ -8,7 +8,7 @@ import {
   type WikiIndex,
 } from "./wiki-links";
 
-export interface WikiLinkDocument {
+interface WikiLinkDocument {
   id: string;
   relativePath: string;
   body: string;
@@ -16,7 +16,7 @@ export interface WikiLinkDocument {
   aliases: string[];
 }
 
-export interface WikiLinkValidationResult {
+interface WikiLinkValidationResult {
   errors: string[];
   warnings: string[];
 }

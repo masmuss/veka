@@ -1,11 +1,8 @@
-import type { CollectionEntry } from "astro:content";
+import type { WikiEntry } from "./types";
 
-export type WikiEntryData = Pick<CollectionEntry<"wiki">, "data">;
+type WikiEntryData = Pick<WikiEntry, "data">;
 
-export function isEntryVisible(
-  entry: WikiEntryData,
-  includeDrafts = false,
-): boolean {
+function isEntryVisible(entry: WikiEntryData, includeDrafts = false): boolean {
   return includeDrafts || !entry.data.draft;
 }
 

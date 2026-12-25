@@ -3,12 +3,12 @@ import { fromMarkdown } from "mdast-util-from-markdown";
 import { toString } from "mdast-util-to-string";
 import { visit } from "unist-util-visit";
 
-export interface WikiHeading {
+interface WikiHeading {
   text: string;
   slug: string;
 }
 
-export function extractHeadings(markdown: string): WikiHeading[] {
+function extractHeadings(markdown: string): WikiHeading[] {
   const tree = fromMarkdown(markdown);
   const slugger = new GithubSlugger();
   const headings: WikiHeading[] = [];

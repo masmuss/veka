@@ -1,5 +1,4 @@
-import type { CollectionEntry } from "astro:content";
-import type { GrowthStage } from "./types";
+import type { GrowthStage, WikiEntry } from "./types";
 
 export interface NoteSummary {
   id: string;
@@ -20,7 +19,7 @@ export interface HomeSections {
   recentlyUpdated: NoteSummary[];
 }
 
-export function toNoteSummary(note: CollectionEntry<"wiki">): NoteSummary {
+export function toNoteSummary(note: WikiEntry): NoteSummary {
   return {
     id: note.id,
     title: note.data.title,
@@ -39,13 +38,11 @@ function byNameAsc(a: { name: string }, b: { name: string }): number {
   return a.name.localeCompare(b.name);
 }
 
-export function getCategory(noteId: string): string {
+function getCategory(noteId: string): string {
   return noteId === "index" ? "overview" : noteId.split("/")[0];
 }
 
-export function buildCategorizedNotes(
-  entries: CollectionEntry<"wiki">[],
-): CategorizedNote[] {
+export function buildCategorizedNotes(entries: WikiEntry[]): CategorizedNote[] {
   const grouped: Record<string, NoteSummary[]> = {};
 
   for (const entry of entries) {
@@ -63,9 +60,7 @@ export function buildCategorizedNotes(
     .toSorted(byNameAsc);
 }
 
-export function buildHomeSections(
-  entries: CollectionEntry<"wiki">[],
-): HomeSections {
+export function buildHomeSections(entries: WikiEntry[]): HomeSections {
   const summaries = entries
     .filter((entry) => entry.id !== "index")
     .map(toNoteSummary)
