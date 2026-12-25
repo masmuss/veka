@@ -7,6 +7,7 @@ import {
   normalizeDescription,
   normalizeTitle,
 } from "@/lib/seo";
+import type { Breadcrumb } from "@/lib/wiki/generate-breadcrumbs";
 
 interface Props {
   title: string;
@@ -16,6 +17,7 @@ interface Props {
   publishedTime?: Date;
   modifiedTime?: Date;
   tags?: string[];
+  breadcrumbs?: Breadcrumb[];
 }
 
 const {
@@ -26,6 +28,7 @@ const {
   publishedTime,
   modifiedTime,
   tags,
+  breadcrumbs,
 } = Astro.props;
 
 const title = normalizeTitle(rawTitle, SITE.name);
@@ -70,4 +73,5 @@ const isArticle = pageType === "article";
   {modifiedTime}
   {tags}
   {pageType}
+  {breadcrumbs}
 />

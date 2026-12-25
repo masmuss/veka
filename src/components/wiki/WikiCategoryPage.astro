@@ -20,7 +20,7 @@ const title = `${category.label} - ${SITE.name}`;
 const description = `Browse ${category.noteCount} ${noteLabel} in the ${category.label} section of the ${SITE.name} wiki.`;
 ---
 
-<WikiShell title={title} description={description}>
+<WikiShell title={title} description={description} {breadcrumbs}>
   <header class="mb-10">
     <WikiBreadcrumbs {breadcrumbs} />
     <p

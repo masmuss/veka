@@ -1,3 +1,5 @@
+import type { Breadcrumb } from "./wiki/generate-breadcrumbs";
+
 export interface SeoProps {
   title: string;
   description?: string;
@@ -6,6 +8,14 @@ export interface SeoProps {
   publishedTime?: Date;
   modifiedTime?: Date;
   tags?: string[];
+  breadcrumbs?: Breadcrumb[];
+}
+
+interface BreadcrumbListItem {
+  "@type": "ListItem";
+  position: number;
+  name: string;
+  item: string;
 }
 
 const TITLE_MAX_LENGTH = 60;
@@ -84,4 +94,25 @@ export function formatCanonicalURL(url: URL): string {
       ? "/"
       : `${normalized.pathname.replace(/\/+$/, "")}/`;
   return `${normalized.origin}${path}${normalized.search}`;
+}
+
+export function buildBreadcrumbList(
+  breadcrumbs: Breadcrumb[],
+  pathname: string,
+  siteUrl: string,
+): BreadcrumbListItem[] {
+  const currentUrl = formatCanonicalURL(new URL(pathname, siteUrl));
+  const homeUrl = formatCanonicalURL(new URL("/", siteUrl));
+
+  return [
+    { "@type": "ListItem", position: 1, name: "Home", item: homeUrl },
+    ...breadcrumbs.map((crumb, index) => ({
+      "@type": "ListItem" as const,
+      position: index + 2,
+      name: crumb.label,
+      item: crumb.href
+        ? formatCanonicalURL(new URL(crumb.href, siteUrl))
+        : currentUrl,
+    })),
+  ];
 }
