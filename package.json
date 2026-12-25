@@ -2,25 +2,32 @@
   "name": "veka",
   "type": "module",
   "version": "1.1.0",
+  "packageManager": "bun@1.5.0",
   "engines": {
-    "node": ">=24.0.0"
+    "node": ">=24.0.0",
+    "bun": ">=1.5.0"
   },
-  "packageManager": "pnpm@11.13.0+sha512.88d94724d8f2e6c186744a5584c6e59ecac869ec7ba15e9cb4cd628e8dc7066820b2481d8ee3b51ea8da323a7378068aa58c556a3720d32b7c20a051d088363a",
+  "trustedDependencies": [
+    "esbuild",
+    "sharp"
+  ],
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "lint": "eslint .",
+    "lint": "bun lint --no-script --type-aware",
     "check": "astro check",
-    "check:links": "node scripts/check-wiki-links.mjs",
-    "test": "node --test tests/*.test.mjs",
-    "validate": "pnpm lint && pnpm format:check && pnpm check && pnpm check:links && pnpm test && pnpm build",
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
+    "check:links": "bun scripts/check-wiki-links.mjs",
+    "test": "bun test --isolate=modules --randomize",
+    "test:affected": "bun scripts/test-affected.mjs",
+    "validate": "bun scripts/validate.mjs",
+    "audit:ci": "bun scripts/audit-ci.mjs",
+    "format": "bun fmt --no-script",
+    "format:check": "bun fmt --check --no-script",
     "commitlint": "commitlint",
-    "prepare": "lefthook install",
-    "preinstall": "npx only-allow pnpm"
+    "release": "semantic-release",
+    "prepare": "bun scripts/install-hooks.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^8.0.2",
@@ -51,10 +58,7 @@
     "@semantic-release/github": "^11.0.6",
     "@semantic-release/npm": "^12.0.2",
     "@semantic-release/release-notes-generator": "^14.1.1",
-    "eslint": "^10.11.0",
-    "eslint-plugin-astro": "^2.1.1",
     "katex": "^0.16.47",
-    "lefthook": "^2.1.14",
     "mdast-util-find-and-replace": "^3.0.2",
     "prettier": "^3.9.9",
     "prettier-plugin-astro": "^0.14.1",

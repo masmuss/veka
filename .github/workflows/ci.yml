@@ -19,111 +19,252 @@ jobs:
   lint:
     name: lint
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 3
     steps:
+      - name: Record job start
+        run: echo "JOB_START_MS=$(date +%s%3N)" >> "$GITHUB_ENV"
+
       - name: Checkout
         uses: actions/checkout@v4
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        with:
+          filter: blob:none
+          fetch-depth: 1
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
-          cache: "pnpm"
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.5.0
+
+      - name: Restore node_modules cache
+        id: cache
+        uses: actions/cache/restore@v4
+        with:
+          path: node_modules
+          key: node_modules-${{ runner.os }}-${{ runner.arch }}-bun-1.5.0-${{ hashFiles('bun.lock') }}
+          restore-keys: |
+            node_modules-${{ runner.os }}-${{ runner.arch }}-bun-1.5.0-
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: bun install --frozen-lockfile
 
-      - name: Lint
-        run: pnpm lint
+      - name: Enforce setup budget
+        run: bun scripts/job-budget.mjs setup "$JOB_START_MS"
 
-      - name: Format check
-        run: pnpm format:check
+      - name: Lint, format, and link checks
+        run: bun scripts/validate.mjs --only lint,format,links
 
-      - name: Check wiki links
-        run: pnpm check:links
+      - name: Save node_modules cache
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main') && steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: node_modules
+          key: node_modules-${{ runner.os }}-${{ runner.arch }}-bun-1.5.0-${{ hashFiles('bun.lock') }}
 
-      - name: Test
-        run: pnpm test
+      - name: Enforce job budget
+        run: bun scripts/job-budget.mjs job "$JOB_START_MS"
 
   typecheck:
     name: typecheck
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 3
     steps:
+      - name: Record job start
+        run: echo "JOB_START_MS=$(date +%s%3N)" >> "$GITHUB_ENV"
+
       - name: Checkout
         uses: actions/checkout@v4
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        with:
+          filter: blob:none
+          fetch-depth: 1
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
-          cache: "pnpm"
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.5.0
+
+      - name: Restore node_modules cache
+        id: cache
+        uses: actions/cache/restore@v4
+        with:
+          path: node_modules
+          key: node_modules-${{ runner.os }}-${{ runner.arch }}-bun-1.5.0-${{ hashFiles('bun.lock') }}
+          restore-keys: |
+            node_modules-${{ runner.os }}-${{ runner.arch }}-bun-1.5.0-
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: bun install --frozen-lockfile
 
-      - name: Astro check
-        run: pnpm check
+      - name: Enforce setup budget
+        run: bun scripts/job-budget.mjs setup "$JOB_START_MS"
+
+      - name: Typecheck
+        run: bun scripts/budget.mjs typecheck -- bun run check
+
+      - name: Enforce job budget
+        run: bun scripts/job-budget.mjs job "$JOB_START_MS"
+
+  test:
+    name: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Record job start
+        run: echo "JOB_START_MS=$(date +%s%3N)" >> "$GITHUB_ENV"
+
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.5.0
+
+      - name: Restore node_modules cache
+        id: cache
+        uses: actions/cache/restore@v4
+        with:
+          path: node_modules
+          key: node_modules-${{ runner.os }}-${{ runner.arch }}-bun-1.5.0-${{ hashFiles('bun.lock') }}
+          restore-keys: |
+            node_modules-${{ runner.os }}-${{ runner.arch }}-bun-1.5.0-
+
+      - name: Install dependencies
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: bun install --frozen-lockfile
+
+      - name: Enforce setup budget
+        run: bun scripts/job-budget.mjs setup "$JOB_START_MS"
+
+      - name: Test
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            bun scripts/budget.mjs test -- bun scripts/test-affected.mjs --base "$BASE_SHA" --head "$HEAD_SHA"
+          else
+            bun scripts/budget.mjs test -- bun run test
+          fi
+
+      - name: Enforce job budget
+        run: bun scripts/job-budget.mjs job "$JOB_START_MS"
 
   build:
     name: build
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 3
     steps:
+      - name: Record job start
+        run: echo "JOB_START_MS=$(date +%s%3N)" >> "$GITHUB_ENV"
+
       - name: Checkout
         uses: actions/checkout@v4
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        with:
+          filter: blob:none
+          fetch-depth: 1
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
-          cache: "pnpm"
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.5.0
+
+      - name: Restore node_modules cache
+        id: cache
+        uses: actions/cache/restore@v4
+        with:
+          path: node_modules
+          key: node_modules-${{ runner.os }}-${{ runner.arch }}-bun-1.5.0-${{ hashFiles('bun.lock') }}
+          restore-keys: |
+            node_modules-${{ runner.os }}-${{ runner.arch }}-bun-1.5.0-
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: bun install --frozen-lockfile
+
+      - name: Enforce setup budget
+        run: bun scripts/job-budget.mjs setup "$JOB_START_MS"
 
       - name: Build
-        run: pnpm build
+        run: bun scripts/budget.mjs build -- bun run build
+
+      - name: Enforce job budget
+        run: bun scripts/job-budget.mjs job "$JOB_START_MS"
 
   release:
     name: release
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [lint, typecheck, build]
+    needs: [lint, typecheck, test, build]
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 3
     permissions:
       contents: write
       issues: write
       pull-requests: write
     steps:
+      - name: Record job start
+        run: echo "JOB_START_MS=$(date +%s%3N)" >> "$GITHUB_ENV"
+
       - name: Checkout
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
-
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
-          cache: "pnpm"
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.5.0
+
+      - name: Restore node_modules cache
+        id: cache
+        uses: actions/cache/restore@v4
+        with:
+          path: node_modules
+          key: node_modules-${{ runner.os }}-${{ runner.arch }}-bun-1.5.0-${{ hashFiles('bun.lock') }}
+          restore-keys: |
+            node_modules-${{ runner.os }}-${{ runner.arch }}-bun-1.5.0-
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: bun install --frozen-lockfile
+
+      - name: Enforce setup budget
+        run: bun scripts/job-budget.mjs setup "$JOB_START_MS"
 
       - name: Release
-        run: pnpm exec semantic-release
+        run: bun run release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Enforce job budget
+        run: bun scripts/job-budget.mjs job "$JOB_START_MS"

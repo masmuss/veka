@@ -42,22 +42,20 @@ function byNameAsc(a: { name: string }, b: { name: string }): number {
 export async function getCategorizedNotes(): Promise<CategorizedNote[]> {
   const allNotes = await getCollection("wiki");
 
-  const grouped = allNotes.reduce(
-    (acc, note) => {
-      const category = getCategory(note.id);
-      if (!acc[category]) acc[category] = [];
-      acc[category].push(toNoteSummary(note));
-      return acc;
-    },
-    {} as Record<string, NoteSummary[]>,
-  );
+  const grouped: Record<string, NoteSummary[]> = {};
+  for (const note of allNotes) {
+    const category = getCategory(note.id);
+    const notes = grouped[category] ?? [];
+    notes.push(toNoteSummary(note));
+    grouped[category] = notes;
+  }
 
   return Object.entries(grouped)
     .map(([name, notes]) => ({
       name,
-      notes: notes.sort(byUpdatedAtDesc),
+      notes: notes.toSorted(byUpdatedAtDesc),
     }))
-    .sort(byNameAsc);
+    .toSorted(byNameAsc);
 }
 
 export function getCategory(noteId: string): string {
@@ -69,7 +67,7 @@ export async function getHomeSections(): Promise<HomeSections> {
   const summaries = allNotes
     .filter((note) => note.id !== "index")
     .map(toNoteSummary)
-    .sort(byUpdatedAtDesc);
+    .toSorted(byUpdatedAtDesc);
 
   return {
     pinned: summaries.filter((note) => note.isPinned),

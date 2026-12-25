@@ -14,7 +14,9 @@ function escapeXml(value: string): string {
 export const GET: APIRoute = async () => {
   const notes = (await getCollection("wiki"))
     .filter((entry) => entry.id !== "index")
-    .sort((a, b) => b.data.updatedAt.valueOf() - a.data.updatedAt.valueOf());
+    .toSorted(
+      (a, b) => b.data.updatedAt.valueOf() - a.data.updatedAt.valueOf(),
+    );
 
   const siteUrl = SITE.url.replace(/\/$/, "");
   const feedUrl = `${siteUrl}/rss.xml`;

@@ -1,0 +1,31 @@
+{
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error",
+    "perf": "error"
+  },
+  "plugins": [
+    "typescript",
+    "unicorn",
+    "oxc",
+    "import",
+    "node",
+    "promise",
+    "jsx_a11y"
+  ],
+  "ignorePatterns": ["dist/**", ".astro/**", "node_modules/**"],
+  "rules": {
+    "no-underscore-dangle": [
+      "error",
+      {
+        "allow": ["__dirname", "__openSearch", "__closeSearch"]
+      }
+    ],
+    "import/no-unassigned-import": [
+      "error",
+      {
+        "allow": ["**/*.css"]
+      }
+    ]
+  }
+}

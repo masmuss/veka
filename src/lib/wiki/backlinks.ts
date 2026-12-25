@@ -31,7 +31,7 @@ export async function getBacklinkMap(): Promise<Map<string, WikiEntry[]>> {
   }
 
   for (const [id, linkedEntries] of backlinks) {
-    backlinks.set(id, linkedEntries.sort(byUpdatedAtDesc));
+    backlinks.set(id, linkedEntries.toSorted(byUpdatedAtDesc));
   }
 
   return backlinks;

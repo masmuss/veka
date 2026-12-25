@@ -5,7 +5,7 @@ import { SITE } from "@/lib/site-config";
 export const GET: APIRoute = async () => {
   const notes = (await getCollection("wiki"))
     .filter((entry) => entry.id !== "index")
-    .sort((a, b) => a.id.localeCompare(b.id));
+    .toSorted((a, b) => a.id.localeCompare(b.id));
 
   const siteUrl = SITE.url.replace(/\/$/, "");
   const lines = [

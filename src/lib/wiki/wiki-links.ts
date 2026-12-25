@@ -14,7 +14,7 @@ export interface WikiTargetResolution {
   ambiguous: string[];
 }
 
-const WIKI_LINK_PATTERN = /\[\[([^\[\]]+?)\]\]/g;
+const WIKI_LINK_PATTERN = /\[\[([^[\]]+?)\]\]/g;
 
 export function normalizeWikiTarget(target: string): string {
   return target
