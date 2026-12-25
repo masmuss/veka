@@ -2,11 +2,11 @@
   "name": "veka",
   "type": "module",
   "version": "1.2.0",
-  "packageManager": "bun@1.5.0",
   "engines": {
     "node": ">=24.0.0",
     "bun": ">=1.5.0"
   },
+  "packageManager": "bun@1.5.0",
   "trustedDependencies": [
     "esbuild",
     "sharp"
