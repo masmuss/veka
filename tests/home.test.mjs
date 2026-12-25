@@ -53,7 +53,7 @@ describe("buildHomeSections", () => {
 
     assert.deepEqual(
       categories.map((category) => category.name),
-      ["notes", "overview", "projects"],
+      ["notes", "projects"],
     );
     assert.deepEqual(
       categories[0].notes.map((note) => note.id),
