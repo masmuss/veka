@@ -1,9 +1,12 @@
 ---
+import CodeCopy from "@/components/wiki/CodeCopy.astro";
 import WikiHeader from "@/components/wiki/WikiHeader.astro";
+import WikiPager from "@/components/wiki/WikiPager.astro";
 import WikiSidebarRight from "@/components/wiki/WikiSidebarRight.astro";
 import WikiShell from "./WikiShell.astro";
 import { generateBreadcrumbs } from "@/lib/wiki/generate-breadcrumbs";
 import { selectTocHeadings } from "@/lib/wiki/headings";
+import type { NoteNavigation } from "@/lib/wiki/navigation";
 import type { NoteSummary } from "@/lib/wiki/notes";
 import type { GrowthStage } from "@/lib/wiki/types";
 
@@ -22,6 +25,7 @@ interface Props {
   headings?: Heading[];
   tags?: string[];
   backlinks?: NoteSummary[];
+  navigation?: NoteNavigation;
   rawContent?: string;
   downloadFilename?: string;
 }
@@ -35,6 +39,7 @@ const {
   headings = [],
   tags = [],
   backlinks = [],
+  navigation = { previous: null, next: null },
   rawContent,
   downloadFilename,
 } = Astro.props;
@@ -96,6 +101,9 @@ const tocHeadings = selectTocHeadings(headings);
       </section>
     )
   }
+
+  <WikiPager previous={navigation.previous} next={navigation.next} />
+
   {
     tocHeadings.length > 0 && (
       <details class="fixed bottom-4 right-4 z-40 w-64 max-w-[calc(100vw-2rem)] rounded-lg border border-border bg-background shadow-lg xl:hidden">
@@ -130,6 +138,8 @@ const tocHeadings = selectTocHeadings(headings);
     <WikiSidebarRight headings={headings} {tags} />
   </Fragment>
 </WikiShell>
+
+<CodeCopy />
 
 <script>
   let tocObserver: IntersectionObserver | null = null;

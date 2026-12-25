@@ -1,15 +1,17 @@
 ---
 import { render } from "astro:content";
 import WikiLayout from "@/layouts/WikiLayout.astro";
+import type { NoteNavigation } from "@/lib/wiki/navigation";
 import type { NoteSummary } from "@/lib/wiki/notes";
 import type { WikiEntry } from "@/lib/wiki/types";
 
 interface Props {
   entry: WikiEntry;
   backlinks: NoteSummary[];
+  navigation: NoteNavigation;
 }
 
-const { entry, backlinks } = Astro.props;
+const { entry, backlinks, navigation } = Astro.props;
 const { Content, headings } = await render(entry);
 const { title, description, createdAt, updatedAt, tags, growthStage } =
   entry.data;
@@ -24,6 +26,7 @@ const { title, description, createdAt, updatedAt, tags, growthStage } =
   updatedAt={updatedAt}
   growthStage={growthStage}
   backlinks={backlinks}
+  navigation={navigation}
   rawContent={entry.body}
   downloadFilename={entry.id.split("/").pop()}
 >
