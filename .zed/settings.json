@@ -1,0 +1,103 @@
+{
+  "auto_install_extensions": {
+    "astro": true
+  },
+  "format_on_save": "on",
+  "prettier": {
+    "allowed": true
+  },
+  "lsp": {
+    "vtsls": {
+      "settings": {
+        "vtsls": {
+          "autoUseWorkspaceTsdk": true
+        },
+        "typescript": {
+          "tsdk": "./node_modules/typescript/lib",
+          "tsserver": {
+            "maxTsServerMemory": 8192
+          }
+        },
+        "javascript": {
+          "tsserver": {
+            "maxTsServerMemory": 8192
+          }
+        }
+      }
+    }
+  },
+  "languages": {
+    "Astro": {
+      "format_on_save": "on",
+      "formatter": {
+        "external": {
+          "command": "bun",
+          "arguments": [
+            "fmt",
+            "--no-script",
+            "--stdin-filepath",
+            "{buffer_path}"
+          ]
+        }
+      },
+      "prettier": {
+        "allowed": true,
+        "plugins": ["prettier-plugin-astro"]
+      }
+    },
+    "JavaScript": {
+      "format_on_save": "on",
+      "formatter": {
+        "external": {
+          "command": "bun",
+          "arguments": [
+            "fmt",
+            "--no-script",
+            "--stdin-filepath",
+            "{buffer_path}"
+          ]
+        }
+      },
+      "language_servers": ["!typescript-language-server", "vtsls", "..."],
+      "prettier": {
+        "allowed": true
+      }
+    },
+    "TSX": {
+      "format_on_save": "on",
+      "formatter": {
+        "external": {
+          "command": "bun",
+          "arguments": [
+            "fmt",
+            "--no-script",
+            "--stdin-filepath",
+            "{buffer_path}"
+          ]
+        }
+      },
+      "language_servers": ["!typescript-language-server", "vtsls", "..."],
+      "prettier": {
+        "allowed": true
+      }
+    },
+    "TypeScript": {
+      "format_on_save": "on",
+      "formatter": {
+        "external": {
+          "command": "bun",
+          "arguments": [
+            "fmt",
+            "--no-script",
+            "--stdin-filepath",
+            "{buffer_path}"
+          ]
+        }
+      },
+      "language_servers": ["!typescript-language-server", "vtsls", "..."],
+      "prettier": {
+        "allowed": true
+      }
+    }
+  }
+}

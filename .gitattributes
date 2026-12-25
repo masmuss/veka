@@ -3,5 +3,5 @@ commitlint.config.mjs export-ignore
 .releaserc.json export-ignore
 AGENTS.md export-ignore
 CLAUDE.md export-ignore
-.vscode/ export-ignore
+.zed/ export-ignore
 .fallow/ export-ignore

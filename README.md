@@ -69,6 +69,8 @@ Important Note for Search Features: Pagefind search works by reading the static 
 
 Local git hooks are managed by [hk](https://hk.jdx.dev). `bun install` installs the hooks when `hk` is available: pre-commit formats and lints staged files, commit-msg runs Commitlint, and pre-push runs `bun run validate`. All check scripts enforce the CI budgets and exit non-zero when a command fails or exceeds its budget.
 
+Zed project settings live in `.zed/settings.json` (workspace TypeScript, Astro language server, and formatter) with dev/check/validate tasks in `.zed/tasks.json`.
+
 ## 📝 How to Write Notes
 
 All your notes live in the `src/content/wiki/` directory. Feel free to create new sub-directories. Every `.md` or `.mdx` file must include the following frontmatter:
