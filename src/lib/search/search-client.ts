@@ -1,10 +1,13 @@
 import { navigate } from "astro:transitions/client";
 import {
+  formatResultCount,
   isSafeResultUrl,
   normalizeResultUrl,
   type PagefindModule,
   type PagefindResultData,
 } from "./search-results";
+
+const MAX_RESULTS = 10;
 
 function readBooleanProperty(value: object, key: string): boolean | undefined {
   const candidate: unknown = Reflect.get(value, key);
@@ -51,6 +54,7 @@ class SearchController {
   private query = "";
   private results: PagefindResultData[] = [];
   private isSearching = false;
+  private totalResults = 0;
   private selectedIndex = -1;
   private pagefind: PagefindModule | null = null;
   private searchRequestId = 0;
@@ -186,6 +190,7 @@ class SearchController {
     this.query = "";
     if (this.debounceTimer) clearTimeout(this.debounceTimer);
     this.results = [];
+    this.totalResults = 0;
     this.selectedIndex = -1;
     this.isSearching = false;
     this.render();
@@ -196,6 +201,7 @@ class SearchController {
     this.query = "";
     if (this.debounceTimer) clearTimeout(this.debounceTimer);
     this.results = [];
+    this.totalResults = 0;
     this.selectedIndex = -1;
     this.isSearching = false;
     this.render();
@@ -208,6 +214,7 @@ class SearchController {
     if (trimmed.length < 2) {
       if (this.debounceTimer) clearTimeout(this.debounceTimer);
       this.results = [];
+      this.totalResults = 0;
       this.selectedIndex = -1;
       this.isSearching = false;
       this.render();
@@ -239,13 +246,20 @@ class SearchController {
     if (!this.isCurrentRequest(requestId)) return;
 
     try {
-      const raw = await this.fetchPagefindData(trimmed, requestId);
+      const { results, total } = await this.fetchPagefindData(
+        trimmed,
+        requestId,
+      );
       if (!this.isCurrentRequest(requestId)) return;
 
-      this.applySearchResults(raw);
+      this.totalResults = total;
+      this.applySearchResults(results);
     } catch (e) {
       if (this.isCurrentRequest(requestId)) {
         console.error("Search failed", e);
+        this.results = [];
+        this.totalResults = 0;
+        this.selectedIndex = -1;
       }
     } finally {
       if (this.isCurrentRequest(requestId)) {
@@ -258,17 +272,18 @@ class SearchController {
   private async fetchPagefindData(
     trimmed: string,
     requestId: number,
-  ): Promise<PagefindResultData[]> {
+  ): Promise<{ results: PagefindResultData[]; total: number }> {
     if (!this.pagefind) {
       await this.loadPagefind();
     }
     if (!this.pagefind || requestId !== this.searchRequestId) {
-      return [];
+      return { results: [], total: 0 };
     }
 
     const search = await this.pagefind.search(trimmed);
-    const limited = search.results.slice(0, 10);
-    return Promise.all(limited.map((r) => r.data()));
+    const limited = search.results.slice(0, MAX_RESULTS);
+    const results = await Promise.all(limited.map((r) => r.data()));
+    return { results, total: search.results.length };
   }
 
   private render() {
@@ -297,7 +312,10 @@ class SearchController {
     this.el.list?.classList.remove("hidden");
     this.el.status?.classList.remove("hidden");
     if (this.el.count) {
-      this.el.count.textContent = `${this.results.length} results found`;
+      this.el.count.textContent = formatResultCount(
+        this.results.length,
+        this.totalResults || this.results.length,
+      );
     }
 
     const list = this.el.list;

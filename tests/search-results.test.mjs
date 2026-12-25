@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 import {
+  formatResultCount,
   isSafeResultUrl,
   normalizeResultUrl,
 } from "../src/lib/search/search-results.ts";
@@ -36,5 +37,16 @@ describe("isSafeResultUrl", () => {
     assert.equal(isSafeResultUrl("//evil.example/path"), false);
     assert.equal(isSafeResultUrl("https://evil.example/path"), false);
     assert.equal(isSafeResultUrl("/wiki\\evil/"), false);
+  });
+});
+
+describe("formatResultCount", () => {
+  it("shows the visible and total counts when results are truncated", () => {
+    assert.equal(formatResultCount(10, 13), "Showing 10 of 13 results");
+  });
+
+  it("uses singular and plural labels for complete result sets", () => {
+    assert.equal(formatResultCount(1, 1), "1 result found");
+    assert.equal(formatResultCount(2, 2), "2 results found");
   });
 });
