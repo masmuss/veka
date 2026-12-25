@@ -24,7 +24,7 @@ Production demo available at [demo-veka.khoirul.me](https://demo-veka.khoirul.me
 - **Ultra-Fast Static Search:** Powered by [Pagefind](https://pagefind.app/). Search is indexed locally during the build process — no third-party services required.
 - **Zod Schema Validation:** Frontmatter is strictly validated. No more build errors from a missing title or incorrectly formatted date.
 - **"Digital Garden" Concept:** Comes with a `growthStage` property (`seedling`, `budding`, `evergreen`) to track the maturity level of each note, static backlinks, and pinned/recently updated sections on the home page.
-- **Wiki Links:** Use `[[note]]`, `[[note|alias]]`, and `[[note#heading]]` links. Unresolved links are highlighted, and `pnpm check:links` reports broken or ambiguous links.
+- **Wiki Links:** Use `[[note]]`, `[[note|alias]]`, and `[[note#heading]]` links. Unresolved links are highlighted, and `bun run check:links` reports broken or ambiguous links.
 - **Feeds & Discovery:** RSS feed at `/rss.xml`, tag pages, sitemap, and `llms.txt` for AI discovery.
 - **100% Lighthouse Score:** The UI is built selectively using minimal components and vanilla JS for interactivity, ensuring zero runtime bloat.
 
@@ -36,34 +36,38 @@ Run these commands in your terminal to clone the template and start a local serv
 
 ```bash
 # 1. Clone this repository (or use degit)
-pnpm dlx degit masmuss/veka my-wiki
+bunx degit masmuss/veka my-wiki
 
 # 2. Enter the directory
 cd my-wiki
 
 # 3. Install dependencies
-pnpm install
+bun install
 
 # 4. Start the local server
-pnpm run dev
+bun run dev
 ```
 
-> Requires Node.js 24+ (pinned in `.nvmrc`).
+> Requires Bun 1.5.0+ and Node.js 24+ (Node is used by Astro's CLI and type checker; version pinned in `.nvmrc`).
 
-Important Note for Search Features: Pagefind search works by reading the static build output. To test search locally, you must run `pnpm build` followed by `pnpm preview`.
+Important Note for Search Features: Pagefind search works by reading the static build output. To test search locally, you must run `bun run build` followed by `bun run preview`.
 
 ### Useful scripts
 
-| Command                           | Description                                                      |
-| --------------------------------- | ---------------------------------------------------------------- |
-| `pnpm dev`                        | Start the dev server                                             |
-| `pnpm build`                      | Build the site and Pagefind index                                |
-| `pnpm preview`                    | Preview the production build                                     |
-| `pnpm validate`                   | Run lint, format check, type check, link check, tests, and build |
-| `pnpm lint` / `pnpm format:check` | Code quality checks                                              |
-| `pnpm check`                      | Astro type/diagnostics check                                     |
-| `pnpm check:links`                | Validate wiki links and detect duplicate basenames               |
-| `pnpm test`                       | Run unit tests with the Node test runner                         |
+| Command                                 | Description                                                      |
+| --------------------------------------- | ---------------------------------------------------------------- |
+| `bun run dev`                           | Start the dev server                                             |
+| `bun run build`                         | Build the site and Pagefind index                                |
+| `bun run preview`                       | Preview the production build                                     |
+| `bun run validate`                      | Run lint, format check, type check, link check, tests, and build |
+| `bun run lint` / `bun run format:check` | Code quality checks (Oxlint type-aware / Prettier)               |
+| `bun run check`                         | Astro type/diagnostics check                                     |
+| `bun run check:links`                   | Validate wiki links and detect duplicate basenames               |
+| `bun run test`                          | Run unit tests with Bun's test runner                            |
+| `bun run test:affected`                 | Run only tests reachable from changed files (local diff)         |
+| `bun run audit:ci`                      | Audit recent GitHub Actions waiting/setup/running timings        |
+
+Local git hooks are managed by [hk](https://hk.jdx.dev). `bun install` installs the hooks when `hk` is available: pre-commit formats and lints staged files, commit-msg runs Commitlint, and pre-push runs `bun run validate`. All check scripts enforce the CI budgets and exit non-zero when a command fails or exceeds its budget.
 
 ## 📝 How to Write Notes
 
@@ -106,8 +110,8 @@ Write your thoughts here using Markdown...
 │       ├── robots.txt.ts    # Generated from SITE.url
 │       ├── tags/            # Tag index and detail pages
 │       └── wiki/[...slug].astro # Dynamic routing engine
-├── scripts/                 # Wiki link validation script
-├── tests/                   # Unit tests (node:test)
+├── scripts/                 # Wiki check, CI budget, validation, and affected-test scripts
+├── tests/                   # Unit tests (bun:test)
 ├── public/_headers          # Security and cache headers for static hosts
 └── astro.config.mjs
 ```
@@ -141,7 +145,7 @@ SEO features (auto-generated per page):
 ## 🌍 Deployment
 
 Veka is configured as a Static Site Generator (SSG) by default. Deployment is seamless on platforms like Vercel, Netlify, or Cloudflare Pages.
-Make sure your build command on the target platform is set to: `pnpm run build`
+Make sure your build command on the target platform is set to: `bun run build`
 This command will automatically run `astro build` and trigger the pagefind integration to build the search index.
 
 `public/_headers` adds baseline security headers and long-lived caching for `/_astro/*` on Cloudflare Pages and Netlify. If you deploy to Vercel, configure the equivalent headers there.
