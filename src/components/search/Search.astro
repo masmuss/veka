@@ -16,6 +16,14 @@ import { Search, LoaderCircle } from "@lucide/astro";
         data-search-input
         type="text"
         placeholder="Search notes..."
+        aria-label="Search notes"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+        role="combobox"
+        aria-controls="search-results"
+        aria-expanded="false"
+        aria-autocomplete="list"
         class="placeholder:text-muted-foreground h-12 w-full bg-transparent px-4 text-sm outline-none"
       />
       <div data-search-spinner class="hidden mr-2 shrink-0">
@@ -47,6 +55,7 @@ import { Search, LoaderCircle } from "@lucide/astro";
       </div>
 
       <div
+        id="search-results"
         data-search-list
         class="hidden max-h-[60vh] space-y-1 overflow-y-auto p-2"
         role="listbox"

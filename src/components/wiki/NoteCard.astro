@@ -20,8 +20,8 @@ const href = id === "index" ? "/wiki/" : `/wiki/${id}/`;
 
 <a href={href} class="group block">
   <Card class="h-full hover:ring-primary">
-    <CardHeader class="font-medium leading-snug">
-      {title}
+    <CardHeader>
+      <h3 class="font-sans font-medium leading-snug">{title}</h3>
     </CardHeader>
     {
       description && (

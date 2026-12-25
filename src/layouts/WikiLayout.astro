@@ -57,7 +57,7 @@ const breadcrumbs = generateBreadcrumbs(Astro.url.pathname);
         <WikiSidebarLeft />
       </aside>
 
-      <main class="min-w-0">
+      <main id="main-content" class="min-w-0">
         <WikiHeader
           {title}
           {breadcrumbs}
@@ -136,6 +136,13 @@ const breadcrumbs = generateBreadcrumbs(Astro.url.pathname);
 
   html[data-mobile-nav="true"] #mobile-nav-panel {
     transform: translateX(0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #mobile-nav-backdrop,
+    #mobile-nav-panel {
+      transition: none;
+    }
   }
 </style>
 
