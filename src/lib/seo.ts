@@ -13,7 +13,12 @@ const DESCRIPTION_MIN_LENGTH = 120;
 const DESCRIPTION_MAX_LENGTH = 160;
 const TITLE_SEPARATOR = " | ";
 const DESCRIPTION_PADDING =
-  ". A living collection of interconnected notes on software engineering, tools, and ideas.";
+  " A living collection of interconnected notes on software engineering, tools, and ideas.";
+
+function padShortDescription(base: string): string {
+  const separator = /[.!?]$/.test(base) ? "" : ".";
+  return `${base}${separator}${DESCRIPTION_PADDING}`;
+}
 
 function truncateByWordBoundary(text: string, maxLength: number): string {
   if (text.length <= maxLength) return text;
@@ -59,7 +64,7 @@ export function normalizeDescription(
 
   if (base.length < DESCRIPTION_MIN_LENGTH) {
     return truncateByWordBoundary(
-      `${base}${DESCRIPTION_PADDING}`,
+      padShortDescription(base),
       DESCRIPTION_MAX_LENGTH - 3,
     );
   }
