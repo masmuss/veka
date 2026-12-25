@@ -1,13 +1,8 @@
 ---
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbList,
-  BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import WikiBreadcrumbs from "./WikiBreadcrumbs.astro";
 import type { Breadcrumb as BreadcrumbType } from "@/lib/wiki/generate-breadcrumbs";
 import type { GrowthStage } from "@/lib/wiki/types";
 import { Download } from "@lucide/astro";
@@ -38,36 +33,7 @@ const showDownload = rawContent && downloadFilename;
 ---
 
 <header class="mb-10">
-  <Breadcrumb class="mb-4">
-    <BreadcrumbList>
-      <BreadcrumbItem><a href="/">Home</a></BreadcrumbItem>
-      <BreadcrumbSeparator />
-      {
-        breadcrumbs.map((breadcrumb, index) => (
-          <>
-            <BreadcrumbItem>
-              {breadcrumb.href ? (
-                <a
-                  href={breadcrumb.href}
-                  class="transition-colors hover:text-foreground"
-                >
-                  {breadcrumb.label}
-                </a>
-              ) : (
-                <span
-                  aria-current={breadcrumb.current ? "page" : undefined}
-                  class={breadcrumb.current ? "text-foreground" : undefined}
-                >
-                  {breadcrumb.label}
-                </span>
-              )}
-            </BreadcrumbItem>
-            {index < breadcrumbs.length - 1 && <BreadcrumbSeparator />}
-          </>
-        ))
-      }
-    </BreadcrumbList>
-  </Breadcrumb>
+  <WikiBreadcrumbs {breadcrumbs} />
   <h1 class="mb-4 text-3xl font-bold tracking-tight md:text-4xl">
     {title}
   </h1>

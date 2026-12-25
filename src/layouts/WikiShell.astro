@@ -1,0 +1,113 @@
+---
+import { X } from "@lucide/astro";
+import BaseLayout from "./BaseLayout.astro";
+import WikiNav from "@/components/wiki/WikiNav.astro";
+import WikiSidebarLeft from "@/components/wiki/WikiSidebarLeft.astro";
+import { Button } from "@/components/ui/button";
+import type { SeoProps } from "@/lib/seo";
+
+interface Props extends SeoProps {
+  hasRightSidebar?: boolean;
+}
+
+const { hasRightSidebar = false, ...seo } = Astro.props;
+---
+
+<BaseLayout {...seo}>
+  <div class="min-h-screen bg-background text-foreground">
+    <div
+      class:list={[
+        "relative mx-auto grid w-full max-w-7xl grid-cols-1 gap-8 px-4 pb-12 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-10 xl:pb-20",
+        hasRightSidebar && "xl:grid-cols-[220px_minmax(0,1fr)_240px]",
+      ]}
+    >
+      <aside class="hidden lg:block">
+        <WikiSidebarLeft />
+      </aside>
+
+      <main id="main-content" class="min-w-0">
+        <slot />
+      </main>
+
+      {
+        hasRightSidebar && (
+          <aside class="hidden xl:block">
+            <slot name="right" />
+          </aside>
+        )
+      }
+    </div>
+
+    <!-- Mobile nav drawer -->
+    <div id="mobile-nav" class="fixed inset-0 z-50 lg:hidden" inert>
+      <div
+        id="mobile-nav-backdrop"
+        class="fixed inset-0 bg-black/30 backdrop-blur-sm"
+      >
+      </div>
+      <div
+        id="mobile-nav-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="mobile-nav-title"
+        class="fixed inset-y-0 left-0 z-10 flex w-72 max-w-[80vw] flex-col bg-background border-r border-border shadow-lg"
+      >
+        <div
+          class="flex items-center justify-between border-b border-border h-16 px-4"
+        >
+          <span
+            id="mobile-nav-title"
+            class="font-serif text-lg font-semibold tracking-tight"
+            >Navigation</span
+          >
+          <Button
+            variant="ghost"
+            size="icon"
+            id="mobile-nav-close"
+            aria-label="Close navigation"
+          >
+            <X class="size-5" />
+          </Button>
+        </div>
+        <div class="flex-1 overflow-y-auto px-4 py-4">
+          <WikiNav />
+        </div>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<style is:global>
+  #mobile-nav {
+    pointer-events: none;
+  }
+
+  #mobile-nav-backdrop {
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  #mobile-nav-panel {
+    transform: translateX(-100%);
+    transition: transform 0.3s;
+  }
+
+  html[data-mobile-nav="true"] #mobile-nav {
+    pointer-events: auto;
+  }
+
+  html[data-mobile-nav="true"] #mobile-nav-backdrop {
+    opacity: 1;
+  }
+
+  html[data-mobile-nav="true"] #mobile-nav-panel {
+    transform: translateX(0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #mobile-nav-backdrop,
+    #mobile-nav-panel {
+      transition: none;
+    }
+  }
+</style>
