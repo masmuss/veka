@@ -1,6 +1,6 @@
 ## Development
 
-Use Bun 1.5.0+ with Node.js 24+ (pinned in `.nvmrc`). Install dependencies with `bun install`; do not reintroduce npm/pnpm/yarn lockfiles.
+Use Bun 1.5.0+ with Node.js 26.13+ (pinned in `.nvmrc`). Install dependencies with `bun install`; do not reintroduce npm/pnpm/yarn lockfiles.
 
 When starting the dev server, use background mode:
 
