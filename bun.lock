@@ -8,7 +8,7 @@
         "@astrojs/mdx": "^8.2.1",
         "@astrojs/sitemap": "^3.7.8",
         "@data-slot/collapsible": "^1.1.4",
-        "@data-slot/dialog": "^0.2.167",
+        "@data-slot/dialog": "^1.1.4",
         "@lucide/astro": "^1.96.0",
         "@tailwindcss/typography": "^0.5.20",
         "@tailwindcss/vite": "^4.3.5",
@@ -258,7 +258,7 @@
 
     "@data-slot/core": ["@data-slot/core@1.1.4", "", {}, "sha512-CpjvtYnvkOMHkn6d6l6qaLajsIF3/tso9IZTY+lyhKdLfwsYDDIcFqsjNHGgQ6t0DsBsxVIMdpNzWgWSwI2WIw=="],
 
-    "@data-slot/dialog": ["@data-slot/dialog@0.2.167", "", { "dependencies": { "@data-slot/core": "0.2.167" } }, "sha512-Yw84iI38OcMdCCbenJ+2iVo+CUmnhxRcEQhp9GdGwwVwzRPn+BOMiHL1y8xVcPIUP7NtyV7D/g//2TMOyUz5Gw=="],
+    "@data-slot/dialog": ["@data-slot/dialog@1.1.4", "", { "dependencies": { "@data-slot/core": "1.1.4" } }, "sha512-F3LKkP0BiE/zxaYG5NLYdOFkJw7P6rAgvwRG1cjD3NHt5KZ8nDRf7Od+SIv7jA5fqEuOJYKxpQe4nmryAh9kJQ=="],
 
     "@dotenvx/dotenvx": ["@dotenvx/dotenvx@1.75.1", "", { "dependencies": { "@dotenvx/primitives": "^0.8.0", "commander": "^11.1.0", "conf": "^10.2.0", "dotenv": "^17.2.1", "enquirer": "^2.4.1", "env-paths": "^2.2.1", "execa": "^5.1.1", "fdir": "^6.2.0", "ignore": "^5.3.0", "object-treeify": "1.1.33", "open": "^8.4.2", "picomatch": "^4.0.4", "systeminformation": "^5.22.11", "undici": "^7.11.0", "which": "^4.0.0", "yocto-spinner": "^1.1.0" }, "bin": { "dotenvx": "src/cli/dotenvx.js" } }, "sha512-/BITOC9dmS/edY2zQwZNicQ059O6RKabtQfyEafV0nGtfYRNHYy1DIPiYVcov40+tob9hfmBnbR963dS+EQ1DQ=="],
 
@@ -1989,8 +1989,6 @@
     "@conventional-changelog/git-client/@simple-libs/stream-utils": ["@simple-libs/stream-utils@2.0.1", "", {}, "sha512-9UmAXNphfTtCuaecuE3TSfLxRL2v5Tc2N9DrAtGP0Zr/y6z3m3F/LytrO+8OvuxgV+W0vMrp2y7cOQEHmJAq3g=="],
 
     "@conventional-changelog/git-client/conventional-commits-parser": ["conventional-commits-parser@7.1.6", "", { "dependencies": { "@simple-libs/stream-utils": "^2.0.1", "argue-cli": "^3.1.0" }, "bin": { "conventional-commits-parser": "./dist/cli/index.js" } }, "sha512-24xPCpLfsfrvxODfeEQAWy075a3+3hmi2ROWTk8yTS9vM61gI2xhjDJzWAf/gfMG1dp+s9YipCbKAewD+QjBVA=="],
-
-    "@data-slot/dialog/@data-slot/core": ["@data-slot/core@0.2.167", "", {}, "sha512-0fIVlDyvguTejMbY9DybRELFye0VNtfhETOlf6KFraqnGCc23cKyiElWdwwtY9HkutuVlFTGTBOxP0bXXZ0H5w=="],
 
     "@dotenvx/dotenvx/commander": ["commander@11.1.0", "", {}, "sha512-yPVavfyCcRhmorC7rWlkHn15b4wDVgVmBA7kV4QVBsF7kv/9TKJAbAXVTxvTnwP8HHKjRCJDClKbciiYS7p0DQ=="],
 
