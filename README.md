@@ -48,7 +48,7 @@ bun install
 bun run dev
 ```
 
-> Requires Bun 1.5.0+ and Node.js 24+ (Node is used by Astro's CLI and type checker; version pinned in `.nvmrc`).
+> Requires Bun 1.5.0+ and Node.js 24+ (Node is used by Astro CLI, builds, and the Astro content mapper; version pinned in `.nvmrc`).
 
 Important Note for Search Features: Pagefind search works by reading the static build output. To test search locally, you must run `bun run build` followed by `bun run preview`.
 
@@ -61,7 +61,7 @@ Important Note for Search Features: Pagefind search works by reading the static 
 | `bun run preview`                       | Preview the production build                                     |
 | `bun run validate`                      | Run lint, format check, type check, link check, tests, and build |
 | `bun run lint` / `bun run format:check` | Code quality checks (Oxlint type-aware / Prettier)               |
-| `bun run check`                         | Astro type/diagnostics check                                     |
+| `bun run check`                         | Type-check TS, JS, and Astro files with Bun and the Astro mapper |
 | `bun run check:links`                   | Validate wiki links and detect duplicate basenames               |
 | `bun run test`                          | Run unit tests with Bun's test runner                            |
 | `bun run test:affected`                 | Run only tests reachable from changed files (local diff)         |
