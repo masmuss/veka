@@ -15,6 +15,10 @@ const CHECK_DEFS = {
     args: ["bun", "scripts/check-wiki-links.mjs"],
     budgetMs: BUDGETS_MS.links,
   },
+  fallow: {
+    args: ["bun", "scripts/fallow-gate.mjs"],
+    budgetMs: BUDGETS_MS.fallow,
+  },
   test: {
     args: ["bun", "test", "--isolate=modules", "--randomize"],
     budgetMs: BUDGETS_MS.test,
@@ -39,7 +43,7 @@ const CHECK_DEFS = {
 
 function usage() {
   console.log(
-    "Usage: bun scripts/validate.mjs [--only lint,format,links] [--verbose]",
+    "Usage: bun scripts/validate.mjs [--only lint,format,links,fallow] [--verbose]",
   );
 }
 

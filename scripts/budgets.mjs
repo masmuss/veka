@@ -5,6 +5,7 @@ export const BUDGETS_MS = Object.freeze({
   lint: 1_000,
   format: 1_000,
   links: 5_000,
+  fallow: 5_000,
   typecheck: 5_000,
   test: 30_000,
   build: 30_000,

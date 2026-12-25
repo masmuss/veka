@@ -60,8 +60,8 @@ jobs:
       - name: Enforce setup budget
         run: bun scripts/job-budget.mjs setup "$JOB_START_MS"
 
-      - name: Lint, format, and link checks
-        run: bun scripts/validate.mjs --only lint,format,links
+      - name: Lint, format, link, and code audit checks
+        run: bun scripts/validate.mjs --only lint,format,links,fallow
 
       - name: Save node_modules cache
         if: github.event_name == 'push' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main') && steps.cache.outputs.cache-hit != 'true'

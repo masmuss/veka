@@ -20,5 +20,11 @@
       "exports": ["*"]
     }
   ],
-  "ignoreBinaries": ["hk"]
+  "ignoreBinaries": ["hk"],
+  "minimumVersion": "3.59.1",
+  "baselines": {
+    "deadCode": ".github/fallow/dead-code.json",
+    "dupes": ".github/fallow/dupes.json",
+    "health": ".github/fallow/health.json"
+  }
 }
