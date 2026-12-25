@@ -145,4 +145,13 @@
   html {
     @apply font-sans;
   }
+  #main-content:focus {
+    outline: none;
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  [data-search-shortcut] {
+    display: none;
+  }
 }
