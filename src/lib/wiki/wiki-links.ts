@@ -1,12 +1,20 @@
+import GithubSlugger from "github-slugger";
+
 export interface WikiLinkReference {
   target: string;
   alias?: string;
   heading?: string;
 }
 
+export interface WikiDocument {
+  id: string;
+  aliases?: string[];
+}
+
 export interface WikiIndex {
   ids: Set<string>;
   byBasename: Map<string, string[]>;
+  byAlias: Map<string, string[]>;
 }
 
 export interface WikiTargetResolution {
@@ -57,23 +65,49 @@ function basenameOf(id: string): string {
   return id.split("/").pop() ?? id;
 }
 
-export function buildWikiIndex(ids: string[]): WikiIndex {
-  const normalizedIds = new Set(ids.map((id) => normalizeWikiTarget(id)));
+function addToLookup(
+  lookup: Map<string, string[]>,
+  key: string,
+  id: string,
+): void {
+  const existing = lookup.get(key) ?? [];
+  if (!existing.includes(id)) existing.push(id);
+  lookup.set(key, existing);
+}
+
+function normalizeDocuments(
+  documents: Array<string | WikiDocument>,
+): WikiDocument[] {
+  return documents.map((document) =>
+    typeof document === "string" ? { id: document } : document,
+  );
+}
+
+export function buildWikiIndex(
+  documents: Array<string | WikiDocument>,
+): WikiIndex {
+  const entries = normalizeDocuments(documents);
+  const ids = new Set<string>();
   const byBasename = new Map<string, string[]>();
+  const byAlias = new Map<string, string[]>();
 
-  for (const id of ids) {
-    const normalizedId = normalizeWikiTarget(id);
-    const basename = normalizeWikiTarget(basenameOf(id));
-    const existing = byBasename.get(basename);
+  for (const entry of entries) {
+    const normalizedId = normalizeWikiTarget(entry.id);
+    if (!normalizedId) continue;
 
-    if (existing) {
-      existing.push(normalizedId);
-    } else {
-      byBasename.set(basename, [normalizedId]);
+    ids.add(normalizedId);
+    const basename = normalizeWikiTarget(basenameOf(entry.id));
+    addToLookup(byBasename, basename, normalizedId);
+
+    for (const alias of entry.aliases ?? []) {
+      const normalizedAlias = normalizeWikiTarget(alias);
+      if (normalizedAlias && normalizedAlias !== normalizedId) {
+        addToLookup(byAlias, normalizedAlias, normalizedId);
+      }
     }
   }
 
-  return { ids: normalizedIds, byBasename };
+  return { ids, byBasename, byAlias };
 }
 
 export function resolveWikiTarget(
@@ -88,6 +122,14 @@ export function resolveWikiTarget(
 
   if (index.ids.has(normalized)) {
     return { id: normalized, ambiguous: [] };
+  }
+
+  const aliasCandidates = index.byAlias.get(normalized) ?? [];
+  if (aliasCandidates.length === 1) {
+    return { id: aliasCandidates[0], ambiguous: [] };
+  }
+  if (aliasCandidates.length > 1) {
+    return { id: null, ambiguous: aliasCandidates };
   }
 
   const basename = normalized.split("/").pop() ?? normalized;
@@ -109,9 +151,5 @@ export function resolveWikiTarget(
 }
 
 export function slugifyHeading(heading: string): string {
-  return heading
-    .trim()
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}\s-]/gu, "")
-    .replace(/\s+/g, "-");
+  return new GithubSlugger().slug(heading);
 }

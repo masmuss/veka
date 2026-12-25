@@ -1,5 +1,5 @@
 import type { APIRoute } from "astro";
-import { getCollection } from "astro:content";
+import { getVisibleWikiEntries } from "@/lib/wiki/content";
 import { SITE } from "@/lib/site-config";
 
 function escapeXml(value: string): string {
@@ -12,7 +12,7 @@ function escapeXml(value: string): string {
 }
 
 export const GET: APIRoute = async () => {
-  const notes = (await getCollection("wiki"))
+  const notes = (await getVisibleWikiEntries())
     .filter((entry) => entry.id !== "index")
     .toSorted(
       (a, b) => b.data.updatedAt.valueOf() - a.data.updatedAt.valueOf(),

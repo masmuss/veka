@@ -1,9 +1,9 @@
 ---
-import { getCollection } from "astro:content";
 import WikiNavNode, { type TreeNode } from "./WikiNavNode.astro";
+import { getVisibleWikiEntries } from "@/lib/wiki/content";
 import { sortTreeNodes } from "@/lib/wiki/tree-utils";
 
-const allNotes = await getCollection("wiki");
+const allNotes = await getVisibleWikiEntries();
 const currentPath = Astro.url.pathname.replace(/\/$/, "");
 
 function humanize(slug: string): string {

@@ -24,6 +24,11 @@ const wiki = defineCollection({
       .default([])
       .transform((tags) => Array.from(new Set(tags))),
     isPinned: z.boolean().default(false),
+    draft: z.boolean().default(false),
+    aliases: z
+      .array(z.string().trim().min(1))
+      .default([])
+      .transform((aliases) => Array.from(new Set(aliases))),
     growthStage: z.enum(GROWTH_STAGES).default("seedling"),
   }),
 });

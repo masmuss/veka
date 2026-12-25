@@ -1,9 +1,9 @@
 import type { APIRoute } from "astro";
-import { getCollection } from "astro:content";
+import { getVisibleWikiEntries } from "@/lib/wiki/content";
 import { SITE } from "@/lib/site-config";
 
 export const GET: APIRoute = async () => {
-  const notes = (await getCollection("wiki"))
+  const notes = (await getVisibleWikiEntries())
     .filter((entry) => entry.id !== "index")
     .toSorted((a, b) => a.id.localeCompare(b.id));
 

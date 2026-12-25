@@ -12,7 +12,7 @@ import wikiLink from "remark-wiki-link";
 import {
   remarkWikiLinkAnchors,
   wikiLinkOptions,
-} from "./src/lib/wiki/wiki-link-resolver.mjs";
+} from "./src/lib/wiki/wiki-link-resolver.ts";
 import { remarkCustomSyntax } from "./src/lib/wiki/remark-custom-syntax.mjs";
 import { remarkAlert } from "remark-github-blockquote-alert";
 import { remarkDefinitionList } from "remark-definition-list";

@@ -1,4 +1,5 @@
-import { getCollection, type CollectionEntry } from "astro:content";
+import type { CollectionEntry } from "astro:content";
+import { getVisibleWikiEntries } from "./content";
 import type { GrowthStage } from "./types";
 
 export interface TagEntry {
@@ -14,7 +15,7 @@ export interface TagEntry {
 }
 
 export async function getTags(): Promise<TagEntry[]> {
-  const allNotes = await getCollection("wiki");
+  const allNotes = await getVisibleWikiEntries();
   const tagMap = new Map<string, TagEntry>();
 
   const notesToProcess = allNotes.filter((note) => note.id !== "index");

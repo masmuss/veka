@@ -1,4 +1,4 @@
-import { getCollection, type CollectionEntry } from "astro:content";
+import type { CollectionEntry } from "astro:content";
 import {
   buildWikiIndex,
   extractWikiLinks,
@@ -11,9 +11,15 @@ function byUpdatedAtDesc(a: WikiEntry, b: WikiEntry): number {
   return b.data.updatedAt.valueOf() - a.data.updatedAt.valueOf();
 }
 
-export async function getBacklinkMap(): Promise<Map<string, WikiEntry[]>> {
-  const entries = await getCollection("wiki");
-  const index = buildWikiIndex(entries.map((entry) => entry.id));
+export function buildBacklinkMap(
+  entries: WikiEntry[],
+): Map<string, WikiEntry[]> {
+  const index = buildWikiIndex(
+    entries.map((entry) => ({
+      id: entry.id,
+      aliases: entry.data.aliases ?? [],
+    })),
+  );
   const backlinks = new Map<string, WikiEntry[]>();
 
   for (const entry of entries) {
