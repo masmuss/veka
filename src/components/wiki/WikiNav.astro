@@ -13,12 +13,9 @@ const sortedRootKeys = sortTreeNodes(root);
 <nav aria-label="Wiki navigation" data-wiki-nav class="space-y-0.5">
   {
     sortedRootKeys.map((key) => (
-      <WikiNavNode
-        node={root[key]}
-        depth={0}
-        currentPath={currentPath}
-        class="pb-4"
-      />
+      <div class="pb-4">
+        <WikiNavNode node={root[key]} depth={0} currentPath={currentPath} />
+      </div>
     ))
   }
 </nav>
