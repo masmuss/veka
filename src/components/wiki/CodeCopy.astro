@@ -1,0 +1,54 @@
+---
+
+---
+
+<script>
+  function enhanceCodeBlock(pre: HTMLElement) {
+    if (pre.closest("[data-code-copy]")) return;
+
+    const wrapper = document.createElement("div");
+    wrapper.dataset.codeCopy = "";
+    wrapper.style.position = "relative";
+    pre.replaceWith(wrapper);
+    wrapper.append(pre);
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "code-copy-button";
+    button.textContent = "Copy";
+    button.setAttribute("aria-label", "Copy code");
+
+    let resetTimer: number | undefined;
+    button.addEventListener("click", async () => {
+      const code =
+        pre.querySelector("code")?.textContent ?? pre.textContent ?? "";
+      try {
+        await navigator.clipboard.writeText(code);
+        button.textContent = "Copied";
+        button.setAttribute("aria-label", "Code copied");
+        button.dataset.copied = "true";
+      } catch {
+        button.textContent = "Copy failed";
+        button.setAttribute("aria-label", "Failed to copy code");
+        button.dataset.copied = "false";
+      }
+
+      window.clearTimeout(resetTimer);
+      resetTimer = window.setTimeout(() => {
+        button.textContent = "Copy";
+        button.setAttribute("aria-label", "Copy code");
+        delete button.dataset.copied;
+      }, 2000);
+    });
+
+    wrapper.append(button);
+  }
+
+  function enhanceCodeBlocks() {
+    document
+      .querySelectorAll<HTMLElement>("article.custom-prose pre")
+      .forEach(enhanceCodeBlock);
+  }
+
+  document.addEventListener("astro:page-load", enhanceCodeBlocks);
+</script>
