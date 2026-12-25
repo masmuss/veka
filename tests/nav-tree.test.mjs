@@ -30,8 +30,12 @@ describe("buildWikiTree", () => {
   it("builds folder nodes and note links from entry ids", () => {
     const root = buildWikiTree(entries);
 
+    assert.equal(root.index.kind, "note");
     assert.equal(root.index.href, "/wiki/");
+    assert.equal(root.notes.kind, "category");
+    assert.equal(root.notes.href, "/wiki/notes/");
     assert.equal(root.notes.label, "Notes");
+    assert.equal(root.notes.children.security.kind, "note");
     assert.equal(root.notes.children.security.href, "/wiki/notes/security/");
     assert.equal(root.notes.children.security.label, "Security Best Practices");
     assert.equal(root.architecture.children["ci-cd"].label, "CI/CD Pipeline");

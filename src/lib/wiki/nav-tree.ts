@@ -1,20 +1,19 @@
+import { humanizeSegment } from "./labels";
 import type { WikiEntry } from "./types";
 
 export interface WikiTreeNode {
+  kind: "note" | "category";
   label: string;
-  href?: string;
+  href: string;
   children: Record<string, WikiTreeNode>;
-}
-
-function humanize(slug: string): string {
-  return slug
-    .split("-")
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ");
 }
 
 function noteHref(note: WikiEntry): string {
   return note.id === "index" ? "/wiki/" : `/wiki/${note.id}/`;
+}
+
+function categoryHref(path: string): string {
+  return `/wiki/${path}/`;
 }
 
 export function buildWikiTree(
@@ -28,12 +27,23 @@ export function buildWikiTree(
 
     segments.forEach((segment, index) => {
       const isFile = index === segments.length - 1;
+      const path = segments.slice(0, index + 1).join("/");
       const existing = currentLevel[segment];
 
       if (!existing) {
         currentLevel[segment] = isFile
-          ? { label: note.data.title, href: noteHref(note), children: {} }
-          : { label: humanize(segment), children: {} };
+          ? {
+              kind: "note",
+              label: note.data.title,
+              href: noteHref(note),
+              children: {},
+            }
+          : {
+              kind: "category",
+              label: humanizeSegment(segment),
+              href: categoryHref(path),
+              children: {},
+            };
       } else if (isFile) {
         existing.label = note.data.title;
         existing.href = noteHref(note);

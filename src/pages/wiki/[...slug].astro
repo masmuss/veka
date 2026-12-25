@@ -1,6 +1,7 @@
 ---
-import { render } from "astro:content";
-import WikiLayout from "@/layouts/WikiLayout.astro";
+import WikiCategoryPage from "@/components/wiki/WikiCategoryPage.astro";
+import WikiNotePage from "@/components/wiki/WikiNotePage.astro";
+import { buildWikiCategories } from "@/lib/wiki/categories";
 import { getBacklinkMap, getVisibleWikiEntries } from "@/lib/wiki/content";
 import { toNoteSummary } from "@/lib/wiki/notes";
 
@@ -9,13 +10,15 @@ export async function getStaticPaths() {
     getVisibleWikiEntries(),
     getBacklinkMap(),
   ]);
+  const noteIds = new Set(wikiEntries.map((entry) => entry.id));
 
-  return wikiEntries.map((entry) => {
+  const notePaths = wikiEntries.map((entry) => {
     const slug = entry.id === "index" ? undefined : entry.id;
 
     return {
       params: { slug },
       props: {
+        kind: "note" as const,
         entry,
         backlinks: (backlinkMap.get(entry.id.toLowerCase()) ?? []).map(
           toNoteSummary,
@@ -23,25 +26,27 @@ export async function getStaticPaths() {
       },
     };
   });
+
+  const categoryPaths = buildWikiCategories(wikiEntries)
+    .filter((category) => !noteIds.has(category.slug))
+    .map((category) => ({
+      params: { slug: category.slug },
+      props: {
+        kind: "category" as const,
+        category,
+      },
+    }));
+
+  return [...notePaths, ...categoryPaths];
 }
 
-const { entry, backlinks } = Astro.props;
-const { Content, headings } = await render(entry);
-const { title, description, createdAt, updatedAt, tags, growthStage } =
-  entry.data;
+const props = Astro.props;
 ---
 
-<WikiLayout
-  title={title}
-  description={description ?? title}
-  headings={headings}
-  tags={tags}
-  createdAt={createdAt}
-  updatedAt={updatedAt}
-  growthStage={growthStage}
-  backlinks={backlinks}
-  rawContent={entry.body}
-  downloadFilename={entry.id.split("/").pop()}
->
-  <Content />
-</WikiLayout>
+{
+  props.kind === "category" ? (
+    <WikiCategoryPage category={props.category} />
+  ) : (
+    <WikiNotePage entry={props.entry} backlinks={props.backlinks} />
+  )
+}

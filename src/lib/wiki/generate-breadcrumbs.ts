@@ -1,15 +1,10 @@
+import { humanizeSegment } from "./labels";
+
 export type Breadcrumb = {
   label: string;
   href?: string;
   current?: boolean;
 };
-
-function formatSegment(segment: string): string {
-  return segment
-    .split("-")
-    .map((word) => (word ? word.charAt(0).toUpperCase() + word.slice(1) : word))
-    .join(" ");
-}
 
 function safeDecode(segment: string): string {
   try {
@@ -27,7 +22,7 @@ export function generateBreadcrumbs(
 
   if (segments[0] !== "wiki") {
     return segments.map((segment, index) => ({
-      label: formatSegment(segment),
+      label: humanizeSegment(segment),
       current: index === segments.length - 1,
     }));
   }
@@ -41,9 +36,17 @@ export function generateBreadcrumbs(
     { label: "Wiki", href: "/wiki/" },
     ...rest.map((segment, index) => {
       const isLast = index === rest.length - 1;
+      if (isLast) {
+        return {
+          label: title ?? humanizeSegment(segment),
+          current: true,
+        };
+      }
+
+      const href = `/wiki/${rest.slice(0, index + 1).join("/")}/`;
       return {
-        label: isLast && title ? title : formatSegment(segment),
-        current: isLast,
+        label: humanizeSegment(segment),
+        href,
       };
     }),
   ];
