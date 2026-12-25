@@ -1,9 +1,11 @@
 ---
 import CodeCopy from "@/components/wiki/CodeCopy.astro";
+import HeadingAnchors from "@/components/wiki/HeadingAnchors.astro";
 import WikiHeader from "@/components/wiki/WikiHeader.astro";
 import WikiPager from "@/components/wiki/WikiPager.astro";
 import WikiSidebarRight from "@/components/wiki/WikiSidebarRight.astro";
 import WikiShell from "./WikiShell.astro";
+import { ChevronDown, List } from "@lucide/astro";
 import { generateBreadcrumbs } from "@/lib/wiki/generate-breadcrumbs";
 import { selectTocHeadings } from "@/lib/wiki/headings";
 import type { NoteNavigation } from "@/lib/wiki/navigation";
@@ -110,12 +112,14 @@ const tocHeadings = selectTocHeadings(headings);
 
   {
     tocHeadings.length > 0 && (
-      <details class="fixed bottom-4 right-4 z-40 w-64 max-w-[calc(100vw-2rem)] rounded-lg border border-border bg-background shadow-lg xl:hidden">
-        <summary class="flex cursor-pointer list-none items-center justify-between px-4 py-2.5 text-xs font-semibold uppercase tracking-widest text-muted-foreground [&::-webkit-details-marker]:hidden">
-          On this page
-          <span aria-hidden="true" class="text-base leading-none">
-            +
-          </span>
+      <details class="group fixed bottom-4 right-4 z-40 w-auto max-w-[calc(100vw-2rem)] rounded-lg border border-border bg-background shadow-lg open:w-64 xl:hidden">
+        <summary class="flex cursor-pointer list-none items-center gap-2 px-3 py-2 text-xs font-semibold uppercase tracking-widest text-muted-foreground transition-colors hover:text-foreground [&::-webkit-details-marker]:hidden">
+          <List class="size-3.5 shrink-0" aria-hidden="true" />
+          Contents
+          <ChevronDown
+            class="ml-auto size-3.5 shrink-0 transition-transform group-open:rotate-180"
+            aria-hidden="true"
+          />
         </summary>
         <nav
           aria-label="Table of contents"
@@ -144,6 +148,7 @@ const tocHeadings = selectTocHeadings(headings);
 </WikiShell>
 
 <CodeCopy />
+<HeadingAnchors />
 
 <script>
   let tocObserver: IntersectionObserver | null = null;

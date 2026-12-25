@@ -304,6 +304,37 @@
     border-color: var(--color-primary);
     color: var(--color-primary);
   }
+
+  .custom-prose :is(h2, h3, h4) {
+    scroll-margin-top: 6rem;
+  }
+
+  .custom-prose .heading-anchor {
+    margin-left: 0.35rem;
+    color: var(--color-muted-foreground);
+    font-weight: 400;
+    opacity: 0;
+    text-decoration: none;
+    transition:
+      opacity 150ms,
+      color 150ms;
+  }
+
+  .custom-prose :is(h2, h3, h4):hover .heading-anchor,
+  .custom-prose .heading-anchor:focus-visible {
+    opacity: 1;
+  }
+
+  .custom-prose .heading-anchor:hover {
+    color: var(--color-accent);
+    text-decoration: none;
+  }
+
+  @media (hover: none) {
+    .custom-prose .heading-anchor {
+      opacity: 0.55;
+    }
+  }
 }
 
 .dark .custom-prose pre.astro-code,
