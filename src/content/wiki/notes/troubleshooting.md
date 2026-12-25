@@ -12,4 +12,4 @@ growthStage: "seedling"
 
 ## Node Modules corrupted
 
-If you encounter `ENOENT` errors during pnpm install, delete `node_modules` and run `pnpm install` again.
+If you encounter `ENOENT` errors during install, delete `node_modules` and run `bun install --frozen-lockfile` again.
