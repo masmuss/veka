@@ -5,6 +5,7 @@ import {
   CollapsibleContent,
 } from "@/components/ui/collapsible";
 import { ChevronRight } from "@lucide/astro";
+// oxlint-disable-next-line import/no-self-import -- recursive tree component
 import WikiNavNode from "./WikiNavNode.astro";
 import { cn } from "@/lib/utils";
 import { sortTreeNodes } from "@/lib/wiki/tree-utils";
@@ -37,8 +38,8 @@ const INDENT_CLASSES: Record<number, string> = {
   4: "ml-12",
 };
 
-function getIndentClass(depth: number): string {
-  return INDENT_CLASSES[depth] ?? "";
+function getIndentClass(level: number): string {
+  return INDENT_CLASSES[level] ?? "";
 }
 
 function isChildActive(n: TreeNode): boolean {

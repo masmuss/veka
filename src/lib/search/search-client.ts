@@ -18,6 +18,20 @@ interface PagefindModule {
   search: (query: string) => Promise<{ results: PagefindSearchResult[] }>;
 }
 
+function readBooleanProperty(value: object, key: string): boolean | undefined {
+  const candidate: unknown = Reflect.get(value, key);
+  return typeof candidate === "boolean" ? candidate : undefined;
+}
+
+function isPagefindModule(value: unknown): value is PagefindModule {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    typeof Reflect.get(value, "init") === "function" &&
+    typeof Reflect.get(value, "search") === "function"
+  );
+}
+
 function normalizeResultUrl(r: PagefindResultData): PagefindResultData {
   const cleaned = r.url
     .replace(/^\/dist\//, "/")
@@ -96,7 +110,12 @@ class SearchController {
 
   private setupEventListeners() {
     this.dialogRoot.addEventListener("dialog:change", (event) => {
-      this.isOpen = (event as CustomEvent<{ open: boolean }>).detail.open;
+      if (!(event instanceof CustomEvent)) return;
+      const detail: unknown = event.detail;
+      if (typeof detail !== "object" || detail === null) return;
+      const isOpen = readBooleanProperty(detail, "open");
+      if (isOpen === undefined) return;
+      this.isOpen = isOpen;
       if (this.isOpen) {
         requestAnimationFrame(() => this.el.input?.focus());
       } else {
@@ -107,7 +126,8 @@ class SearchController {
     document.addEventListener("keydown", this.onKeydownBound);
     this.el.escBtn?.addEventListener("click", () => this.emit("close"));
     this.el.input?.addEventListener("input", (e) => {
-      this.query = (e.target as HTMLInputElement).value;
+      if (!(e.currentTarget instanceof HTMLInputElement)) return;
+      this.query = e.currentTarget.value;
       this.handleSearch();
     });
     this.el.list?.addEventListener(
@@ -115,7 +135,8 @@ class SearchController {
       this.onListMouseover.bind(this),
     );
     this.el.list?.addEventListener("click", (event) => {
-      if ((event.target as HTMLElement).closest("[data-search-result]")) {
+      if (!(event.target instanceof Element)) return;
+      if (event.target.closest("[data-search-result]")) {
         this.closeSearch();
       }
     });
@@ -143,15 +164,20 @@ class SearchController {
     if (this.initPromise) return this.initPromise;
     this.initPromise = (async () => {
       const pagefindPath = `${import.meta.env.BASE_URL}pagefind/pagefind.js`;
-      const pf = await import(/* @vite-ignore */ pagefindPath);
-      this.pagefind = pf as PagefindModule;
+      const loaded: unknown = await import(/* @vite-ignore */ pagefindPath);
+      if (!isPagefindModule(loaded)) {
+        throw new Error("Pagefind module is missing init/search functions");
+      }
+      this.pagefind = loaded;
       await this.pagefind.init();
     })();
     return this.initPromise;
   }
 
   private openSearch() {
-    this.loadPagefind();
+    void this.loadPagefind().catch((error) => {
+      console.error("Failed to load search", error);
+    });
     this.emit("open");
   }
 
@@ -193,7 +219,7 @@ class SearchController {
     this.render();
 
     this.debounceTimer = setTimeout(() => {
-      this.executeSearch(trimmed, requestId);
+      void this.executeSearch(trimmed, requestId);
     }, 300);
   }
 
@@ -402,7 +428,8 @@ class SearchController {
   }
 
   private onListMouseover(e: Event) {
-    const item = (e.target as HTMLElement).closest("[data-search-result]");
+    if (!(e.target instanceof Element)) return;
+    const item = e.target.closest("[data-search-result]");
     if (!item) return;
 
     const indexAttr = item.getAttribute("data-index");

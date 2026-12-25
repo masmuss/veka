@@ -11,7 +11,7 @@ export function remarkCustomSyntax() {
         },
       ],
       [
-        /\^([^\^]+)\^/g,
+        /\^([^^]+)\^/g,
         (_match, content) => {
           return { type: "html", value: `<sup>${content}</sup>` };
         },

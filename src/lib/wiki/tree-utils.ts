@@ -5,7 +5,7 @@ function isTreeNodeFolder(node: TreeNode): boolean {
 }
 
 export function sortTreeNodes(children: Record<string, TreeNode>): string[] {
-  return Object.keys(children).sort((a, b) => {
+  return Object.keys(children).toSorted((a, b) => {
     const nodeA = children[a];
     const nodeB = children[b];
     const aIsFolder = isTreeNodeFolder(nodeA);

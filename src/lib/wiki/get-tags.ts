@@ -27,7 +27,7 @@ export async function getTags(): Promise<TagEntry[]> {
     }
   }
 
-  return Array.from(tagMap.values()).sort((a, b) => b.count - a.count);
+  return Array.from(tagMap.values()).toSorted((a, b) => b.count - a.count);
 }
 
 function getOrCreateTagEntry(
