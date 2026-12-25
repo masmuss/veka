@@ -15,6 +15,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "deploy:cloudflare": "bunx wrangler@4.177.0 pages deploy",
     "astro": "astro",
     "lint": "bun lint --no-script --type-aware",
     "check": "astro sync && bun check --runExternalCode --no-script -p tsconfig.check.json",

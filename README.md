@@ -59,6 +59,7 @@ Important Note for Search Features: Pagefind search works by reading the static 
 | `bun run dev`                           | Start the dev server                                             |
 | `bun run build`                         | Build the site and Pagefind index                                |
 | `bun run preview`                       | Preview the production build                                     |
+| `bun run deploy:cloudflare`             | Deploy the current build to Cloudflare Pages via Wrangler        |
 | `bun run validate`                      | Run lint, format check, type check, link check, tests, and build |
 | `bun run lint` / `bun run format:check` | Code quality checks (Oxlint type-aware / Prettier)               |
 | `bun run check`                         | Type-check TS, JS, and Astro files with Bun and the Astro mapper |
@@ -160,6 +161,8 @@ SEO features (auto-generated per page):
 Veka is configured as a Static Site Generator (SSG) by default. Deployment is seamless on platforms like Vercel, Netlify, or Cloudflare Pages.
 Make sure your build command on the target platform is set to: `bun run build`
 This command will automatically run `astro build` and trigger the pagefind integration to build the search index.
+
+Cloudflare Pages project settings live in `wrangler.jsonc` (`veka-9tg`, output `./dist`). After building and authenticating Wrangler, deploy with `bun run deploy:cloudflare`.
 
 `public/_headers` adds baseline security headers and long-lived caching for `/_astro/*` on Cloudflare Pages and Netlify. If you deploy to Vercel, configure the equivalent headers there.
 
