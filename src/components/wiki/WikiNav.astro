@@ -1,66 +1,16 @@
 ---
-import WikiNavNode, { type TreeNode } from "./WikiNavNode.astro";
+import WikiNavNode from "./WikiNavNode.astro";
 import { getVisibleWikiEntries } from "@/lib/wiki/content";
+import { buildWikiTree } from "@/lib/wiki/nav-tree";
 import { sortTreeNodes } from "@/lib/wiki/tree-utils";
 
 const allNotes = await getVisibleWikiEntries();
 const currentPath = Astro.url.pathname.replace(/\/$/, "");
-
-function humanize(slug: string): string {
-  return slug
-    .split("-")
-    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-    .join(" ");
-}
-
-function makeTreeNode(
-  segment: string,
-  isFile: boolean,
-  note: (typeof allNotes)[number],
-): TreeNode {
-  return {
-    label: isFile ? note.data.title : humanize(segment),
-    href: isFile
-      ? note.id === "index"
-        ? "/wiki/"
-        : `/wiki/${note.id}/`
-      : undefined,
-    children: {},
-  };
-}
-
-function updateFileNode(node: TreeNode, note: (typeof allNotes)[number]): void {
-  node.href = note.id === "index" ? "/wiki/" : `/wiki/${note.id}/`;
-  node.label = note.data.title;
-}
-
-function buildTree(notes: typeof allNotes): Record<string, TreeNode> {
-  const root: Record<string, TreeNode> = {};
-
-  for (const note of notes) {
-    const segments = note.id.split("/");
-    let currentLevel = root;
-    for (let i = 0; i < segments.length; i++) {
-      const segment = segments[i];
-      const isFile = i === segments.length - 1;
-
-      if (!currentLevel[segment]) {
-        currentLevel[segment] = makeTreeNode(segment, isFile, note);
-      } else if (isFile) {
-        updateFileNode(currentLevel[segment], note);
-      }
-      currentLevel = currentLevel[segment].children;
-    }
-  }
-
-  return root;
-}
-
-const root = buildTree(allNotes);
+const root = buildWikiTree(allNotes);
 const sortedRootKeys = sortTreeNodes(root);
 ---
 
-<nav class="space-y-0.5">
+<nav aria-label="Wiki navigation" data-wiki-nav class="space-y-0.5">
   {
     sortedRootKeys.map((key) => (
       <WikiNavNode
@@ -72,3 +22,37 @@ const sortedRootKeys = sortTreeNodes(root);
     ))
   }
 </nav>
+
+<script>
+  function scrollActiveNavItem(nav: Element) {
+    const active = nav.querySelector<HTMLElement>('a[aria-current="page"]');
+    const scroller = nav.parentElement;
+    if (!active || !scroller || scroller.clientHeight === 0) return;
+
+    const activeRect = active.getBoundingClientRect();
+    const scrollerRect = scroller.getBoundingClientRect();
+    const isOutside =
+      activeRect.top < scrollerRect.top ||
+      activeRect.bottom > scrollerRect.bottom;
+
+    if (isOutside) {
+      scroller.scrollTop +=
+        activeRect.top -
+        scrollerRect.top -
+        (scrollerRect.height - activeRect.height) / 2;
+    }
+  }
+
+  function syncActiveNav() {
+    document
+      .querySelectorAll("[data-wiki-nav]")
+      .forEach((nav) => scrollActiveNavItem(nav));
+  }
+
+  document.addEventListener("astro:page-load", syncActiveNav);
+  document.addEventListener("click", (event) => {
+    if (!(event.target instanceof Element)) return;
+    if (!event.target.closest("#nav-toggle")) return;
+    requestAnimationFrame(syncActiveNav);
+  });
+</script>

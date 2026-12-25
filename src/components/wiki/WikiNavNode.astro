@@ -8,16 +8,11 @@ import { ChevronRight } from "@lucide/astro";
 // oxlint-disable-next-line import/no-self-import -- recursive tree component
 import WikiNavNode from "./WikiNavNode.astro";
 import { cn } from "@/lib/utils";
+import type { WikiTreeNode } from "@/lib/wiki/nav-tree";
 import { sortTreeNodes } from "@/lib/wiki/tree-utils";
 
-export interface TreeNode {
-  label: string;
-  href?: string;
-  children: Record<string, TreeNode>;
-}
-
 interface Props {
-  node: TreeNode;
+  node: WikiTreeNode;
   class?: string;
   depth: number;
   currentPath: string;
@@ -27,7 +22,9 @@ const { node, class: className, depth, currentPath } = Astro.props;
 
 const childrenKeys = sortTreeNodes(node.children);
 const hasChildren = childrenKeys.length > 0;
-const isActive = node.href && currentPath === node.href.replace(/\/$/, "");
+const isActive = node.href
+  ? currentPath === node.href.replace(/\/$/, "")
+  : false;
 const isFolder = !node.href && hasChildren;
 const isRootCategory = isFolder && depth === 0;
 
@@ -39,39 +36,36 @@ const INDENT_CLASSES: Record<number, string> = {
 };
 
 function getIndentClass(level: number): string {
-  return INDENT_CLASSES[level] ?? "";
+  return INDENT_CLASSES[Math.min(level, 4)] ?? "";
 }
 
-function isChildActive(n: TreeNode): boolean {
+function isChildActive(n: WikiTreeNode): boolean {
   if (n.href && currentPath === n.href.replace(/\/$/, "")) return true;
-  for (const child of Object.values(n.children)) {
-    if (isChildActive(child)) return true;
-  }
-  return false;
+  return Object.values(n.children).some(isChildActive);
 }
 
-const shouldBeOpen = isChildActive(node);
+const shouldBeOpen = isRootCategory || isChildActive(node);
 ---
 
 {
   isFolder ? (
     <Collapsible open={shouldBeOpen} class={cn("flex flex-col", className)}>
-      <CollapsibleTrigger class="group/trigger flex w-full cursor-pointer items-center justify-between text-left">
+      <CollapsibleTrigger class="group/trigger flex w-full cursor-pointer items-center justify-between rounded-md text-left transition-colors hover:text-foreground">
         {isRootCategory ? (
-          <span class="block pb-1 pt-4 text-xs font-semibold uppercase tracking-widest text-muted-foreground group-first/trigger:pt-0">
+          <span class="block pb-1 pt-4 text-xs font-semibold uppercase tracking-widest text-muted-foreground transition-colors group-hover/trigger:text-foreground group-first/trigger:pt-0">
             {node.label}
           </span>
         ) : (
           <span
             class:list={[
-              "block py-1 text-xs font-medium text-muted-foreground",
+              "block py-1 text-xs font-medium text-muted-foreground transition-colors group-hover/trigger:text-foreground",
               getIndentClass(depth),
             ]}
           >
             {node.label}
           </span>
         )}
-        <ChevronRight class="size-4 text-muted-foreground/50 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
+        <ChevronRight class="size-4 shrink-0 text-muted-foreground/50 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
       </CollapsibleTrigger>
       <CollapsibleContent animation="slide" class="flex flex-col space-y-0.5">
         {childrenKeys.map((key) => (
@@ -86,16 +80,16 @@ const shouldBeOpen = isChildActive(node);
   ) : (
     <a
       href={node.href}
+      aria-current={isActive ? "page" : undefined}
       class:list={[
-        "block rounded py-px text-sm leading-snug transition-colors",
+        "block rounded-md border-l-2 py-1 pr-2 pl-2 text-sm leading-snug transition-colors",
         getIndentClass(depth),
         className,
         isActive
-          ? "font-medium text-primary"
-          : "text-muted-foreground hover:text-foreground",
+          ? "border-primary bg-primary/10 font-medium text-primary"
+          : "border-transparent text-muted-foreground hover:bg-muted/50 hover:text-foreground",
       ]}
     >
-      {isActive && <span class="mr-1">&mdash;</span>}
       {node.label}
     </a>
   )

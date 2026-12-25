@@ -1,10 +1,12 @@
-import type { TreeNode } from "@/components/wiki/WikiNavNode.astro";
+import type { WikiTreeNode } from "./nav-tree";
 
-function isTreeNodeFolder(node: TreeNode): boolean {
+function isTreeNodeFolder(node: WikiTreeNode): boolean {
   return Object.keys(node.children).length > 0;
 }
 
-export function sortTreeNodes(children: Record<string, TreeNode>): string[] {
+export function sortTreeNodes(
+  children: Record<string, WikiTreeNode>,
+): string[] {
   return Object.keys(children).toSorted((a, b) => {
     const nodeA = children[a];
     const nodeB = children[b];
