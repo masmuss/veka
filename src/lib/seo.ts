@@ -65,6 +65,8 @@ export function formatCanonicalURL(url: URL): string {
   const normalized = new URL(url.toString());
   normalized.hash = "";
   const path =
-    normalized.pathname === "/" ? "/" : normalized.pathname.replace(/\/+$/, "");
+    normalized.pathname === "/"
+      ? "/"
+      : `${normalized.pathname.replace(/\/+$/, "")}/`;
   return `${normalized.origin}${path}${normalized.search}`;
 }

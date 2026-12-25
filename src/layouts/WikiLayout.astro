@@ -6,6 +6,8 @@ import WikiSidebarLeft from "@/components/wiki/WikiSidebarLeft.astro";
 import WikiSidebarRight from "@/components/wiki/WikiSidebarRight.astro";
 import BaseLayout from "./BaseLayout.astro";
 import { generateBreadcrumbs } from "@/lib/wiki/generate-breadcrumbs";
+import type { NoteSummary } from "@/lib/wiki/get-categorized-notes";
+import type { GrowthStage } from "@/lib/wiki/types";
 import { Button } from "@/components/ui/button";
 
 interface Heading {
@@ -17,11 +19,12 @@ interface Heading {
 interface Props {
   title: string;
   description: string;
-  growthStage: string;
+  growthStage: GrowthStage;
   createdAt: Date;
   updatedAt: Date;
   headings?: Heading[];
   tags?: string[];
+  backlinks?: NoteSummary[];
   rawContent?: string;
   downloadFilename?: string;
 }
@@ -34,11 +37,13 @@ const {
   updatedAt,
   headings = [],
   tags = [],
+  backlinks = [],
   rawContent,
   downloadFilename,
 } = Astro.props;
 
 const breadcrumbs = generateBreadcrumbs(Astro.url.pathname);
+const tocHeadings = headings.filter((h) => h.depth > 1 && h.depth <= 4);
 ---
 
 <BaseLayout
@@ -57,7 +62,7 @@ const breadcrumbs = generateBreadcrumbs(Astro.url.pathname);
         <WikiSidebarLeft />
       </aside>
 
-      <main class="min-w-0">
+      <main id="main-content" class="min-w-0">
         <WikiHeader
           {title}
           {breadcrumbs}
@@ -70,6 +75,69 @@ const breadcrumbs = generateBreadcrumbs(Astro.url.pathname);
         <article class="custom-prose max-w-none" data-pagefind-body>
           <slot />
         </article>
+
+        {
+          backlinks.length > 0 && (
+            <section
+              aria-labelledby="backlinks-heading"
+              class="mt-12 border-t border-border pt-8"
+            >
+              <h2
+                id="backlinks-heading"
+                class="mb-4 text-xs font-semibold uppercase tracking-widest text-muted-foreground"
+              >
+                Linked from · {backlinks.length}{" "}
+                {backlinks.length === 1 ? "note" : "notes"}
+              </h2>
+              <div class="grid gap-2 sm:grid-cols-2">
+                {backlinks.map((note) => (
+                  <a
+                    href={`/wiki/${note.id}/`}
+                    class="rounded-lg border border-border bg-card px-4 py-3 transition-colors hover:border-primary/40 hover:bg-muted"
+                  >
+                    <h3 class="font-serif text-base font-medium">
+                      {note.title}
+                    </h3>
+                    {note.description && (
+                      <p class="mt-1 line-clamp-2 text-sm text-muted-foreground">
+                        {note.description}
+                      </p>
+                    )}
+                  </a>
+                ))}
+              </div>
+            </section>
+          )
+        }
+        {
+          tocHeadings.length > 0 && (
+            <details class="fixed bottom-4 right-4 z-40 w-64 max-w-[calc(100vw-2rem)] rounded-lg border border-border bg-background shadow-lg md:hidden">
+              <summary class="flex cursor-pointer list-none items-center justify-between px-4 py-2.5 text-xs font-semibold uppercase tracking-widest text-muted-foreground [&::-webkit-details-marker]:hidden">
+                On this page
+                <span aria-hidden="true" class="text-base leading-none">
+                  +
+                </span>
+              </summary>
+              <nav
+                aria-label="Table of contents"
+                class="max-h-[50vh] space-y-1 overflow-y-auto border-t border-border px-3 py-2"
+              >
+                {tocHeadings.map((h) => (
+                  <a
+                    href={`#${h.slug}`}
+                    class:list={[
+                      "block rounded py-1 text-sm leading-snug text-muted-foreground hover:text-foreground",
+                      h.depth === 3 && "pl-3",
+                      h.depth === 4 && "pl-6",
+                    ]}
+                  >
+                    {h.text}
+                  </a>
+                ))}
+              </nav>
+            </details>
+          )
+        }
       </main>
 
       <aside class="hidden md:block">
@@ -136,6 +204,13 @@ const breadcrumbs = generateBreadcrumbs(Astro.url.pathname);
 
   html[data-mobile-nav="true"] #mobile-nav-panel {
     transform: translateX(0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #mobile-nav-backdrop,
+    #mobile-nav-panel {
+      transition: none;
+    }
   }
 </style>
 

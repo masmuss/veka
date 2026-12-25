@@ -6,13 +6,13 @@ Veka is not a competitor to massive documentation frameworks. It is the antithes
 
 Drop your Markdown files into the folder, and let the system weave them together automatically.
 
-![Astro](https://img.shields.io/badge/Astro-3.0+-FF7E33?style=flat-square&logo=astro&logoColor=white)
+![Astro](https://img.shields.io/badge/Astro-7+-FF7E33?style=flat-square&logo=astro&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-38B2AC?style=flat-square&logo=tailwind-css&logoColor=white)
 ![Pagefind](https://img.shields.io/badge/Search-Pagefind-blue?style=flat-square)
 
-![Veka Dashboard Preview](./public/preview-home.png)
-![Note Preview](./public/preview-note.png)
-![Note Preview](./public/preview-note-2.png)
+![Veka Dashboard Preview](./docs/assets/preview-home.png)
+![Note Preview](./docs/assets/preview-note.png)
+![Note Preview](./docs/assets/preview-note-2.png)
 
 Production demo available at [demo-veka.khoirul.me](https://demo-veka.khoirul.me) or [wiki.khoirul.me](https://wiki.khoirul.me)
 
@@ -23,7 +23,9 @@ Production demo available at [demo-veka.khoirul.me](https://demo-veka.khoirul.me
 - **Zero-Config Routing:** No need to register navigation in a config file. Create folders as deep as you like (e.g. `src/content/wiki/koding/arsitektur/`), and URLs with sidebar navigation are generated automatically.
 - **Ultra-Fast Static Search:** Powered by [Pagefind](https://pagefind.app/). Search is indexed locally during the build process — no third-party services required.
 - **Zod Schema Validation:** Frontmatter is strictly validated. No more build errors from a missing title or incorrectly formatted date.
-- **"Digital Garden" Concept:** Comes with a `growthStage` property (`seedling`, `budding`, `evergreen`) to track the maturity level of each note.
+- **"Digital Garden" Concept:** Comes with a `growthStage` property (`seedling`, `budding`, `evergreen`) to track the maturity level of each note, static backlinks, and pinned/recently updated sections on the home page.
+- **Wiki Links:** Use `[[note]]`, `[[note|alias]]`, and `[[note#heading]]` links. Unresolved links are highlighted, and `pnpm check:links` reports broken or ambiguous links.
+- **Feeds & Discovery:** RSS feed at `/rss.xml`, tag pages, sitemap, and `llms.txt` for AI discovery.
 - **100% Lighthouse Score:** The UI is built selectively using minimal components and vanilla JS for interactivity, ensuring zero runtime bloat.
 
 ---
@@ -46,7 +48,22 @@ pnpm install
 pnpm run dev
 ```
 
-Important Note for Search Features: Pagefind search works by reading the static build output. To test search locally, you must run npm run build followed by npm run preview.
+> Requires Node.js 24+ (pinned in `.nvmrc`).
+
+Important Note for Search Features: Pagefind search works by reading the static build output. To test search locally, you must run `pnpm build` followed by `pnpm preview`.
+
+### Useful scripts
+
+| Command                           | Description                                                      |
+| --------------------------------- | ---------------------------------------------------------------- |
+| `pnpm dev`                        | Start the dev server                                             |
+| `pnpm build`                      | Build the site and Pagefind index                                |
+| `pnpm preview`                    | Preview the production build                                     |
+| `pnpm validate`                   | Run lint, format check, type check, link check, tests, and build |
+| `pnpm lint` / `pnpm format:check` | Code quality checks                                              |
+| `pnpm check`                      | Astro type/diagnostics check                                     |
+| `pnpm check:links`                | Validate wiki links and detect duplicate basenames               |
+| `pnpm test`                       | Run unit tests with the Node test runner                         |
 
 ## 📝 How to Write Notes
 
@@ -70,22 +87,28 @@ Write your thoughts here using Markdown...
 
 ```plaintext
 ├── src/
-│   ├── components/
-│   │   ├── seo/             # Seo.astro, JsonLd.astro
-│   │   └── shell/           # BaseHead.astro, Header.astro
+│   ├── components/          # Header, search, ThemeToggle, SEO, wiki components
 │   ├── content/
-│   │   ├── config.ts        # Zod schema validation
 │   │   └── wiki/            # Your markdown files and folders
+│   ├── content.config.ts    # Zod schema validation
 │   ├── layouts/
 │   │   ├── BaseLayout.astro # HTML shell, delegates head to BaseHead
 │   │   └── WikiLayout.astro # 3-Column Grid (Nav, Content, TOC)
 │   ├── lib/
+│   │   ├── wiki/            # Wiki links, backlinks, remark plugins, nav helpers
 │   │   ├── seo.ts           # Title/description normalization & canonical URL
 │   │   └── site-config.ts   # Site-wide configuration (name, URL, OG image, etc.)
 │   └── pages/
 │       ├── index.astro      # Dashboard / Home
-│       └── wiki/
-│           └── [...slug].astro # Dynamic routing engine
+│       ├── 404.astro
+│       ├── rss.xml.ts       # RSS feed
+│       ├── llms.txt.ts      # AI-readable note index
+│       ├── robots.txt.ts    # Generated from SITE.url
+│       ├── tags/            # Tag index and detail pages
+│       └── wiki/[...slug].astro # Dynamic routing engine
+├── scripts/                 # Wiki link validation script
+├── tests/                   # Unit tests (node:test)
+├── public/_headers          # Security and cache headers for static hosts
 └── astro.config.mjs
 ```
 
@@ -99,7 +122,7 @@ export const SITE = {
   title: "Veka", // Default page title
   description: "Minimalist Digital Garden", // Fallback meta description
   author: "Veka", // JSON-LD author
-  url: "https://veka-9tg.pages.dev", // Canonical base URL
+  url: "https://your-domain.com", // Canonical base URL (also used by sitemap & robots.txt)
   image: "/og-image.png", // Default Open Graph image
   favicon: "/favicon.svg", // Favicon path
 };
@@ -111,7 +134,7 @@ SEO features (auto-generated per page):
 - Description normalization — enforces 120–160 character range
 - Open Graph tags (`og:title`, `og:description`, `og:image`, `og:type`, `og:url`, `og:site_name`)
 - Twitter Card tags (`twitter:card`, `twitter:title`, `twitter:description`, `twitter:image`)
-- Canonical URL — strips hash and trailing slash
+- Canonical URL — strips hash and normalizes trailing slashes to match `trailingSlash: "always"`
 - JSON-LD structured data — `WebSite` for all pages, `Article` for wiki notes (with `datePublished`, `dateModified`, `keywords`)
 - Article metadata — `article:published_time`, `article:modified_time`, `article:tag` for wiki pages
 
@@ -120,3 +143,5 @@ SEO features (auto-generated per page):
 Veka is configured as a Static Site Generator (SSG) by default. Deployment is seamless on platforms like Vercel, Netlify, or Cloudflare Pages.
 Make sure your build command on the target platform is set to: `pnpm run build`
 This command will automatically run `astro build` and trigger the pagefind integration to build the search index.
+
+`public/_headers` adds baseline security headers and long-lived caching for `/_astro/*` on Cloudflare Pages and Netlify. If you deploy to Vercel, configure the equivalent headers there.

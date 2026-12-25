@@ -1,21 +1,31 @@
 ---
 import { getCollection, render } from "astro:content";
 import WikiLayout from "@/layouts/WikiLayout.astro";
+import { getBacklinkMap } from "@/lib/wiki/backlinks";
+import { toNoteSummary } from "@/lib/wiki/get-categorized-notes";
 
 export async function getStaticPaths() {
-  const wikiEntries = await getCollection("wiki");
+  const [wikiEntries, backlinkMap] = await Promise.all([
+    getCollection("wiki"),
+    getBacklinkMap(),
+  ]);
 
   return wikiEntries.map((entry) => {
     const slug = entry.id === "index" ? undefined : entry.id;
 
     return {
       params: { slug },
-      props: { entry },
+      props: {
+        entry,
+        backlinks: (backlinkMap.get(entry.id.toLowerCase()) ?? []).map(
+          toNoteSummary,
+        ),
+      },
     };
   });
 }
 
-const { entry } = Astro.props;
+const { entry, backlinks } = Astro.props;
 const { Content, headings } = await render(entry);
 const { title, description, createdAt, updatedAt, tags, growthStage } =
   entry.data;
@@ -29,6 +39,7 @@ const { title, description, createdAt, updatedAt, tags, growthStage } =
   createdAt={createdAt}
   updatedAt={updatedAt}
   growthStage={growthStage}
+  backlinks={backlinks}
   rawContent={entry.body}
   downloadFilename={entry.id.split("/").pop()}
 >

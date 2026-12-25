@@ -9,7 +9,10 @@ import { SITE } from "./src/lib/site-config";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import wikiLink from "remark-wiki-link";
-import { wikiLinkOptions } from "./src/lib/wiki/wiki-link-resolver.mjs";
+import {
+  remarkWikiLinkAnchors,
+  wikiLinkOptions,
+} from "./src/lib/wiki/wiki-link-resolver.mjs";
 import { remarkCustomSyntax } from "./src/lib/wiki/remark-custom-syntax.mjs";
 import { remarkAlert } from "remark-github-blockquote-alert";
 import { remarkDefinitionList } from "remark-definition-list";
@@ -45,6 +48,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
   site: SITE.url,
+  trailingSlash: "always",
   fonts: BEJAMAS_ASTRO_FONTS,
   vite: {
     plugins: [tailwindcss()],
@@ -60,6 +64,7 @@ export default defineConfig({
       remarkPlugins: [
         remarkMath,
         [wikiLink, wikiLinkOptions],
+        remarkWikiLinkAnchors,
         remarkDefinitionList,
         remarkCustomSyntax,
         remarkAlert,

@@ -9,12 +9,13 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import type { Breadcrumb as BreadcrumbType } from "@/lib/wiki/generate-breadcrumbs";
+import type { GrowthStage } from "@/lib/wiki/types";
 import { Download } from "@lucide/astro";
 
 interface Props {
   title: string;
   breadcrumbs: BreadcrumbType[];
-  growthStage: string;
+  growthStage: GrowthStage;
   updatedAt: Date;
   rawContent?: string;
   downloadFilename?: string;

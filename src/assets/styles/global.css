@@ -50,6 +50,7 @@
 }
 
 :root {
+  color-scheme: light;
   --font-serif: "Spectral", Georgia, "Times New Roman", serif;
   --background: #f8f5f0;
   --foreground: #1a1a18;
@@ -86,6 +87,7 @@
 }
 
 .dark {
+  color-scheme: dark;
   --background: #161514;
   --foreground: #e8e4dc;
   --card: #1e1d1a;

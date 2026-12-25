@@ -1,3 +1,5 @@
+import { navigate } from "astro:transitions/client";
+
 interface PagefindResultData {
   url: string;
   excerpt: string;
@@ -17,9 +19,14 @@ interface PagefindModule {
 }
 
 function normalizeResultUrl(r: PagefindResultData): PagefindResultData {
+  const cleaned = r.url
+    .replace(/^\/dist\//, "/")
+    .replace(/\/index\.html$/, "/")
+    .replace(/\.html$/, "/");
+
   return {
     ...r,
-    url: r.url.replace("/dist/", "/").replace(/\/$/, ""),
+    url: cleaned.endsWith("/") ? cleaned : `${cleaned}/`,
   };
 }
 
@@ -88,8 +95,8 @@ class SearchController {
   }
 
   private setupEventListeners() {
-    this.dialogRoot.addEventListener("dialog:change", (e: any) => {
-      this.isOpen = e.detail.open;
+    this.dialogRoot.addEventListener("dialog:change", (event) => {
+      this.isOpen = (event as CustomEvent<{ open: boolean }>).detail.open;
       if (this.isOpen) {
         requestAnimationFrame(() => this.el.input?.focus());
       } else {
@@ -107,11 +114,16 @@ class SearchController {
       "mouseover",
       this.onListMouseover.bind(this),
     );
+    this.el.list?.addEventListener("click", (event) => {
+      if ((event.target as HTMLElement).closest("[data-search-result]")) {
+        this.closeSearch();
+      }
+    });
   }
 
   private exposeGlobalMethods() {
-    (window as any).__openSearch = () => this.openSearch();
-    (window as any).__closeSearch = () => this.closeSearch();
+    window.__openSearch = () => this.openSearch();
+    window.__closeSearch = () => this.closeSearch();
   }
 
   public cleanup() {
@@ -232,13 +244,21 @@ class SearchController {
 
   private render() {
     this.el.spinner?.classList.toggle("hidden", !this.isSearching);
+    const hasResults = this.results.length > 0;
+    this.el.input?.setAttribute("aria-expanded", String(hasResults));
 
-    if (this.results.length > 0) {
+    if (hasResults) {
       this.renderResults();
+      this.el.input?.setAttribute(
+        "aria-activedescendant",
+        `search-result-${this.selectedIndex}`,
+      );
     } else if (this.query.trim().length >= 2) {
       this.renderEmpty();
+      this.el.input?.removeAttribute("aria-activedescendant");
     } else {
       this.renderHint();
+      this.el.input?.removeAttribute("aria-activedescendant");
     }
   }
 
@@ -255,6 +275,7 @@ class SearchController {
       .map(
         (r, i) => `
       <a href="${r.url}"
+         id="search-result-${i}"
          data-search-result
          data-index="${i}"
          class="group block rounded-lg p-3 transition-colors ${
@@ -375,7 +396,7 @@ class SearchController {
       `[data-index="${this.selectedIndex}"]`,
     );
     if (link) {
-      window.location.href = link.href;
+      void navigate(link.href);
       this.closeSearch();
     }
   }

@@ -1,0 +1,29 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { Button } from "@/components/ui/button";
+---
+
+<BaseLayout title="Page not found">
+  <main
+    id="main-content"
+    class="mx-auto flex max-w-2xl flex-col items-start px-4 py-24 md:py-32"
+  >
+    <p
+      class="mb-3 text-xs font-semibold uppercase tracking-widest text-muted-foreground"
+    >
+      Error 404
+    </p>
+    <h1 class="text-3xl font-bold tracking-tight md:text-4xl">
+      This note has not been planted yet.
+    </h1>
+    <p class="mt-4 text-muted-foreground">
+      The page you are looking for may have been renamed, moved, or never
+      existed. Try searching the garden or browse from the home page.
+    </p>
+    <div class="mt-8 flex flex-wrap items-center gap-3">
+      <Button as="a" href="/">Back home</Button>
+      <Button variant="outline" data-open-search>Search notes</Button>
+      <Button as="a" href="/tags/" variant="ghost">Browse tags</Button>
+    </div>
+  </main>
+</BaseLayout>

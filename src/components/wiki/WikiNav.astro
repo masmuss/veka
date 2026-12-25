@@ -22,15 +22,15 @@ function makeTreeNode(
     label: isFile ? note.data.title : humanize(segment),
     href: isFile
       ? note.id === "index"
-        ? "/wiki"
-        : `/wiki/${note.id}`
+        ? "/wiki/"
+        : `/wiki/${note.id}/`
       : undefined,
     children: {},
   };
 }
 
 function updateFileNode(node: TreeNode, note: (typeof allNotes)[number]): void {
-  node.href = note.id === "index" ? "/wiki" : `/wiki/${note.id}`;
+  node.href = note.id === "index" ? "/wiki/" : `/wiki/${note.id}/`;
   node.label = note.data.title;
 }
 

@@ -61,6 +61,12 @@
       &:hover {
         text-decoration: underline;
       }
+
+      &.internal.new {
+        color: var(--color-destructive);
+        text-decoration: underline dashed;
+        text-underline-offset: 2px;
+      }
     }
 
     blockquote {
