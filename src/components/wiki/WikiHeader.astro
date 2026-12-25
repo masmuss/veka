@@ -5,22 +5,26 @@ import { Separator } from "@/components/ui/separator";
 import WikiBreadcrumbs from "./WikiBreadcrumbs.astro";
 import type { Breadcrumb as BreadcrumbType } from "@/lib/wiki/generate-breadcrumbs";
 import type { GrowthStage } from "@/lib/wiki/types";
-import { Download } from "@lucide/astro";
+import { Copy, Download } from "@lucide/astro";
 
 interface Props {
   title: string;
+  summary?: string;
   breadcrumbs: BreadcrumbType[];
   growthStage: GrowthStage;
   updatedAt: Date;
+  readingTime?: number;
   rawContent?: string;
   downloadFilename?: string;
 }
 
 const {
   title,
+  summary,
   breadcrumbs,
   growthStage,
   updatedAt,
+  readingTime = 1,
   rawContent,
   downloadFilename,
 } = Astro.props;
@@ -29,14 +33,24 @@ function formatDate(date: Date): string {
   return date.toLocaleDateString("en-US", { dateStyle: "medium" });
 }
 
-const showDownload = rawContent && downloadFilename;
+const markdown = rawContent ?? "";
+const downloadName = downloadFilename ?? "note";
+const showDownload = Boolean(rawContent && downloadFilename);
 ---
 
 <header class="mb-10">
   <WikiBreadcrumbs {breadcrumbs} />
-  <h1 class="mb-4 text-3xl font-bold tracking-tight md:text-4xl">
+  <h1 class="mb-3 text-3xl font-bold tracking-tight md:text-4xl">
     {title}
   </h1>
+
+  {
+    summary && (
+      <p class="mb-6 max-w-2xl text-base leading-relaxed text-muted-foreground md:text-lg">
+        {summary}
+      </p>
+    )
+  }
 
   <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
     <div class="flex flex-wrap items-center gap-3">
@@ -44,24 +58,88 @@ const showDownload = rawContent && downloadFilename;
       <span class="text-sm text-muted-foreground">
         Last update on {formatDate(updatedAt)}
       </span>
+      <span aria-hidden="true" class="text-muted-foreground/60">·</span>
+      <span class="text-sm text-muted-foreground">{readingTime} min read</span>
     </div>
     {
       showDownload && (
-        <Button
-          as="a"
-          href={`data:text/markdown;charset=utf-8,${encodeURIComponent(rawContent)}`}
-          download={`${downloadFilename}.md`}
-          size="sm"
-          variant="secondary"
-          class="cursor-pointer"
-          title="Download as Markdown"
-        >
-          <Download class="size-4" />
-          <span class="sr-only sm:not-sr-only">Download .md</span>
-        </Button>
+        <div class="flex items-center gap-2">
+          <Button
+            type="button"
+            size="sm"
+            variant="secondary"
+            data-copy-raw-markdown
+            title="Copy raw Markdown"
+          >
+            <Copy class="size-4" />
+            <span class="sr-only sm:not-sr-only" data-copy-raw-label>
+              Copy raw
+            </span>
+          </Button>
+          <Button
+            as="a"
+            href={`data:text/markdown;charset=utf-8,${encodeURIComponent(markdown)}`}
+            download={`${downloadName}.md`}
+            data-download-markdown
+            size="sm"
+            variant="secondary"
+            class="cursor-pointer"
+            title="Download as Markdown"
+          >
+            <Download class="size-4" />
+            <span class="sr-only sm:not-sr-only">Download .md</span>
+          </Button>
+        </div>
       )
     }
   </div>
 
   <Separator />
 </header>
+
+<script>
+  import { copyText } from "@/lib/clipboard";
+
+  let resetTimer: number | undefined;
+
+  function setCopyLabel(button: HTMLButtonElement, text: string) {
+    const label = button.querySelector<HTMLElement>("[data-copy-raw-label]");
+    if (label) label.textContent = text;
+    button.setAttribute("aria-label", text);
+  }
+
+  async function copyRawMarkdown(button: HTMLButtonElement) {
+    const header = button.closest("header");
+    const link = header?.querySelector<HTMLAnchorElement>(
+      "[data-download-markdown]",
+    );
+    const href = link?.getAttribute("href") ?? "";
+    const separator = href.indexOf(",");
+    if (separator === -1) return;
+
+    try {
+      const markdown = decodeURIComponent(href.slice(separator + 1));
+      const copied = await copyText(markdown);
+      button.dataset.copied = String(copied);
+      setCopyLabel(button, copied ? "Copied" : "Copy failed");
+    } catch {
+      button.dataset.copied = "false";
+      setCopyLabel(button, "Copy failed");
+    }
+
+    window.clearTimeout(resetTimer);
+    resetTimer = window.setTimeout(() => {
+      delete button.dataset.copied;
+      setCopyLabel(button, "Copy raw");
+    }, 2000);
+  }
+
+  document.addEventListener("click", (event) => {
+    if (!(event.target instanceof Element)) return;
+    const button = event.target.closest<HTMLButtonElement>(
+      "[data-copy-raw-markdown]",
+    );
+    if (!button) return;
+    void copyRawMarkdown(button);
+  });
+</script>

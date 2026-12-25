@@ -3,6 +3,8 @@
 ---
 
 <script>
+  import { copyText } from "@/lib/clipboard";
+
   function enhanceCodeBlock(pre: HTMLElement) {
     if (pre.closest("[data-code-copy]")) return;
 
@@ -22,12 +24,12 @@
     button.addEventListener("click", async () => {
       const code =
         pre.querySelector("code")?.textContent ?? pre.textContent ?? "";
-      try {
-        await navigator.clipboard.writeText(code);
+      const copied = await copyText(code);
+      if (copied) {
         button.textContent = "Copied";
         button.setAttribute("aria-label", "Code copied");
         button.dataset.copied = "true";
-      } catch {
+      } else {
         button.textContent = "Copy failed";
         button.setAttribute("aria-label", "Failed to copy code");
         button.dataset.copied = "false";

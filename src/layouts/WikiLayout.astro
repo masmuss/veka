@@ -18,10 +18,11 @@ interface Heading {
 
 interface Props {
   title: string;
-  description: string;
+  description?: string;
   growthStage: GrowthStage;
   createdAt: Date;
   updatedAt: Date;
+  readingTime?: number;
   headings?: Heading[];
   tags?: string[];
   backlinks?: NoteSummary[];
@@ -36,6 +37,7 @@ const {
   growthStage,
   createdAt,
   updatedAt,
+  readingTime = 1,
   headings = [],
   tags = [],
   backlinks = [],
@@ -50,7 +52,7 @@ const tocHeadings = selectTocHeadings(headings);
 
 <WikiShell
   title={title}
-  description={description}
+  description={description ?? title}
   pageType="article"
   publishedTime={createdAt}
   modifiedTime={updatedAt}
@@ -59,9 +61,11 @@ const tocHeadings = selectTocHeadings(headings);
 >
   <WikiHeader
     {title}
+    summary={description}
     {breadcrumbs}
     {growthStage}
     {updatedAt}
+    {readingTime}
     {rawContent}
     {downloadFilename}
   />
