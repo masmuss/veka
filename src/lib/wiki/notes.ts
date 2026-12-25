@@ -38,15 +38,13 @@ function byNameAsc(a: { name: string }, b: { name: string }): number {
   return a.name.localeCompare(b.name);
 }
 
-function getCategory(noteId: string): string {
-  return noteId === "index" ? "overview" : noteId.split("/")[0];
-}
-
 export function buildCategorizedNotes(entries: WikiEntry[]): CategorizedNote[] {
   const grouped: Record<string, NoteSummary[]> = {};
 
   for (const entry of entries) {
-    const category = getCategory(entry.id);
+    if (entry.id === "index") continue;
+
+    const category = entry.id.split("/")[0];
     const notes = grouped[category] ?? [];
     notes.push(toNoteSummary(entry));
     grouped[category] = notes;
