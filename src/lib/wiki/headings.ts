@@ -14,6 +14,7 @@ function extractHeadings(markdown: string): WikiHeading[] {
   const headings: WikiHeading[] = [];
 
   visit(tree, "heading", (node) => {
+    if (node.depth === 1) return;
     const text = toString(node);
     headings.push({ text, slug: slugger.slug(text) });
   });

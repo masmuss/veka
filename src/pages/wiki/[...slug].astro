@@ -43,7 +43,5 @@ const { title, description, createdAt, updatedAt, tags, growthStage } =
   rawContent={entry.body}
   downloadFilename={entry.id.split("/").pop()}
 >
-  <article class="custom-prose max-w-none">
-    <Content />
-  </article>
+  <Content />
 </WikiLayout>

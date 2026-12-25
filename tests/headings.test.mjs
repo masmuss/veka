@@ -26,4 +26,10 @@ describe("extractHeadingSlugs", () => {
       "notes-1",
     ]);
   });
+
+  it("ignores top-level h1 headings", () => {
+    assert.deepEqual(extractHeadingSlugs("# Page Title\n\n## Section\n"), [
+      "section",
+    ]);
+  });
 });

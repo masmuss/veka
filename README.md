@@ -98,6 +98,8 @@ Write your thoughts here using Markdown...
 
 `aliases` adds alternative names accepted by `[[wiki links]]`, for example `[[alt-name]]` resolves to the canonical note. Aliases are link targets only—they do not create redirect routes. Heading links like `[[note#Setup Steps]]` are checked against the target note's headings (code block headings are ignored).
 
+The frontmatter `title` renders as the page's only H1; top-level `#` headings in the note body are ignored.
+
 ## 🏗️ Project Structure
 
 ```plaintext
