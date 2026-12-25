@@ -5,7 +5,7 @@ import { BUDGETS_MS, PR_BUDGETS_MS, formatMs } from "./budgets.mjs";
 const DEFAULT_LIMIT = 150;
 const DEFAULT_RATE_PER_MINUTE = 0.008;
 const SETUP_STEP_PATTERN =
-  /^(Set up job|Checkout|Setup Bun|Setup Node|Setup pnpm|Restore|Install|Record|Enforce setup|Post |Complete job)/i;
+  /^(Set up job|Checkout|Setup Bun|Setup Node|Setup pnpm|Restore|Install|Record|Warm|Sync|Enforce setup|Post |Complete job)/i;
 
 function parseArgs(argv) {
   const options = {
