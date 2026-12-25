@@ -29,3 +29,21 @@ type Props = SeoProps;
     <Search />
   </body>
 </html>
+
+<script>
+  let hasLoadedInitialPage = false;
+
+  document.addEventListener("astro:page-load", () => {
+    if (!hasLoadedInitialPage) {
+      hasLoadedInitialPage = true;
+      return;
+    }
+
+    const main = document.getElementById("main-content");
+    if (!(main instanceof HTMLElement)) return;
+    if (!main.hasAttribute("tabindex")) {
+      main.setAttribute("tabindex", "-1");
+    }
+    main.focus({ preventScroll: true });
+  });
+</script>
