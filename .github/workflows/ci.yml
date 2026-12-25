@@ -47,7 +47,6 @@ jobs:
             node_modules-${{ runner.os }}-${{ runner.arch }}-bun-1.5.0-
 
       - name: Install dependencies
-        if: steps.cache.outputs.cache-hit != 'true'
         run: bun install --frozen-lockfile
 
       - name: Warm formatter cache
@@ -62,6 +61,10 @@ jobs:
 
       - name: Lint, format, link, and code audit checks
         run: bun scripts/validate.mjs --only lint,format,links,fallow
+
+      - name: Exclude fallow binary from cache
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main') && steps.cache.outputs.cache-hit != 'true'
+        run: rm -rf node_modules/fallow node_modules/@fallow-cli
 
       - name: Save node_modules cache
         if: github.event_name == 'push' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main') && steps.cache.outputs.cache-hit != 'true'
@@ -118,6 +121,10 @@ jobs:
 
       - name: Typecheck
         run: bun scripts/budget.mjs typecheck -- bun check --runExternalCode --no-script --no-pretty -p tsconfig.check.json
+
+      - name: Exclude fallow binary from cache
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main') && steps.cache.outputs.cache-hit != 'true'
+        run: rm -rf node_modules/fallow node_modules/@fallow-cli
 
       - name: Save node_modules cache
         if: github.event_name == 'push' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main') && steps.cache.outputs.cache-hit != 'true'
