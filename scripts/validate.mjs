@@ -20,7 +20,15 @@ const CHECK_DEFS = {
     budgetMs: BUDGETS_MS.test,
   },
   typecheck: {
-    args: ["node", "node_modules/astro/bin/astro.mjs", "check"],
+    args: [
+      "bun",
+      "check",
+      "--runExternalCode",
+      "--no-script",
+      "--no-pretty",
+      "-p",
+      "tsconfig.check.json",
+    ],
     budgetMs: BUDGETS_MS.typecheck,
   },
   build: {
@@ -130,6 +138,23 @@ async function runSequential(names, index = 0, results = []) {
 }
 
 const started = performance.now();
+if (selected.has("typecheck")) {
+  console.log("[validate] sync astro");
+  const sync = await runCaptured({
+    name: "sync",
+    args: ["bun", "--bun", "node_modules/astro/bin/astro.mjs", "sync"],
+    timeoutMs: 15_000,
+  });
+  if (sync.exitCode !== 0) {
+    if (sync.stdout.trim()) console.log(sync.stdout.trimEnd());
+    if (sync.stderr.trim()) console.error(sync.stderr.trimEnd());
+    console.error(
+      `[validate] FAILED astro sync after ${formatMs(sync.elapsedMs)}`,
+    );
+    process.exit(1);
+  }
+  console.log(`[validate] PASS sync (${formatMs(sync.elapsedMs)})`);
+}
 const names = Object.keys(CHECK_DEFS).filter((name) => selected.has(name));
 const results = await runSequential(names);
 const failures = results.filter(

@@ -29,6 +29,7 @@ const RERUN_ALL_INPUTS = [
   "bun.lock",
   "bun.lockb",
   "tsconfig.json",
+  "tsconfig.check.json",
   "bunfig.toml",
   "astro.config.mjs",
   "scripts/test-affected.mjs",
