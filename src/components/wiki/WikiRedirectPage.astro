@@ -1,0 +1,27 @@
+---
+import { SITE } from "@/lib/site-config";
+
+interface Props {
+  to: string;
+}
+
+const { to } = Astro.props;
+const canonical = new URL(to, SITE.url).toString();
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Redirecting | {SITE.name}</title>
+    <link rel="canonical" href={canonical} />
+    <meta name="robots" content="noindex" />
+    <meta http-equiv="refresh" content={`0; url=${to}`} />
+  </head>
+  <body data-pagefind-ignore>
+    <p>
+      Redirecting to <a href={to}>{canonical}</a>.
+    </p>
+  </body>
+</html>

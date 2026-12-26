@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { APIRoute } from "astro";
 import { getVisibleWikiEntries } from "@/lib/wiki/content";
+import { getNoteSlug } from "@/lib/wiki/slug";
 import type { WikiEntry } from "@/lib/wiki/types";
 
 interface SourceProps {
@@ -12,7 +13,7 @@ export async function getStaticPaths() {
   const entries = await getVisibleWikiEntries();
 
   return entries.map((entry) => ({
-    params: { slug: entry.id },
+    params: { slug: getNoteSlug(entry) },
     props: { entry },
   }));
 }

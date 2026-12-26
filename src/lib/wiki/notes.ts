@@ -1,7 +1,9 @@
+import { getNoteSlug } from "./slug";
 import type { GrowthStage, WikiEntry } from "./types";
 
 export interface NoteSummary {
   id: string;
+  slug: string;
   title: string;
   description: string;
   growthStage: GrowthStage;
@@ -22,6 +24,7 @@ export interface HomeSections {
 export function toNoteSummary(note: WikiEntry): NoteSummary {
   return {
     id: note.id,
+    slug: getNoteSlug(note),
     title: note.data.title,
     description: note.data.description || "",
     growthStage: note.data.growthStage,

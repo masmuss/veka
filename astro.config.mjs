@@ -17,6 +17,9 @@ import { remarkCustomSyntax } from "./src/lib/wiki/remark-custom-syntax.mjs";
 import { remarkStripContentH1 } from "./src/lib/wiki/remark-strip-h1.mjs";
 import { rehypeLazyImages } from "./src/lib/wiki/rehype-lazy-images.mjs";
 import { rehypeExternalLinks } from "./src/lib/wiki/rehype-external-links.mjs";
+import { buildWikiRedirects } from "./src/lib/wiki/redirects.ts";
+import { getWikiHref } from "./src/lib/wiki/slug.ts";
+import { readWikiDocuments } from "./src/lib/wiki/wiki-files.ts";
 import { remarkAlert } from "remark-github-blockquote-alert";
 import { remarkDefinitionList } from "remark-definition-list";
 import mdx from "@astrojs/mdx";
@@ -48,6 +51,13 @@ const BEJAMAS_ASTRO_FONTS = [
 // bejamas:astro-fonts:end
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const wikiRedirectPaths = new Set(
+  buildWikiRedirects(
+    readWikiDocuments(path.resolve(__dirname, "src/content/wiki")).filter(
+      (document) => !document.draft,
+    ),
+  ).map((redirect) => getWikiHref(redirect.from)),
+);
 
 export default defineConfig({
   site: SITE.url,
@@ -61,7 +71,13 @@ export default defineConfig({
       },
     },
   },
-  integrations: [pagefind(), mdx(), sitemap()],
+  integrations: [
+    pagefind(),
+    mdx(),
+    sitemap({
+      filter: (page) => !wikiRedirectPaths.has(new URL(page).pathname),
+    }),
+  ],
   markdown: {
     processor: unified({
       remarkPlugins: [

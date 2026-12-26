@@ -1,24 +1,29 @@
 ---
 import WikiCategoryPage from "@/components/wiki/WikiCategoryPage.astro";
 import WikiNotePage from "@/components/wiki/WikiNotePage.astro";
+import WikiRedirectPage from "@/components/wiki/WikiRedirectPage.astro";
 import { buildWikiCategories } from "@/lib/wiki/categories";
 import { getBacklinkMap, getVisibleWikiEntries } from "@/lib/wiki/content";
 import { buildNoteNavigation } from "@/lib/wiki/navigation";
 import { toNoteSummary } from "@/lib/wiki/notes";
+import { buildWikiRedirects } from "@/lib/wiki/redirects";
+import { buildRelatedNotesMap } from "@/lib/wiki/related-notes";
+import { getNoteSlug } from "@/lib/wiki/slug";
 
 export async function getStaticPaths() {
   const [wikiEntries, backlinkMap] = await Promise.all([
     getVisibleWikiEntries(),
     getBacklinkMap(),
   ]);
-  const noteIds = new Set(wikiEntries.map((entry) => entry.id));
+  const noteIds = new Set(wikiEntries.map((entry) => getNoteSlug(entry)));
   const navigationMap = buildNoteNavigation(wikiEntries);
+  const relatedMap = buildRelatedNotesMap(wikiEntries, backlinkMap);
 
   const notePaths = wikiEntries.map((entry) => {
-    const slug = entry.id === "index" ? undefined : entry.id;
+    const slug = getNoteSlug(entry);
 
     return {
-      params: { slug },
+      params: { slug: slug === "index" ? undefined : slug },
       props: {
         kind: "note" as const,
         entry,
@@ -29,6 +34,7 @@ export async function getStaticPaths() {
           previous: null,
           next: null,
         },
+        related: relatedMap.get(entry.id) ?? [],
       },
     };
   });
@@ -43,7 +49,21 @@ export async function getStaticPaths() {
       },
     }));
 
-  return [...notePaths, ...categoryPaths];
+  const redirectPaths = buildWikiRedirects(
+    wikiEntries.map((entry) => ({
+      id: entry.id,
+      slug: getNoteSlug(entry),
+      redirectFrom: entry.data.redirectFrom,
+    })),
+  ).map((redirect) => ({
+    params: { slug: redirect.from },
+    props: {
+      kind: "redirect" as const,
+      to: redirect.to,
+    },
+  }));
+
+  return [...notePaths, ...categoryPaths, ...redirectPaths];
 }
 
 const props = Astro.props;
@@ -51,10 +71,13 @@ const props = Astro.props;
 
 {props.kind === "category" ? (
   <WikiCategoryPage category={props.category} />
+) : props.kind === "redirect" ? (
+  <WikiRedirectPage to={props.to} />
 ) : (
   <WikiNotePage
     entry={props.entry}
     backlinks={props.backlinks}
     navigation={props.navigation}
+    related={props.related}
   />
 )}

@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { splitFrontmatter } from "./frontmatter";
+import { normalizeNoteSlug, normalizeRedirectPath } from "./slug";
 
 interface WikiDocument {
   id: string;
@@ -8,6 +9,8 @@ interface WikiDocument {
   body: string;
   draft: boolean;
   aliases: string[];
+  slug?: string;
+  redirectFrom: string[];
 }
 
 function isMarkdownFile(filePath: string): boolean {
@@ -18,11 +21,11 @@ function toPosix(filePath: string): string {
   return filePath.split(path.sep).join("/");
 }
 
-function readAliases(value: unknown): string[] {
+function readStringArray(value: unknown): string[] {
   if (!Array.isArray(value)) return [];
   return value
-    .filter((alias): alias is string => typeof alias === "string")
-    .map((alias) => alias.trim())
+    .filter((item): item is string => typeof item === "string")
+    .map((item) => item.trim())
     .filter(Boolean);
 }
 
@@ -45,7 +48,18 @@ export function readWikiDocuments(contentRoot: string): WikiDocument[] {
       relativePath,
       body,
       draft: data.draft === true,
-      aliases: readAliases(data.aliases),
+      aliases: readStringArray(data.aliases),
+      slug:
+        typeof data.slug === "string"
+          ? normalizeNoteSlug(data.slug)
+          : undefined,
+      redirectFrom: Array.from(
+        new Set(
+          readStringArray(data.redirectFrom)
+            .map(normalizeRedirectPath)
+            .filter(Boolean),
+        ),
+      ),
     };
   });
 }
