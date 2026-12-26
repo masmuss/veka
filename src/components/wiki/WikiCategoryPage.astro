@@ -1,7 +1,4 @@
 ---
-import { Folder } from "@lucide/astro";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
 import NoteGrid from "@/components/wiki/NoteGrid.astro";
 import WikiBreadcrumbs from "@/components/wiki/WikiBreadcrumbs.astro";
 import WikiShell from "@/layouts/WikiShell.astro";
@@ -16,67 +13,89 @@ interface Props {
 const { category } = Astro.props;
 const breadcrumbs = generateBreadcrumbs(Astro.url.pathname, category.label);
 const noteLabel = category.noteCount === 1 ? "note" : "notes";
+const subsectionLabel =
+  category.children.length === 1 ? "subsection" : "subsections";
 const title = `${category.label} - ${SITE.name}`;
 const description = `Browse ${category.noteCount} ${noteLabel} in the ${category.label} section of the ${SITE.name} wiki.`;
+
+function noteCount(count: number): string {
+  return `${count} ${count === 1 ? "note" : "notes"}`;
+}
 ---
 
 <WikiShell title={title} description={description} {breadcrumbs}>
-  <header class="mb-10">
-    <WikiBreadcrumbs {breadcrumbs} />
-    <p class="mb-2 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-      Section
-    </p>
-    <h1 class="mb-4 text-3xl font-bold tracking-tight md:text-4xl">
-      {category.label}
-    </h1>
-    <p class="mt-3 text-muted-foreground">
-      {category.noteCount} {noteLabel} in this section
-    </p>
-    <div class="mt-6">
-      <Separator />
-    </div>
-  </header>
-
-  {category.children.length > 0 && (
-    <section class="mb-12" aria-labelledby="subsections-heading">
-      <h2
-        id="subsections-heading"
-        class="mb-4 text-xs font-semibold uppercase tracking-widest text-muted-foreground"
-      >
-        Subsections · {category.children.length}
-      </h2>
-      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        {category.children.map((child) => (
-          <a href={child.href} class="group block">
-            <Card class="h-full hover:ring-primary">
-              <CardHeader>
-                <h3 class="flex items-center gap-2 font-sans font-medium leading-snug">
-                  <Folder
-                    class="size-4 shrink-0 text-muted-foreground"
-                    aria-hidden="true"
-                  />
-                  {child.label}
-                </h3>
-              </CardHeader>
-              <CardContent class="text-sm text-muted-foreground">
-                {child.noteCount} {child.noteCount === 1 ? "note" : "notes"}
-              </CardContent>
-            </Card>
-          </a>
-        ))}
+  <div class="max-w-4xl">
+    <header class="mb-14">
+      <WikiBreadcrumbs
+        {breadcrumbs}
+        class="mb-7"
+        listClass="font-mono text-[11px] uppercase tracking-[0.1em]"
+      />
+      <p class="mb-4 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
+        Section
+      </p>
+      <h1 class="max-w-3xl text-4xl font-bold leading-[1.05] tracking-[-0.035em] text-balance md:text-5xl">
+        {category.label}
+      </h1>
+      <div class="mt-6 flex flex-wrap items-center gap-x-2.5 border-t border-border/60 pt-4 font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
+        <span>{`${category.noteCount} ${noteLabel}`}</span>
+        {category.children.length > 0 && (
+          <>
+            <span aria-hidden="true" class="text-muted-foreground/40">
+              /
+            </span>
+            <span>{`${category.children.length} ${subsectionLabel}`}</span>
+          </>
+        )}
       </div>
-    </section>
-  )}
+    </header>
 
-  {category.notes.length > 0 && (
-    <section aria-labelledby="notes-heading">
-      <h2
-        id="notes-heading"
-        class="mb-4 text-xs font-semibold uppercase tracking-widest text-muted-foreground"
-      >
-        Notes · {category.notes.length}
-      </h2>
-      <NoteGrid notes={category.notes} />
-    </section>
-  )}
+    {category.children.length > 0 && (
+      <section class="mb-12" aria-labelledby="subsections-heading">
+        <div class="mb-4 flex items-baseline justify-between gap-4 border-t border-border/70 pt-5">
+          <h2
+            id="subsections-heading"
+            class="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground"
+          >
+            Subsections
+          </h2>
+          <span class="font-mono text-[11px] text-muted-foreground">
+            {category.children.length}
+          </span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 sm:gap-x-8">
+          {category.children.map((child) => (
+            <a
+              href={child.href}
+              class="group flex min-h-6 items-baseline justify-between gap-4 border-b border-border/60 py-2.5 transition-colors hover:border-accent/50"
+            >
+              <span class="font-serif text-base font-medium transition-colors group-hover:text-accent">
+                {child.label}
+              </span>
+              <span class="font-mono text-[11px] text-muted-foreground">
+                {noteCount(child.noteCount)}
+              </span>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+
+    {category.notes.length > 0 && (
+      <section aria-labelledby="notes-heading">
+        <div class="mb-5 flex items-baseline justify-between gap-4 border-t border-border/70 pt-5">
+          <h2
+            id="notes-heading"
+            class="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground"
+          >
+            Notes
+          </h2>
+          <span class="font-mono text-[11px] text-muted-foreground">
+            {category.notes.length}
+          </span>
+        </div>
+        <NoteGrid notes={category.notes} />
+      </section>
+    )}
+  </div>
 </WikiShell>
