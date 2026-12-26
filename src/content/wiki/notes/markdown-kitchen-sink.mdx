@@ -334,6 +334,110 @@ $$
 Inline math: $a^2 + b^2 = c^2$
 ```
 
+## Diagrams
+
+Render Mermaid diagrams as static SVG at build time with [Pele](https://pele.run/).
+
+**Preview:**
+
+**Flowchart:**
+
+```mermaid
+---
+config:
+  theme: default
+  look: classic
+  layout: dagre
+---
+flowchart LR
+  subgraph Client
+    UI[Web app]
+    Cache[(Local cache)]
+  end
+  subgraph Services
+    API[API gateway]
+    Auth[Auth service]
+    Orders[Order service]
+  end
+  subgraph Storage
+    DB[(Orders DB)]
+  end
+  UI --> API
+  UI --> Cache
+  API --> Auth
+  API --> Orders
+  Orders --> DB
+  Auth -. token .-> UI
+```
+
+**Sequence:**
+
+```mermaid
+---
+config:
+  theme: default
+  look: classic
+---
+sequenceDiagram
+  autonumber
+  actor Customer
+  participant Web as Web app
+  participant API as API gateway
+  participant Bank
+  Customer->>Web: Place order
+  Web->>API: POST /orders
+  activate API
+  API->>Bank: Authorize payment
+  Bank-->>API: Approved
+  API-->>Web: 201 Created
+  deactivate API
+  Web-->>Customer: Order confirmed
+  Note over Customer,Bank: One order, one transaction
+```
+
+**State:**
+
+```mermaid
+---
+config:
+  theme: default
+  look: classic
+  layout: dagre
+---
+stateDiagram-v2
+  [*] --> Draft
+  Draft --> Submitted : submit
+  state Review {
+    [*] --> Screening
+    Screening --> Decision
+  }
+  Submitted --> Review
+  Review --> Published : approved
+  Review --> Draft : rejected
+  Published --> [*]
+```
+
+**Pie:**
+
+```mermaid
+pie title Fish caught by the crew
+    "ʻAhi" : 386
+    "Mahimahi" : 85
+    "Ono" : 15
+```
+
+**How to write it:**
+
+````markdown
+```mermaid
+flowchart LR
+  Write --> Render
+```
+````
+
+> [!note]
+> Diagrams are rendered at build time as static SVG. Pele supports a subset of Mermaid syntax; check the [Pele compatibility documentation](https://pele.run/compatibility) for supported diagram types and features.
+
 ## Definition Lists
 
 Use definition lists to present terms and their corresponding descriptions.
