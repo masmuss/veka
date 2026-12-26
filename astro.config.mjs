@@ -16,6 +16,7 @@ import {
 import { remarkCustomSyntax } from "./src/lib/wiki/remark-custom-syntax.mjs";
 import { remarkStripContentH1 } from "./src/lib/wiki/remark-strip-h1.mjs";
 import { rehypeLazyImages } from "./src/lib/wiki/rehype-lazy-images.mjs";
+import { rehypeExternalLinks } from "./src/lib/wiki/rehype-external-links.mjs";
 import { remarkAlert } from "remark-github-blockquote-alert";
 import { remarkDefinitionList } from "remark-definition-list";
 import mdx from "@astrojs/mdx";
@@ -72,7 +73,16 @@ export default defineConfig({
         remarkCustomSyntax,
         remarkAlert,
       ],
-      rehypePlugins: [rehypeKatex, rehypeLazyImages],
+      remarkRehype: {
+        footnoteLabelProperties: {
+          className: ["footnotes-heading"],
+        },
+      },
+      rehypePlugins: [
+        rehypeKatex,
+        rehypeLazyImages,
+        [rehypeExternalLinks, { siteOrigin: new URL(SITE.url).origin }],
+      ],
     }),
     shikiConfig: {
       themes: {
