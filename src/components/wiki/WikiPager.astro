@@ -1,5 +1,4 @@
 ---
-import { ArrowLeft, ArrowRight } from "@lucide/astro";
 import type { NoteSummary } from "@/lib/wiki/notes";
 import { getWikiHref } from "@/lib/wiki/slug";
 
@@ -14,36 +13,29 @@ const { previous = null, next = null } = Astro.props;
 {(previous || next) && (
   <nav
     aria-label="Note navigation"
-    class="mt-12 grid gap-3 border-t border-border pt-8 sm:grid-cols-2"
+    class="mt-16 grid gap-6 border-t border-border/70 pt-6 sm:grid-cols-2"
   >
     {previous && (
-      <a
-        href={getWikiHref(previous.slug)}
-        class="group flex flex-col gap-1 rounded-lg border border-border bg-card px-4 py-3 transition-colors hover:border-primary/40 hover:bg-muted"
-      >
-        <span class="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-          <ArrowLeft
-            class="size-3.5 transition-transform group-hover:-translate-x-0.5"
-            aria-hidden="true"
-          />
+      <a href={getWikiHref(previous.slug)} class="group flex flex-col gap-1.5">
+        <span class="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground transition-colors group-hover:text-accent">
           Previous
         </span>
-        <span class="font-serif text-base font-medium">{previous.title}</span>
+        <span class="font-serif text-base font-medium leading-snug transition-colors group-hover:text-accent">
+          {previous.title}
+        </span>
       </a>
     )}
     {next && (
       <a
         href={getWikiHref(next.slug)}
-        class="group flex flex-col gap-1 rounded-lg border border-border bg-card px-4 py-3 text-right transition-colors hover:border-primary/40 hover:bg-muted sm:col-start-2"
+        class="group flex flex-col gap-1.5 sm:col-start-2 sm:items-end sm:text-right"
       >
-        <span class="flex items-center justify-end gap-1.5 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+        <span class="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground transition-colors group-hover:text-accent">
           Next
-          <ArrowRight
-            class="size-3.5 transition-transform group-hover:translate-x-0.5"
-            aria-hidden="true"
-          />
         </span>
-        <span class="font-serif text-base font-medium">{next.title}</span>
+        <span class="font-serif text-base font-medium leading-snug transition-colors group-hover:text-accent">
+          {next.title}
+        </span>
       </a>
     )}
   </nav>

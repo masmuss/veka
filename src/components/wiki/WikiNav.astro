@@ -12,10 +12,10 @@ const sortedRootKeys = sortTreeNodes(root);
 ---
 
 <nav aria-label="Wiki navigation" data-wiki-nav>
-  <div class="sticky top-0 z-10 -mx-1 mb-2 bg-background/95 px-1 pb-2 backdrop-blur-sm">
+  <div class="sticky top-0 z-10 -mx-2 mb-3 bg-background px-2 pb-3">
     <div class="relative">
       <Search
-        class="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground"
+        class="pointer-events-none absolute left-0 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground"
         aria-hidden="true"
       />
       <input
@@ -25,13 +25,13 @@ const sortedRootKeys = sortTreeNodes(root);
         placeholder="Filter notes..."
         autocomplete="off"
         spellcheck="false"
-        class="h-8 w-full rounded-md border border-border bg-background pl-8 pr-7 text-xs text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-search-cancel-button]:hidden"
+        class="h-8 w-full rounded-none border-0 border-b border-border/70 bg-transparent pl-6 pr-6 text-[13px] text-foreground placeholder:text-muted-foreground focus-visible:border-foreground focus-visible:outline-none focus-visible:ring-0 [&::-webkit-search-cancel-button]:hidden"
       />
       <button
         type="button"
         data-nav-filter-clear
         aria-label="Clear note filter"
-        class="absolute right-1.5 top-1/2 hidden -translate-y-1/2 rounded p-0.5 text-muted-foreground transition-colors hover:text-foreground"
+        class="absolute right-0 top-1/2 hidden -translate-y-1/2 rounded p-0.5 text-muted-foreground transition-colors hover:text-foreground"
       >
         <X class="size-3.5" aria-hidden="true" />
       </button>
@@ -40,7 +40,7 @@ const sortedRootKeys = sortTreeNodes(root);
 
   <div data-nav-roots class="space-y-0.5">
     {sortedRootKeys.map((key) => (
-      <div class="pb-4" data-nav-root>
+      <div class="pb-5" data-nav-root>
         <WikiNavNode node={root[key]} depth={0} currentPath={currentPath} />
       </div>
     ))}
