@@ -1,0 +1,10 @@
+---
+import { StickySurface } from "@/components/ui/sticky-surface";
+import WikiColophon from "./WikiColophon.astro";
+import WikiNav from "@/components/wiki/nav/WikiNav.astro";
+---
+
+<StickySurface class="top-24 wiki-sticky-rail scrollbar-none overflow-y-auto pb-8 pr-4">
+  <WikiNav />
+  <WikiColophon />
+</StickySurface>

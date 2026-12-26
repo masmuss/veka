@@ -1,0 +1,45 @@
+---
+import { Leaf, Sprout, TreePine } from "@lucide/astro";
+import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
+import type { GrowthStage } from "@/lib/wiki/types";
+
+interface Props {
+  stage: GrowthStage;
+  class?: string;
+}
+
+const { stage, class: className } = Astro.props;
+
+const STAGE_STYLES: Record<
+  GrowthStage,
+  { icon: typeof Sprout; classes: string }
+> = {
+  seedling: {
+    icon: Sprout,
+    classes: "border-border bg-muted text-muted-foreground",
+  },
+  budding: {
+    icon: Leaf,
+    classes: "border-accent/25 bg-accent/5 text-accent",
+  },
+  evergreen: {
+    icon: TreePine,
+    classes: "border-success/25 bg-success/10 text-success",
+  },
+};
+
+const { icon: Icon, classes } = STAGE_STYLES[stage];
+---
+
+<Badge
+  variant="outline"
+  class={cn(
+    "h-5 rounded-sm px-1.5 font-mono text-micro uppercase leading-none tracking-badge",
+    classes,
+    className,
+  )}
+>
+  <Icon class="size-3" aria-hidden="true" />
+  {stage}
+</Badge>

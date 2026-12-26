@@ -1,5 +1,6 @@
 import type { APIRoute } from "astro";
 import { getVisibleWikiEntries } from "@/lib/wiki/content";
+import { getNoteHref } from "@/lib/wiki/slug";
 import { SITE } from "@/lib/site-config";
 
 export const GET: APIRoute = async () => {
@@ -19,7 +20,7 @@ export const GET: APIRoute = async () => {
       const description = note.data.description
         ? `: ${note.data.description}`
         : "";
-      return `- [${note.data.title}](${siteUrl}/wiki/${note.id}/)${description}`;
+      return `- [${note.data.title}](${siteUrl}${getNoteHref(note)})${description}`;
     }),
     "",
   ];

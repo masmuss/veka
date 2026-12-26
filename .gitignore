@@ -1,6 +1,11 @@
 # build output
 dist/
 
+# browser quality reports
+.lighthouseci/
+playwright-report/
+test-results/
+
 # generated types
 .astro/
 

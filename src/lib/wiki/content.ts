@@ -1,5 +1,6 @@
 import { getCollection } from "astro:content";
 import { buildBacklinkMap } from "./backlinks";
+import { buildChangelog, type ChangelogEntry } from "./changelog";
 import {
   buildCategorizedNotes,
   buildHomeSections,
@@ -24,4 +25,8 @@ export async function getCategorizedNotes(): Promise<CategorizedNote[]> {
 
 export async function getHomeSections(): Promise<HomeSections> {
   return buildHomeSections(await getVisibleWikiEntries());
+}
+
+export async function getChangelog(): Promise<ChangelogEntry[]> {
+  return buildChangelog(await getVisibleWikiEntries());
 }

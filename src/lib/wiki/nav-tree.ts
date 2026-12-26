@@ -1,4 +1,5 @@
 import { humanizeSegment } from "./labels";
+import { getNoteHref } from "./slug";
 import type { WikiEntry } from "./types";
 
 export interface WikiTreeNode {
@@ -6,10 +7,6 @@ export interface WikiTreeNode {
   label: string;
   href: string;
   children: Record<string, WikiTreeNode>;
-}
-
-function noteHref(note: WikiEntry): string {
-  return note.id === "index" ? "/wiki/" : `/wiki/${note.id}/`;
 }
 
 function categoryHref(path: string): string {
@@ -35,7 +32,7 @@ export function buildWikiTree(
           ? {
               kind: "note",
               label: note.data.title,
-              href: noteHref(note),
+              href: getNoteHref(note),
               children: {},
             }
           : {
@@ -46,7 +43,7 @@ export function buildWikiTree(
             };
       } else if (isFile) {
         existing.label = note.data.title;
-        existing.href = noteHref(note);
+        existing.href = getNoteHref(note);
       }
 
       currentLevel = currentLevel[segment].children;

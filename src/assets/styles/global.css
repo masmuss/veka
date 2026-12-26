@@ -6,6 +6,25 @@
 
 @custom-variant dark (&:is(.dark *));
 
+@theme {
+  --text-micro: 0.625rem;
+  --text-meta: 0.6875rem;
+  --text-nav: 0.8125rem;
+
+  --leading-display: 1.05;
+
+  --tracking-compact: 0.04em;
+  --tracking-badge: 0.08em;
+  --tracking-breadcrumb: 0.1em;
+  --tracking-meta: 0.12em;
+  --tracking-eyebrow: 0.14em;
+  --tracking-nav: 0.16em;
+  --tracking-label: 0.18em;
+  --tracking-display: -0.035em;
+
+  --container-reading: 44rem;
+}
+
 @theme inline {
   --font-sans: var(--font-sans);
   --font-serif: var(--font-heading);
@@ -68,7 +87,7 @@
   --muted-foreground: #6b665e;
   --accent: #7d6041;
   --accent-foreground: #1a1a18;
-  --destructive: #c44a3e;
+  --destructive: #b84236;
   --success: #3f6b4a;
   --important: #6b4f8a;
   --border: #d6d0c6;
@@ -88,6 +107,16 @@
   --sidebar-accent-foreground: #1a1a18;
   --sidebar-border: #d6d0c6;
   --sidebar-ring: #b5ada0;
+  --layout-sidebar-width: 204px;
+  --layout-toc-width: 220px;
+  --layout-changelog-date-width: 8rem;
+  --layout-sticky-clearance: 12rem;
+  --layout-mobile-toc-max-width: calc(100vw - 2rem);
+  --layout-mobile-toc-max-height: 50vh;
+  --layout-mobile-drawer-max-width: 80vw;
+  --layout-filetree-indent: 18px;
+  --text-code-inline: 0.85em;
+  --text-prose-small: 0.875rem;
 }
 
 .dark {
@@ -98,7 +127,7 @@
   --card-foreground: #e8e4dc;
   --popover: #1e1d1a;
   --popover-foreground: #e8e4dc;
-  --primary: #6b7f93;
+  --primary: #74889c;
   --primary-foreground: #161514;
   --secondary: #252320;
   --secondary-foreground: #cdd5df;
@@ -119,12 +148,48 @@
   --chart-5: #8a857c;
   --sidebar: #1e1d1a;
   --sidebar-foreground: #e8e4dc;
-  --sidebar-primary: #6b7f93;
+  --sidebar-primary: #74889c;
   --sidebar-primary-foreground: #161514;
   --sidebar-accent: #252320;
   --sidebar-accent-foreground: #e8e4dc;
   --sidebar-border: #2e2b26;
   --sidebar-ring: #3d3933;
+}
+
+@utility wiki-shell-grid {
+  grid-template-columns: var(--layout-sidebar-width) minmax(0, 1fr);
+}
+
+@utility wiki-shell-grid-wide {
+  grid-template-columns:
+    var(--layout-sidebar-width) minmax(0, 1fr)
+    var(--layout-toc-width);
+}
+
+@utility wiki-changelog-row {
+  grid-template-columns:
+    var(--layout-changelog-date-width)
+    minmax(0, 1fr);
+}
+
+@utility wiki-sticky-rail {
+  max-height: calc(100vh - var(--layout-sticky-clearance));
+}
+
+@utility wiki-mobile-toc {
+  max-width: var(--layout-mobile-toc-max-width);
+}
+
+@utility wiki-mobile-toc-nav {
+  max-height: var(--layout-mobile-toc-max-height);
+}
+
+@utility wiki-mobile-drawer {
+  max-width: var(--layout-mobile-drawer-max-width);
+}
+
+@utility wiki-filetree-item {
+  margin-left: var(--layout-filetree-indent);
 }
 
 @layer base {

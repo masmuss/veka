@@ -1,15 +1,12 @@
 import { buildWikiTree, type WikiTreeNode } from "./nav-tree";
 import { toNoteSummary, type NoteSummary } from "./notes";
+import { getNoteHref } from "./slug";
 import { sortTreeNodes } from "./tree-utils";
 import type { WikiEntry } from "./types";
 
 export interface NoteNavigation {
   previous: NoteSummary | null;
   next: NoteSummary | null;
-}
-
-function noteHref(note: WikiEntry): string {
-  return note.id === "index" ? "/wiki/" : `/wiki/${note.id}/`;
 }
 
 function flattenNotes(
@@ -35,7 +32,7 @@ export function buildNoteNavigation(
   entries: WikiEntry[],
 ): Map<string, NoteNavigation> {
   const entriesByHref = new Map(
-    entries.map((entry) => [noteHref(entry), entry]),
+    entries.map((entry) => [getNoteHref(entry), entry]),
   );
   const ordered = flattenNotes(buildWikiTree(entries), entriesByHref);
   const navigation = new Map<string, NoteNavigation>();

@@ -1,0 +1,35 @@
+---
+---
+
+<script>
+  function addHeadingAnchor(heading: HTMLElement) {
+    const anchor = document.createElement("a");
+    anchor.href = `#${heading.id}`;
+    anchor.className = "heading-anchor";
+    anchor.textContent = "#";
+    const label = heading.textContent?.trim() || "section";
+    anchor.setAttribute("aria-label", `Link to ${label}`);
+    heading.append(anchor);
+  }
+
+  function shouldAddHeadingAnchor(heading: HTMLElement) {
+    return (
+      !heading.closest("[data-footnotes]") &&
+      !heading.querySelector(".heading-anchor")
+    );
+  }
+
+  function enhanceHeading(heading: HTMLElement) {
+    if (!shouldAddHeadingAnchor(heading)) return;
+    addHeadingAnchor(heading);
+  }
+
+  function addHeadingAnchors() {
+    const headings = document.querySelectorAll<HTMLElement>(
+      "article.custom-prose h2[id], article.custom-prose h3[id], article.custom-prose h4[id]",
+    );
+    headings.forEach(enhanceHeading);
+  }
+
+  document.addEventListener("astro:page-load", addHeadingAnchors);
+</script>

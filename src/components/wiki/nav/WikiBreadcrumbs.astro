@@ -1,0 +1,48 @@
+---
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbList,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
+import type { Breadcrumb as BreadcrumbType } from "@/lib/wiki/generate-breadcrumbs";
+
+interface Props {
+  breadcrumbs: BreadcrumbType[];
+  class?: string;
+  listClass?: string;
+}
+
+const { breadcrumbs, class: className = "mb-4", listClass = "" } = Astro.props;
+---
+
+<Breadcrumb class={className}>
+  <BreadcrumbList class={listClass}>
+    <BreadcrumbItem>
+      <a href="/">Home</a>
+    </BreadcrumbItem>
+    <BreadcrumbSeparator />
+    {breadcrumbs.map((breadcrumb, index) => (
+      <>
+        <BreadcrumbItem>
+          {breadcrumb.href ? (
+            <a
+              href={breadcrumb.href}
+              class="transition-colors hover:text-foreground"
+            >
+              {breadcrumb.label}
+            </a>
+          ) : (
+            <span
+              aria-current={breadcrumb.current ? "page" : undefined}
+              class={breadcrumb.current ? "text-foreground" : undefined}
+            >
+              {breadcrumb.label}
+            </span>
+          )}
+        </BreadcrumbItem>
+        {index < breadcrumbs.length - 1 && <BreadcrumbSeparator />}
+      </>
+    ))}
+  </BreadcrumbList>
+</Breadcrumb>

@@ -1,0 +1,65 @@
+---
+---
+
+<script>
+  import { copyText } from "@/lib/clipboard";
+
+  const resetTimers = new WeakMap<HTMLButtonElement, number>();
+
+  function setCopyResult(button: HTMLButtonElement, copied: boolean) {
+    button.textContent = copied ? "Copied" : "Copy failed";
+    button.setAttribute(
+      "aria-label",
+      copied ? "Code copied" : "Failed to copy code",
+    );
+    button.dataset.copied = String(copied);
+  }
+
+  function resetCopyButton(button: HTMLButtonElement) {
+    button.textContent = "Copy";
+    button.setAttribute("aria-label", "Copy code");
+    delete button.dataset.copied;
+  }
+
+  function scheduleReset(button: HTMLButtonElement) {
+    window.clearTimeout(resetTimers.get(button));
+    const timer = window.setTimeout(() => resetCopyButton(button), 2000);
+    resetTimers.set(button, timer);
+  }
+
+  async function handleCopyClick(button: HTMLButtonElement, pre: HTMLElement) {
+    const code =
+      pre.querySelector("code")?.textContent ?? pre.textContent ?? "";
+    setCopyResult(button, await copyText(code));
+    scheduleReset(button);
+  }
+
+  function enhanceCodeBlock(pre: HTMLElement) {
+    if (pre.closest("[data-code-copy]")) return;
+
+    const wrapper = document.createElement("div");
+    wrapper.dataset.codeCopy = "";
+    wrapper.style.position = "relative";
+    pre.replaceWith(wrapper);
+    wrapper.append(pre);
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "code-copy-button";
+    button.textContent = "Copy";
+    button.setAttribute("aria-label", "Copy code");
+    button.addEventListener("click", () => {
+      void handleCopyClick(button, pre);
+    });
+
+    wrapper.append(button);
+  }
+
+  function enhanceCodeBlocks() {
+    document
+      .querySelectorAll<HTMLElement>("article.custom-prose pre")
+      .forEach(enhanceCodeBlock);
+  }
+
+  document.addEventListener("astro:page-load", enhanceCodeBlocks);
+</script>

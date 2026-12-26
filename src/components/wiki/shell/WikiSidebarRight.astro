@@ -1,0 +1,72 @@
+---
+import { StickySurface } from "@/components/ui/sticky-surface";
+import { selectTocHeadings } from "@/lib/wiki/headings";
+
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface Props {
+  headings: Heading[];
+  tags: string[];
+}
+
+const { headings, tags } = Astro.props;
+
+const tocHeadings = selectTocHeadings(headings);
+
+function tocIndent(depth: number): string {
+  if (depth <= 2) return "pl-3";
+  if (depth === 3) return "pl-5";
+  if (depth === 4) return "pl-7";
+  return "pl-9";
+}
+---
+
+<StickySurface class="top-24 wiki-sticky-rail scrollbar-none overflow-y-auto pb-8 pl-1 pr-4 space-y-7">
+  {tocHeadings.length > 0 && (
+    <div>
+      <span class="mb-3 block font-mono text-meta font-medium uppercase tracking-label text-muted-foreground">
+        On this page
+      </span>
+      <nav class="space-y-0.5 border-l border-border/70">
+        {tocHeadings.map((h) => (
+          <a
+            href={`#${h.slug}`}
+            data-toc={h.slug}
+            class:list={[
+              "-ml-px block border-l-2 border-transparent py-1 text-nav leading-snug transition-colors hover:text-foreground",
+              tocIndent(h.depth),
+              "text-muted-foreground",
+            ]}
+          >
+            {h.text}
+          </a>
+        ))}
+      </nav>
+    </div>
+  )}
+
+  {tags.length > 0 && (
+    <div>
+      <a
+        href="/tags/"
+        class="mb-3 block font-mono text-meta font-medium uppercase tracking-label text-muted-foreground transition-colors hover:text-foreground"
+      >
+        Tags
+      </a>
+      <div class="flex flex-wrap gap-x-3 gap-y-1 font-mono text-meta">
+        {tags.map((tag) => (
+          <a
+            href={`/tag/${encodeURIComponent(tag)}/`}
+            class="inline-flex min-h-6 items-center text-muted-foreground transition-colors hover:text-foreground"
+          >
+            #{tag}
+          </a>
+        ))}
+      </div>
+    </div>
+  )}
+</StickySurface>

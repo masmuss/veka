@@ -3,7 +3,8 @@
     @apply prose prose-stone dark:prose-invert;
     color: var(--color-foreground);
 
-    font-size: 0.9375rem;
+    font-size: 0.95rem;
+    line-height: 1.75;
 
     @media (min-width: 768px) {
       font-size: 1rem;
@@ -15,11 +16,18 @@
     h4,
     h5,
     h6 {
+      letter-spacing: -0.02em;
+    }
+
+    h1,
+    h2,
+    h3 {
       font-family: var(--font-heading);
     }
 
     h1 {
       font-size: 1.875rem;
+      line-height: 1.1;
 
       @media (min-width: 1024px) {
         font-size: 2.25rem;
@@ -27,39 +35,73 @@
     }
 
     h2 {
-      font-size: 1.25rem;
+      margin-top: 2.6em;
+      margin-bottom: 0.8em;
+      font-size: 1.5rem;
+      line-height: 1.2;
+
+      &::after {
+        content: "";
+        display: block;
+        width: 1.5rem;
+        height: 1px;
+        margin-top: 0.65rem;
+        background-color: color-mix(
+          in oklab,
+          var(--color-accent) 75%,
+          transparent
+        );
+        display: var(--heading-rule-display, block);
+      }
 
       @media (min-width: 1024px) {
-        font-size: 1.875rem;
+        font-size: 1.75rem;
       }
     }
 
     h3 {
-      font-size: 1.125rem;
+      margin-top: 2em;
+      margin-bottom: 0.55em;
+      font-size: 1.2rem;
+      line-height: 1.3;
 
       @media (min-width: 768px) {
-        font-size: 1.25rem;
+        font-size: 1.3rem;
       }
     }
 
     h4 {
+      margin-top: 1.75em;
+      margin-bottom: 0.5em;
+      font-family: var(--font-sans);
       font-size: 1rem;
       font-weight: 600;
     }
 
     h5 {
-      font-size: 0.875rem;
+      margin-top: 1.75em;
+      margin-bottom: 0.5em;
+      color: var(--color-muted-foreground);
+      font-family: var(--font-mono);
+      font-size: var(--text-meta);
+      font-weight: 500;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
-      font-weight: 600;
+      letter-spacing: 0.12em;
     }
 
     a {
       color: var(--color-accent);
-      text-decoration: none;
+      text-decoration: underline;
+      text-decoration-color: color-mix(
+        in oklab,
+        var(--color-accent) 35%,
+        transparent
+      );
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.18em;
 
       &:hover {
-        text-decoration: underline;
+        text-decoration-color: currentColor;
       }
 
       &.internal.new {
@@ -70,29 +112,29 @@
     }
 
     blockquote {
-      border-left-width: 2px;
-      border-color: color-mix(in oklab, var(--color-primary) 40%, transparent);
-      padding: 0.75rem 1rem;
-      border-radius: 0 0.5rem 0.5rem 0;
+      margin-block: 1.75rem;
+      border-left: 2px solid
+        color-mix(in oklab, var(--color-accent) 65%, transparent);
+      padding: 0.15rem 0 0.15rem 1.25rem;
+      border-radius: 0;
       color: var(--color-muted-foreground);
+      font-family: var(--font-heading);
+      font-size: 1.08em;
       font-style: italic;
-      background-color: color-mix(
-        in oklab,
-        var(--color-primary) 6%,
-        transparent
-      );
+      line-height: 1.65;
+      background-color: transparent;
     }
 
     .markdown-alert {
-      border-left-width: 4px;
-      padding: 0.625rem 1rem;
-      border-radius: 0 0.5rem 0.5rem 0;
+      border-left-width: 2px;
+      padding: 0.625rem 0.75rem 0.625rem 1rem;
+      border-radius: 0;
       background-color: color-mix(
         in oklab,
-        var(--color-muted) 30%,
+        var(--color-muted) 18%,
         transparent
       );
-      margin-block: 0.75rem;
+      margin-block: 1.5rem;
       font-style: normal;
     }
     .markdown-alert > :first-child {
@@ -105,16 +147,20 @@
       margin-block: 0.25rem;
     }
     .markdown-alert-title {
-      font-weight: 600;
       display: flex;
       align-items: center;
       gap: 0.5rem;
       margin-top: 0;
-      margin-bottom: 0.25rem;
+      margin-bottom: 0.35rem;
+      font-family: var(--font-mono);
+      font-size: var(--text-meta);
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
     }
     .markdown-alert-title svg {
-      width: 1.25rem;
-      height: 1.25rem;
+      width: 0.95rem;
+      height: 0.95rem;
       fill: currentColor;
       color: inherit;
     }
@@ -155,16 +201,16 @@
     :not(pre) > code {
       background-color: color-mix(
         in oklab,
-        var(--color-muted) 60%,
+        var(--color-muted) 45%,
         transparent
       );
       color: var(--color-foreground);
       font-weight: 500;
-      padding: 0.125rem 0.375rem;
+      padding: 0.1rem 0.3rem;
       border-radius: 0.25rem;
-      font-size: 0.8125em;
+      font-size: var(--text-code-inline);
       border: 1px solid
-        color-mix(in oklab, var(--color-border) 50%, transparent);
+        color-mix(in oklab, var(--color-border) 65%, transparent);
     }
 
     :not(pre) > code::before,
@@ -200,13 +246,15 @@
     }
 
     pre {
-      background-color: var(--color-muted) !important;
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-lg);
-      padding: 1rem 3.75rem 1rem 1.25rem;
-      font-size: 0.85rem;
-      line-height: 1.6;
+      background-color: var(--color-muted);
+      border: 1px solid
+        color-mix(in oklab, var(--color-border) 80%, transparent);
+      border-radius: 0.375rem;
+      padding: 1rem 3.5rem 1rem 1.1rem;
+      font-size: var(--text-nav);
+      line-height: 1.65;
       overflow-x: auto;
+      box-shadow: none;
     }
 
     pre code {
@@ -221,63 +269,150 @@
     table {
       border-collapse: collapse;
       width: 100%;
-      font-size: 0.875rem;
+      font-size: var(--text-prose-small);
     }
 
     thead {
-      background-color: color-mix(
-        in oklab,
-        var(--color-muted) 50%,
-        transparent
-      );
+      background-color: transparent;
     }
 
     th {
-      font-weight: 600;
+      padding: 0.55rem 0.7rem;
+      border-bottom: 1px solid var(--color-border);
+      color: var(--color-muted-foreground);
+      font-family: var(--font-mono);
+      font-size: var(--text-meta);
+      font-weight: 500;
       text-align: left;
-      padding: 0.5rem 0.75rem;
-      border-bottom: 2px solid var(--color-border);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
     }
 
     td {
-      padding: 0.5rem 0.75rem;
-      border-bottom: 1px solid var(--color-border);
+      padding: 0.6rem 0.7rem;
+      border-bottom: 1px solid
+        color-mix(in oklab, var(--color-border) 65%, transparent);
     }
 
     tbody tr:last-child td {
       border-bottom: none;
     }
 
-    tbody tr:nth-child(even) {
-      background-color: color-mix(
-        in oklab,
-        var(--color-muted) 30%,
-        transparent
-      );
-    }
-
     ul,
     ol {
-      padding-left: 1.375rem;
+      padding-left: 1.25rem;
     }
 
     li {
-      margin-block: 0.25rem;
+      margin-block: 0.35rem;
+      padding-left: 0.15rem;
     }
 
     li::marker {
-      color: color-mix(in oklab, var(--color-primary) 60%, transparent);
+      color: var(--color-muted-foreground);
     }
 
     hr {
-      border-color: var(--color-border);
-      margin-block: 2rem;
+      border-color: color-mix(in oklab, var(--color-border) 70%, transparent);
+      margin-block: 2.5rem;
     }
 
     img {
-      border-radius: var(--radius-lg);
+      border-radius: 0.375rem;
       max-width: 100%;
       height: auto;
+    }
+
+    .pele-mermaid {
+      margin-block: 1.5rem;
+      overflow-x: auto;
+      border: 1px solid
+        color-mix(in oklab, var(--color-border) 75%, transparent);
+      border-radius: 0.5rem;
+      padding: 1rem;
+      background-color: var(--color-card);
+
+      --pele-bg: var(--color-card);
+      --pele-fg: var(--color-foreground);
+      --pele-muted: color-mix(
+        in oklab,
+        var(--color-foreground) 72%,
+        var(--color-background)
+      );
+      --pele-line: var(--color-foreground);
+      --pele-surface: var(--color-card);
+      --pele-surface-alt: color-mix(
+        in oklab,
+        var(--color-foreground) 7%,
+        var(--color-background)
+      );
+      --pele-border: color-mix(
+        in oklab,
+        var(--color-foreground) 35%,
+        var(--color-background)
+      );
+      --pele-accent: var(--color-primary);
+      --pele-font: var(--font-sans, sans-serif);
+      --pele-font-mono: var(--font-mono, monospace);
+    }
+
+    .external-link-icon {
+      display: inline-block;
+      width: 0.72em;
+      height: 0.72em;
+      margin-left: 0.18em;
+      vertical-align: 0.02em;
+      background-color: currentColor;
+      opacity: 0.65;
+      -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17 17 7'/%3E%3Cpath d='M7 7h10v10'/%3E%3C/svg%3E")
+        center / contain no-repeat;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17 17 7'/%3E%3Cpath d='M7 7h10v10'/%3E%3C/svg%3E")
+        center / contain no-repeat;
+      transition: opacity 150ms ease;
+    }
+
+    [data-footnotes] {
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid
+        color-mix(in oklab, var(--color-border) 70%, transparent);
+      color: var(--color-muted-foreground);
+      font-size: var(--text-prose-small);
+
+      h2 {
+        margin-top: 0;
+        margin-bottom: 1rem;
+        color: var(--color-muted-foreground);
+        font-family: var(--font-mono);
+        font-size: var(--text-meta);
+        font-weight: 500;
+        letter-spacing: 0.14em;
+        line-height: 1.4;
+        text-transform: uppercase;
+      }
+
+      ol {
+        margin-block: 0;
+        padding-left: 1.25rem;
+      }
+
+      li {
+        margin-block: 0.5rem;
+        scroll-margin-top: 6rem;
+      }
+
+      p {
+        margin-block: 0.25rem;
+      }
+
+      [data-footnote-backref] {
+        margin-left: 0.2rem;
+        text-decoration: none;
+      }
+    }
+
+    .footnotes-heading {
+      --heading-rule-display: none;
     }
   }
 }
@@ -303,7 +438,7 @@
       Menlo,
       monospace
     );
-    font-size: 0.6875rem;
+    font-size: var(--text-meta);
     line-height: 1;
     cursor: pointer;
     transition:
@@ -357,9 +492,23 @@
       opacity: 0.55;
     }
   }
+
+  .pele-mermaid svg {
+    display: block;
+    margin-inline: auto;
+    max-width: 100%;
+    height: auto;
+  }
+
+  a:hover .external-link-icon {
+    opacity: 1;
+  }
 }
 
-.dark .custom-prose pre.astro-code,
-.dark .custom-prose pre.astro-code span {
-  color: var(--shiki-dark) !important;
+pre.astro-code,
+pre.astro-code span {
+  color: light-dark(var(--shiki-light), var(--shiki-dark));
+  font-weight: var(--shiki-light-font-weight, inherit);
+  font-style: var(--shiki-light-font-style, inherit);
+  text-decoration: var(--shiki-light-text-decoration, inherit);
 }
