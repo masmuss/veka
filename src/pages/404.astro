@@ -3,31 +3,50 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 import { Button } from "@/components/ui/button";
 ---
 
-<BaseLayout title="Page not found">
-  <main
-    id="main-content"
-    class="mx-auto flex max-w-2xl flex-col items-start px-4 py-24 md:py-32"
-  >
-    <p class="mb-3 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-      Error 404
-    </p>
-    <h1 class="text-3xl font-bold tracking-tight md:text-4xl">
-      This note has not been planted yet.
-    </h1>
-    <p class="mt-4 text-muted-foreground">
-      The page you are looking for may have been renamed, moved, or never
-      existed. Try searching the garden or browse from the home page.
-    </p>
-    <div class="mt-8 flex flex-wrap items-center gap-3">
-      <Button as="a" href="/">
-        Back home
-      </Button>
-      <Button variant="outline" data-open-search>
-        Search notes
-      </Button>
-      <Button as="a" href="/tags/" variant="ghost">
-        Browse tags
-      </Button>
+<BaseLayout
+  title="Page not found"
+  description="The page you are looking for could not be found."
+>
+  <main id="main-content" class="mx-auto max-w-3xl px-5 py-14 sm:px-8 md:py-20">
+    <div class="max-w-2xl">
+      <p class="mb-4 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
+        Error 404
+      </p>
+      <h1 class="max-w-2xl text-4xl font-bold leading-[1.05] tracking-[-0.035em] text-balance md:text-5xl">
+        This note has not been planted yet.
+      </h1>
+      <p class="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground md:text-lg">
+        The page you are looking for may have been renamed, moved, or never
+        existed. Try searching the garden or browse from the home page.
+      </p>
+      <div class="mt-8 flex flex-wrap items-center gap-2.5 border-t border-border/60 pt-6">
+        <Button
+          as="a"
+          href="/"
+          size="sm"
+          class="h-8 rounded-md px-3 font-mono text-[10px] uppercase tracking-[0.08em]"
+        >
+          Back home
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          data-open-search
+          class="h-8 rounded-md border-border/70 bg-background/60 px-3 font-mono text-[10px] uppercase tracking-[0.08em] text-muted-foreground shadow-none hover:bg-muted hover:text-foreground"
+        >
+          Search notes
+        </Button>
+        <Button
+          as="a"
+          href="/tags/"
+          variant="ghost"
+          size="sm"
+          class="h-8 rounded-md px-3 font-mono text-[10px] uppercase tracking-[0.08em] text-muted-foreground hover:bg-muted hover:text-foreground"
+        >
+          Browse tags
+        </Button>
+      </div>
     </div>
   </main>
 </BaseLayout>
