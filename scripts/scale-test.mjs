@@ -12,33 +12,46 @@ const defaultBudgetMs = 120_000;
 const categoryCount = 10;
 const topicCount = 25;
 const growthStages = ["seedling", "budding", "evergreen"];
+const optionPattern = /^--(notes|budget-ms)(?:=(.+))?$/;
+
+function isHelpArg(arg) {
+  return arg === "--help" || arg === "-h";
+}
+
+function parseOption(arg, nextValue) {
+  if (isHelpArg(arg)) {
+    return { key: "help", value: true };
+  }
+  const match = optionPattern.exec(arg);
+  if (!match) throw new Error(`Unknown argument: ${arg}`);
+  const rawValue = match[2] ?? nextValue();
+  return { key: match[1], value: Number(rawValue) };
+}
+
+function assertNotesCount(notes) {
+  if (!Number.isInteger(notes) || notes < 1) {
+    throw new Error("--notes must be a positive integer");
+  }
+}
+
+function assertBudgetMs(budgetMs) {
+  if (!Number.isFinite(budgetMs) || budgetMs <= 0) {
+    throw new Error("--budget-ms must be a positive number");
+  }
+}
+
+function validateOptions(options) {
+  assertNotesCount(options.notes);
+  assertBudgetMs(options.budgetMs);
+}
 
 function parseArgs(argv) {
   const options = { notes: defaultNotes, budgetMs: defaultBudgetMs };
   for (let index = 0; index < argv.length; index += 1) {
-    const arg = argv[index];
-    if (arg === "--help" || arg === "-h") {
-      options.help = true;
-    } else if (arg === "--notes") {
-      options.notes = Number(argv[++index]);
-    } else if (arg.startsWith("--notes=")) {
-      options.notes = Number(arg.slice("--notes=".length));
-    } else if (arg === "--budget-ms") {
-      options.budgetMs = Number(argv[++index]);
-    } else if (arg.startsWith("--budget-ms=")) {
-      options.budgetMs = Number(arg.slice("--budget-ms=".length));
-    } else {
-      throw new Error(`Unknown argument: ${arg}`);
-    }
+    const parsed = parseOption(argv[index], () => argv[++index]);
+    options[parsed.key] = parsed.value;
   }
-
-  if (!Number.isInteger(options.notes) || options.notes < 1) {
-    throw new Error("--notes must be a positive integer");
-  }
-  if (!Number.isFinite(options.budgetMs) || options.budgetMs <= 0) {
-    throw new Error("--budget-ms must be a positive number");
-  }
-
+  validateOptions(options);
   return options;
 }
 
@@ -56,53 +69,67 @@ function dateForIndex(index) {
     .slice(0, 10);
 }
 
-function writeSyntheticNotes(contentDir, count) {
-  const ids = [];
+function previousLinks(index, ids) {
+  const links = [];
+  if (index > 0) links.push(`[[${ids[index - 1]}]]`);
+  if (index > 1) links.push(`[[${ids[index - 2]}]]`);
+  return links;
+}
 
-  for (let index = 0; index < count; index += 1) {
-    const category = `category-${padNumber((index % categoryCount) + 1, 2)}`;
-    const id = `scale/${category}/note-${padNumber(index + 1, 4)}`;
-    const notePath = path.join(contentDir, `${id}.md`);
-    const previousLinks = [];
+function linkSentence(links) {
+  return links.length > 0
+    ? `See ${links.join(" and ")}.`
+    : "This is the first synthetic scale note.";
+}
 
-    if (index > 0) previousLinks.push(`[[${ids[index - 1]}]]`);
-    if (index > 1) previousLinks.push(`[[${ids[index - 2]}]]`);
+function noteContext(index, ids) {
+  const category = `category-${padNumber((index % categoryCount) + 1, 2)}`;
+  return {
+    id: `scale/${category}/note-${padNumber(index + 1, 4)}`,
+    category,
+    topic: `topic-${padNumber((index % topicCount) + 1, 2)}`,
+    date: dateForIndex(index),
+    stage: growthStages[index % growthStages.length],
+    linkSentence: linkSentence(previousLinks(index, ids)),
+  };
+}
 
-    const linkSentence =
-      previousLinks.length > 0
-        ? `See ${previousLinks.join(" and ")}.`
-        : "This is the first synthetic scale note.";
-    const date = dateForIndex(index);
-    const topic = `topic-${padNumber((index % topicCount) + 1, 2)}`;
-    const stage = growthStages[index % growthStages.length];
-
-    const source = `---
-title: "Scale Note ${padNumber(index + 1, 4)}"
-description: "Synthetic scale test note ${index + 1}."
-createdAt: ${date}
-updatedAt: ${date}
-tags: ["scale", "${category}", "${topic}"]
+function noteSource(index, context) {
+  const number = index + 1;
+  return `---
+title: "Scale Note ${padNumber(number, 4)}"
+description: "Synthetic scale test note ${number}."
+createdAt: ${context.date}
+updatedAt: ${context.date}
+tags: ["scale", "${context.category}", "${context.topic}"]
 isPinned: false
 draft: false
-aliases: ["scale-alias-${index + 1}"]
-growthStage: "${stage}"
+aliases: ["scale-alias-${number}"]
+growthStage: "${context.stage}"
 ---
 
 ## Overview
 
-${linkSentence}
+${context.linkSentence}
 
 This synthetic note exercises headings, wiki links, tags, and navigation at scale.
 
 ## Details
 
-- Item one for note ${index + 1}
+- Item one for note ${number}
 - Item two with \`inline code\`
 `;
+}
 
+function writeSyntheticNotes(contentDir, count) {
+  const ids = [];
+
+  for (let index = 0; index < count; index += 1) {
+    const context = noteContext(index, ids);
+    const notePath = path.join(contentDir, `${context.id}.md`);
     fs.mkdirSync(path.dirname(notePath), { recursive: true });
-    fs.writeFileSync(notePath, source);
-    ids.push(id);
+    fs.writeFileSync(notePath, noteSource(index, context));
+    ids.push(context.id);
   }
 }
 
@@ -115,84 +142,122 @@ function run(command, args, env) {
   });
 }
 
+function printOutput(output) {
+  const trimmed = output?.trim();
+  if (trimmed) console.error(trimmed.slice(-3000));
+}
+
 function printFailure(label, result) {
   console.error(`${label} failed with exit code ${result.status ?? 1}`);
-  if (result.stdout?.trim()) console.error(result.stdout.trim().slice(-3000));
-  if (result.stderr?.trim()) console.error(result.stderr.trim().slice(-3000));
+  printOutput(result.stdout);
+  printOutput(result.stderr);
+}
+
+function parseCount(output, pattern) {
+  const match = output.match(pattern);
+  return match ? Number(match[1]) : null;
+}
+
+function printUsage() {
+  console.log(`Usage: bun scripts/scale-test.mjs [--notes 1000] [--budget-ms 120000]
+
+Generates synthetic notes in a temporary content directory, builds the site into
+a temporary output directory, and runs the wiki link/content validation.`);
+}
+
+function createTempDirectories() {
+  fs.mkdirSync(astroDir, { recursive: true });
+  return {
+    contentDir: fs.mkdtempSync(path.join(astroDir, "scale-content-")),
+    outDir: fs.mkdtempSync(path.join(astroDir, "scale-dist-")),
+  };
+}
+
+function buildEnvironment({ contentDir, outDir }) {
+  return {
+    ...process.env,
+    VEKA_CONTENT_DIR: path.relative(root, contentDir),
+    VEKA_OUT_DIR: path.relative(root, outDir),
+  };
+}
+
+function runBuild(env) {
+  const started = performance.now();
+  const result = run(
+    "node",
+    ["node_modules/astro/bin/astro.mjs", "build"],
+    env,
+  );
+  return { result, elapsedMs: performance.now() - started };
+}
+
+function runWikiCheck(env) {
+  const started = performance.now();
+  const result = run("bun", ["scripts/check-wiki-links.mjs"], env);
+  return { result, elapsedMs: performance.now() - started };
+}
+
+function printScaleMetrics(build, check, options) {
+  const pages = parseCount(build.result.stdout, /(\d+) page\(s\) built/);
+  const pagefindPages = parseCount(
+    build.result.stdout,
+    /Pagefind indexed (\d+) pages/,
+  );
+  console.log(`Pages built: ${pages ?? "unknown"}`);
+  console.log(`Pagefind indexed: ${pagefindPages ?? "unknown"} pages`);
+  console.log(
+    `Build time: ${formatSeconds(build.elapsedMs)} (budget ${formatSeconds(options.budgetMs)})`,
+  );
+  console.log(`Wiki validation time: ${formatSeconds(check.elapsedMs)}`);
+  console.log(check.result.stdout.trim());
+}
+
+function runScaleValidation(env, options) {
+  const build = runBuild(env);
+  if (build.result.status !== 0) {
+    printFailure("Build", build.result);
+    return 1;
+  }
+
+  const check = runWikiCheck(env);
+  if (check.result.status !== 0) {
+    printFailure("Wiki validation", check.result);
+    return 1;
+  }
+
+  printScaleMetrics(build, check, options);
+  if (build.elapsedMs > options.budgetMs) {
+    console.error(
+      `Build exceeded scale budget: ${formatSeconds(build.elapsedMs)} > ${formatSeconds(options.budgetMs)}`,
+    );
+    return 1;
+  }
+
+  return 0;
+}
+
+function cleanup(directories) {
+  fs.rmSync(directories.contentDir, { recursive: true, force: true });
+  fs.rmSync(directories.outDir, { recursive: true, force: true });
 }
 
 function main() {
   const options = parseArgs(process.argv.slice(2));
   if (options.help) {
-    console.log(`Usage: bun scripts/scale-test.mjs [--notes 1000] [--budget-ms 120000]
-
-Generates synthetic notes in a temporary content directory, builds the site into
-a temporary output directory, and runs the wiki link/content validation.`);
+    printUsage();
     return 0;
   }
 
-  fs.mkdirSync(astroDir, { recursive: true });
-  const contentDir = fs.mkdtempSync(path.join(astroDir, "scale-content-"));
-  const outDir = fs.mkdtempSync(path.join(astroDir, "scale-dist-"));
-  const env = {
-    ...process.env,
-    VEKA_CONTENT_DIR: path.relative(root, contentDir),
-    VEKA_OUT_DIR: path.relative(root, outDir),
-  };
-
+  const directories = createTempDirectories();
   try {
-    fs.cpSync(sourceContentRoot, contentDir, { recursive: true });
-    writeSyntheticNotes(contentDir, options.notes);
+    fs.cpSync(sourceContentRoot, directories.contentDir, { recursive: true });
+    writeSyntheticNotes(directories.contentDir, options.notes);
     console.log(
       `Scale test: ${options.notes} synthetic notes + existing content`,
     );
-
-    const buildStarted = performance.now();
-    const build = run(
-      "node",
-      ["node_modules/astro/bin/astro.mjs", "build"],
-      env,
-    );
-    const buildMs = performance.now() - buildStarted;
-
-    if (build.status !== 0) {
-      printFailure("Build", build);
-      return 1;
-    }
-
-    const pagesMatch = build.stdout.match(/(\d+) page\(s\) built/);
-    const pagefindMatch = build.stdout.match(/Pagefind indexed (\d+) pages/);
-    const pages = pagesMatch ? Number(pagesMatch[1]) : null;
-    const pagefindPages = pagefindMatch ? Number(pagefindMatch[1]) : null;
-
-    const checkStarted = performance.now();
-    const check = run("bun", ["scripts/check-wiki-links.mjs"], env);
-    const checkMs = performance.now() - checkStarted;
-
-    if (check.status !== 0) {
-      printFailure("Wiki validation", check);
-      return 1;
-    }
-
-    console.log(`Pages built: ${pages ?? "unknown"}`);
-    console.log(`Pagefind indexed: ${pagefindPages ?? "unknown"} pages`);
-    console.log(
-      `Build time: ${formatSeconds(buildMs)} (budget ${formatSeconds(options.budgetMs)})`,
-    );
-    console.log(`Wiki validation time: ${formatSeconds(checkMs)}`);
-    console.log(check.stdout.trim());
-
-    if (buildMs > options.budgetMs) {
-      console.error(
-        `Build exceeded scale budget: ${formatSeconds(buildMs)} > ${formatSeconds(options.budgetMs)}`,
-      );
-      return 1;
-    }
-
-    return 0;
+    return runScaleValidation(buildEnvironment(directories), options);
   } finally {
-    fs.rmSync(contentDir, { recursive: true, force: true });
-    fs.rmSync(outDir, { recursive: true, force: true });
+    cleanup(directories);
   }
 }
 

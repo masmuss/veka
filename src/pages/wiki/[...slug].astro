@@ -19,25 +19,34 @@ export async function getStaticPaths() {
   const navigationMap = buildNoteNavigation(wikiEntries);
   const relatedMap = buildRelatedNotesMap(wikiEntries, backlinkMap);
 
-  const notePaths = wikiEntries.map((entry) => {
-    const slug = getNoteSlug(entry);
+  function noteNavigation(entry: (typeof wikiEntries)[number]) {
+    return (
+      navigationMap.get(entry.id) ?? {
+        previous: null,
+        next: null,
+      }
+    );
+  }
 
+  function noteBacklinks(entry: (typeof wikiEntries)[number]) {
+    return (backlinkMap.get(entry.id.toLowerCase()) ?? []).map(toNoteSummary);
+  }
+
+  function buildNotePath(entry: (typeof wikiEntries)[number]) {
+    const slug = getNoteSlug(entry);
     return {
       params: { slug: slug === "index" ? undefined : slug },
       props: {
         kind: "note" as const,
         entry,
-        backlinks: (backlinkMap.get(entry.id.toLowerCase()) ?? []).map(
-          toNoteSummary,
-        ),
-        navigation: navigationMap.get(entry.id) ?? {
-          previous: null,
-          next: null,
-        },
+        backlinks: noteBacklinks(entry),
+        navigation: noteNavigation(entry),
         related: relatedMap.get(entry.id) ?? [],
       },
     };
-  });
+  }
+
+  const notePaths = wikiEntries.map(buildNotePath);
 
   const categoryPaths = buildWikiCategories(wikiEntries)
     .filter((category) => !noteIds.has(category.slug))

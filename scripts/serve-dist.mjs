@@ -47,19 +47,32 @@ function collectFiles(directory, urlPrefix, files) {
 const files = new Map();
 collectFiles(rootDir, "/", files);
 
-function resolveFilePath(requestUrl) {
-  let pathname;
+function decodePathname(requestUrl) {
   try {
-    pathname = decodeURIComponent(requestUrl.split("?")[0]);
+    return decodeURIComponent(requestUrl.split("?")[0]);
   } catch {
     return null;
   }
+}
 
+function firstBuiltFile(candidates) {
+  for (const candidate of candidates) {
+    const file = files.get(candidate);
+    if (file) return file;
+  }
+  return null;
+}
+
+function findBuiltFile(pathname) {
   if (pathname.endsWith("/")) {
     return files.get(`${pathname}index.html`) ?? null;
   }
+  return firstBuiltFile([pathname, `${pathname}/index.html`]);
+}
 
-  return files.get(pathname) ?? files.get(`${pathname}/index.html`) ?? null;
+function resolveFilePath(requestUrl) {
+  const pathname = decodePathname(requestUrl);
+  return pathname === null ? null : findBuiltFile(pathname);
 }
 
 function contentTypeFor(filePath) {
@@ -90,27 +103,37 @@ function sendNotFound(response) {
   }
 }
 
-const server = http.createServer((request, response) => {
-  const method = request.method ?? "GET";
-  if (method !== "GET" && method !== "HEAD") {
-    sendPlain(response, 405, "Method not allowed");
-    return;
-  }
+function sendHead(response, filePath) {
+  response.writeHead(200, { "content-type": contentTypeFor(filePath) });
+  response.end();
+}
 
-  const filePath = resolveFilePath(request.url ?? "/");
+function isSupportedMethod(method) {
+  return method === "GET" || method === "HEAD";
+}
+
+function routeRequest(response, filePath, method) {
   if (!filePath) {
     sendNotFound(response);
     return;
   }
-
   if (method === "HEAD") {
-    response.writeHead(200, { "content-type": contentTypeFor(filePath) });
-    response.end();
+    sendHead(response, filePath);
     return;
   }
-
   sendFile(response, filePath, 200);
-});
+}
+
+function handleRequest(request, response) {
+  const method = request.method ?? "GET";
+  if (!isSupportedMethod(method)) {
+    sendPlain(response, 405, "Method not allowed");
+    return;
+  }
+  routeRequest(response, resolveFilePath(request.url ?? "/"), method);
+}
+
+const server = http.createServer(handleRequest);
 
 server.listen(port, host, () => {
   console.log(`Static server running at http://${host}:${port}`);

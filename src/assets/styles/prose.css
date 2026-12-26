@@ -125,11 +125,6 @@
       background-color: transparent;
     }
 
-    blockquote blockquote {
-      margin-block: 1rem;
-      padding-left: 1rem;
-    }
-
     .markdown-alert {
       border-left-width: 2px;
       padding: 0.625rem 0.75rem 0.625rem 1rem;
@@ -250,9 +245,8 @@
       top: -0.5em;
     }
 
-    /* fallow-ignore-next-line css-selector-complexity -- Shiki sets inline code-block backgrounds */
     pre {
-      background-color: var(--color-muted) !important;
+      background-color: var(--color-muted);
       border: 1px solid
         color-mix(in oklab, var(--color-border) 80%, transparent);
       border-radius: 0.375rem;
@@ -362,13 +356,6 @@
       --pele-font-mono: var(--font-mono, monospace);
     }
 
-    .pele-mermaid > .pele {
-      display: block;
-      margin-inline: auto;
-      max-width: 100%;
-      height: auto;
-    }
-
     .external-link-icon {
       display: inline-block;
       width: 0.72em;
@@ -384,11 +371,7 @@
       transition: opacity 150ms ease;
     }
 
-    a:hover .external-link-icon {
-      opacity: 1;
-    }
-
-    .footnotes {
+    [data-footnotes] {
       margin-top: 3rem;
       padding-top: 1.5rem;
       border-top: 1px solid
@@ -509,9 +492,23 @@
       opacity: 0.55;
     }
   }
+
+  .pele-mermaid svg {
+    display: block;
+    margin-inline: auto;
+    max-width: 100%;
+    height: auto;
+  }
+
+  a:hover .external-link-icon {
+    opacity: 1;
+  }
 }
 
-.dark .custom-prose pre.astro-code,
-.dark .custom-prose pre.astro-code span {
-  color: var(--shiki-dark) !important;
+pre.astro-code,
+pre.astro-code span {
+  color: light-dark(var(--shiki-light), var(--shiki-dark));
+  font-weight: var(--shiki-light-font-weight, inherit);
+  font-style: var(--shiki-light-font-style, inherit);
+  text-decoration: var(--shiki-light-text-decoration, inherit);
 }
