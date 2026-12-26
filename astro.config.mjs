@@ -111,6 +111,7 @@ export default defineConfig({
         dark: "github-dark-high-contrast",
         light: "github-light-high-contrast",
       },
+      defaultColor: false,
     },
   },
 });
