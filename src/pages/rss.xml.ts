@@ -1,5 +1,6 @@
 import type { APIRoute } from "astro";
 import { getVisibleWikiEntries } from "@/lib/wiki/content";
+import { getNoteHref } from "@/lib/wiki/slug";
 import { SITE } from "@/lib/site-config";
 
 function escapeXml(value: string): string {
@@ -23,7 +24,7 @@ export const GET: APIRoute = async () => {
 
   const items = notes
     .map((note) => {
-      const link = `${siteUrl}/wiki/${note.id}/`;
+      const link = `${siteUrl}${getNoteHref(note)}`;
       const description = note.data.description ?? note.data.title;
       const categories = note.data.tags
         .map((tag) => `      <category>${escapeXml(tag)}</category>`)

@@ -46,6 +46,7 @@ describe("buildTags", () => {
     assert.deepEqual(guide.items, [
       {
         id: "notes/one",
+        slug: "notes/one",
         title: "notes/one",
         description: "First note",
         growthStage: "seedling",

@@ -23,7 +23,7 @@ Production demo available at [demo-veka.khoirul.me](https://demo-veka.khoirul.me
 - **Zero-Config Routing:** No need to register navigation in a config file. Create folders as deep as you like (e.g. `src/content/wiki/koding/arsitektur/`), and URLs with sidebar navigation are generated automatically.
 - **Ultra-Fast Static Search:** Powered by [Pagefind](https://pagefind.app/). Search is indexed locally during the build process — no third-party services required.
 - **Zod Schema Validation:** Frontmatter is strictly validated. No more build errors from a missing title or incorrectly formatted date.
-- **"Digital Garden" Concept:** Comes with a `growthStage` property (`seedling`, `budding`, `evergreen`) to track the maturity level of each note, static backlinks, and pinned/recently updated sections on the home page.
+- **"Digital Garden" Concept:** Comes with a `growthStage` property (`seedling`, `budding`, `evergreen`) to track the maturity level of each note, static backlinks and related notes, a changelog, and pinned/recently updated sections on the home page.
 - **Wiki Links:** Use `[[note]]`, `[[note|alias]]`, and `[[note#heading]]` links. Unresolved links are highlighted, and `bun run check:links` reports broken links, ambiguous basenames, missing heading anchors, and links to drafts.
 - **Feeds & Discovery:** RSS feed at `/rss.xml`, tag pages, sitemap, and `llms.txt` for AI discovery.
 - **100% Lighthouse Score:** The UI is built selectively using minimal components and vanilla JS for interactivity, ensuring zero runtime bloat.
@@ -90,6 +90,8 @@ isPinned: false
 growthStage: "seedling" # Options: seedling | budding | evergreen
 draft: false # true hides the note from production output
 aliases: ["alt-name"] # optional alternative targets for wiki links
+slug: "custom/url-path" # optional URL override under /wiki/
+redirectFrom: ["old-path"] # optional old wiki paths that redirect here
 ---
 
 Write your thoughts here using Markdown...
@@ -98,6 +100,10 @@ Write your thoughts here using Markdown...
 `draft: true` hides a note from the production build: navigation, homepage sections, tags, backlinks, RSS, `llms.txt`, and static routes. Drafts remain visible in `bun run dev` so you can preview them. Links from published notes to drafts fail `bun run check:links`.
 
 `aliases` adds alternative names accepted by `[[wiki links]]`, for example `[[alt-name]]` resolves to the canonical note. Aliases are link targets only—they do not create redirect routes. Heading links like `[[note#Setup Steps]]` are checked against the target note's headings (code block headings are ignored).
+
+`slug` overrides the note's public URL under `/wiki/` without changing its file path or its identity in `[[wiki links]]`. `redirectFrom` lists old wiki paths (with or without `/wiki/` and trailing slashes) that should build a static `noindex` redirect page to the note; redirect pages are excluded from the sitemap.
+
+Notes with shared tags or wiki links appear as related notes below the article, and `/changelog/` lists published notes sorted by `updatedAt`.
 
 The frontmatter `title` renders as the page's only H1; top-level `#` headings in the note body are ignored.
 
@@ -118,6 +124,7 @@ The frontmatter `title` renders as the page's only H1; top-level `#` headings in
 │   │   └── site-config.ts   # Site-wide configuration (name, URL, OG image, etc.)
 │   └── pages/
 │       ├── index.astro      # Dashboard / Home
+│       ├── changelog.astro  # Recently updated notes
 │       ├── 404.astro
 │       ├── rss.xml.ts       # RSS feed
 │       ├── llms.txt.ts      # AI-readable note index

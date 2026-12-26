@@ -12,7 +12,7 @@ const { notes } = Astro.props;
 <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
   {notes.map((note) => (
     <NoteCard
-      id={note.id}
+      slug={note.slug}
       title={note.title}
       description={note.description}
       growthStage={note.growthStage}

@@ -1,6 +1,7 @@
 ---
 import { ArrowLeft, ArrowRight } from "@lucide/astro";
 import type { NoteSummary } from "@/lib/wiki/notes";
+import { getWikiHref } from "@/lib/wiki/slug";
 
 interface Props {
   previous?: NoteSummary | null;
@@ -17,7 +18,7 @@ const { previous = null, next = null } = Astro.props;
   >
     {previous && (
       <a
-        href={`/wiki/${previous.id}/`}
+        href={getWikiHref(previous.slug)}
         class="group flex flex-col gap-1 rounded-lg border border-border bg-card px-4 py-3 transition-colors hover:border-primary/40 hover:bg-muted"
       >
         <span class="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
@@ -32,7 +33,7 @@ const { previous = null, next = null } = Astro.props;
     )}
     {next && (
       <a
-        href={`/wiki/${next.id}/`}
+        href={getWikiHref(next.slug)}
         class="group flex flex-col gap-1 rounded-lg border border-border bg-card px-4 py-3 text-right transition-colors hover:border-primary/40 hover:bg-muted sm:col-start-2"
       >
         <span class="flex items-center justify-end gap-1.5 text-xs font-semibold uppercase tracking-widest text-muted-foreground">

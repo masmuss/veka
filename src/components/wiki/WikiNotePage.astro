@@ -4,19 +4,22 @@ import WikiLayout from "@/layouts/WikiLayout.astro";
 import type { NoteNavigation } from "@/lib/wiki/navigation";
 import type { NoteSummary } from "@/lib/wiki/notes";
 import { estimateReadingTime } from "@/lib/wiki/reading-time";
+import { getNoteSlug } from "@/lib/wiki/slug";
 import type { WikiEntry } from "@/lib/wiki/types";
 
 interface Props {
   entry: WikiEntry;
   backlinks: NoteSummary[];
   navigation: NoteNavigation;
+  related: NoteSummary[];
 }
 
-const { entry, backlinks, navigation } = Astro.props;
+const { entry, backlinks, navigation, related } = Astro.props;
 const { Content, headings } = await render(entry);
 const { title, description, createdAt, updatedAt, tags, growthStage } =
   entry.data;
 const readingTime = estimateReadingTime(entry.body ?? "");
+const slug = getNoteSlug(entry);
 ---
 
 <WikiLayout
@@ -30,9 +33,10 @@ const readingTime = estimateReadingTime(entry.body ?? "");
   readingTime={readingTime}
   backlinks={backlinks}
   navigation={navigation}
+  related={related}
   rawContent={entry.body}
-  downloadFilename={entry.id.split("/").pop()}
-  sourceHref={`/raw/${entry.id}.md`}
+  downloadFilename={slug.split("/").pop()}
+  sourceHref={`/raw/${slug}.md`}
 >
   <Content />
 </WikiLayout>

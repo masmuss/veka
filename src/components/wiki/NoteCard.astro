@@ -10,15 +10,15 @@ import type { GrowthStage } from "@/lib/wiki/types";
 import GrowthStageBadge from "./GrowthStageBadge.astro";
 
 interface Props {
-  id: string;
+  slug: string;
   title: string;
   description?: string;
   growthStage: GrowthStage;
   isPinned?: boolean;
 }
 
-const { id, title, description, growthStage, isPinned = false } = Astro.props;
-const href = id === "index" ? "/wiki/" : `/wiki/${id}/`;
+const { slug, title, description, growthStage, isPinned = false } = Astro.props;
+const href = slug === "index" ? "/wiki/" : `/wiki/${slug}/`;
 ---
 
 <a href={href} class="group block">

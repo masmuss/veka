@@ -1,6 +1,7 @@
 ---
 import CodeCopy from "@/components/wiki/CodeCopy.astro";
 import HeadingAnchors from "@/components/wiki/HeadingAnchors.astro";
+import NoteGrid from "@/components/wiki/NoteGrid.astro";
 import WikiHeader from "@/components/wiki/WikiHeader.astro";
 import WikiPager from "@/components/wiki/WikiPager.astro";
 import WikiSidebarRight from "@/components/wiki/WikiSidebarRight.astro";
@@ -10,6 +11,7 @@ import { generateBreadcrumbs } from "@/lib/wiki/generate-breadcrumbs";
 import { selectTocHeadings } from "@/lib/wiki/headings";
 import type { NoteNavigation } from "@/lib/wiki/navigation";
 import type { NoteSummary } from "@/lib/wiki/notes";
+import { getWikiHref } from "@/lib/wiki/slug";
 import type { GrowthStage } from "@/lib/wiki/types";
 
 interface Heading {
@@ -29,6 +31,7 @@ interface Props {
   tags?: string[];
   backlinks?: NoteSummary[];
   navigation?: NoteNavigation;
+  related?: NoteSummary[];
   rawContent?: string;
   downloadFilename?: string;
   sourceHref?: string;
@@ -45,6 +48,7 @@ const {
   tags = [],
   backlinks = [],
   navigation = { previous: null, next: null },
+  related = [],
   rawContent,
   downloadFilename,
   sourceHref,
@@ -80,6 +84,21 @@ const tocHeadings = selectTocHeadings(headings);
     <slot />
   </article>
 
+  {related.length > 0 && (
+    <section
+      aria-labelledby="related-heading"
+      class="mt-12 border-t border-border pt-8"
+    >
+      <h2
+        id="related-heading"
+        class="mb-4 text-xs font-semibold uppercase tracking-widest text-muted-foreground"
+      >
+        Related notes
+      </h2>
+      <NoteGrid notes={related} />
+    </section>
+  )}
+
   {backlinks.length > 0 && (
     <section
       aria-labelledby="backlinks-heading"
@@ -95,7 +114,7 @@ const tocHeadings = selectTocHeadings(headings);
       <div class="grid gap-2 sm:grid-cols-2">
         {backlinks.map((note) => (
           <a
-            href={`/wiki/${note.id}/`}
+            href={getWikiHref(note.slug)}
             class="rounded-lg border border-border bg-card px-4 py-3 transition-colors hover:border-primary/40 hover:bg-muted"
           >
             <h3 class="font-serif text-base font-medium">{note.title}</h3>
