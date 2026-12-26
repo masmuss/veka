@@ -8,9 +8,7 @@ import { Button } from "@/components/ui/button";
     id="main-content"
     class="mx-auto flex max-w-2xl flex-col items-start px-4 py-24 md:py-32"
   >
-    <p
-      class="mb-3 text-xs font-semibold uppercase tracking-widest text-muted-foreground"
-    >
+    <p class="mb-3 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
       Error 404
     </p>
     <h1 class="text-3xl font-bold tracking-tight md:text-4xl">
@@ -21,9 +19,15 @@ import { Button } from "@/components/ui/button";
       existed. Try searching the garden or browse from the home page.
     </p>
     <div class="mt-8 flex flex-wrap items-center gap-3">
-      <Button as="a" href="/">Back home</Button>
-      <Button variant="outline" data-open-search>Search notes</Button>
-      <Button as="a" href="/tags/" variant="ghost">Browse tags</Button>
+      <Button as="a" href="/">
+        Back home
+      </Button>
+      <Button variant="outline" data-open-search>
+        Search notes
+      </Button>
+      <Button as="a" href="/tags/" variant="ghost">
+        Browse tags
+      </Button>
     </div>
   </main>
 </BaseLayout>

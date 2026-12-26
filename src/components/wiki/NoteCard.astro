@@ -26,22 +26,18 @@ const href = id === "index" ? "/wiki/" : `/wiki/${id}/`;
     <CardHeader>
       <h3 class="font-sans font-medium leading-snug">{title}</h3>
     </CardHeader>
-    {
-      description && (
-        <CardContent class="text-sm text-muted-foreground line-clamp-2">
-          {description}
-        </CardContent>
-      )
-    }
+    {description && (
+      <CardContent class="text-sm text-muted-foreground line-clamp-2">
+        {description}
+      </CardContent>
+    )}
     <CardFooter class="flex items-center gap-2">
       <GrowthStageBadge stage={growthStage} />
-      {
-        isPinned && (
-          <Badge variant="outline" class="text-[11px] leading-none">
-            Pinned
-          </Badge>
-        )
-      }
+      {isPinned && (
+        <Badge variant="outline" class="text-[11px] leading-none">
+          Pinned
+        </Badge>
+      )}
     </CardFooter>
   </Card>
 </a>

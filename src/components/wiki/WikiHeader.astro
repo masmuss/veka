@@ -40,17 +40,13 @@ const showDownload = Boolean(rawContent && downloadFilename);
 
 <header class="mb-10">
   <WikiBreadcrumbs {breadcrumbs} />
-  <h1 class="mb-3 text-3xl font-bold tracking-tight md:text-4xl">
-    {title}
-  </h1>
+  <h1 class="mb-3 text-3xl font-bold tracking-tight md:text-4xl">{title}</h1>
 
-  {
-    summary && (
-      <p class="mb-6 max-w-2xl text-base leading-relaxed text-muted-foreground md:text-lg">
-        {summary}
-      </p>
-    )
-  }
+  {summary && (
+    <p class="mb-6 max-w-2xl text-base leading-relaxed text-muted-foreground md:text-lg">
+      {summary}
+    </p>
+  )}
 
   <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
     <div class="flex flex-wrap items-center gap-3">
@@ -58,40 +54,40 @@ const showDownload = Boolean(rawContent && downloadFilename);
       <span class="text-sm text-muted-foreground">
         Last update on {formatDate(updatedAt)}
       </span>
-      <span aria-hidden="true" class="text-muted-foreground/60">·</span>
+      <span aria-hidden="true" class="text-muted-foreground/60">
+        ·
+      </span>
       <span class="text-sm text-muted-foreground">{readingTime} min read</span>
     </div>
-    {
-      showDownload && (
-        <div class="flex items-center gap-2">
-          <Button
-            type="button"
-            size="sm"
-            variant="secondary"
-            data-copy-raw-markdown
-            title="Copy raw Markdown"
-          >
-            <Copy class="size-4" />
-            <span class="sr-only sm:not-sr-only" data-copy-raw-label>
-              Copy raw
-            </span>
-          </Button>
-          <Button
-            as="a"
-            href={`data:text/markdown;charset=utf-8,${encodeURIComponent(markdown)}`}
-            download={`${downloadName}.md`}
-            data-download-markdown
-            size="sm"
-            variant="secondary"
-            class="cursor-pointer"
-            title="Download as Markdown"
-          >
-            <Download class="size-4" />
-            <span class="sr-only sm:not-sr-only">Download .md</span>
-          </Button>
-        </div>
-      )
-    }
+    {showDownload && (
+      <div class="flex items-center gap-2">
+        <Button
+          type="button"
+          size="sm"
+          variant="secondary"
+          data-copy-raw-markdown
+          title="Copy raw Markdown"
+        >
+          <Copy class="size-4" />
+          <span class="sr-only sm:not-sr-only" data-copy-raw-label>
+            Copy raw
+          </span>
+        </Button>
+        <Button
+          as="a"
+          href={`data:text/markdown;charset=utf-8,${encodeURIComponent(markdown)}`}
+          download={`${downloadName}.md`}
+          data-download-markdown
+          size="sm"
+          variant="secondary"
+          class="cursor-pointer"
+          title="Download as Markdown"
+        >
+          <Download class="size-4" />
+          <span class="sr-only sm:not-sr-only">Download .md</span>
+        </Button>
+      </div>
+    )}
   </div>
 
   <Separator />
