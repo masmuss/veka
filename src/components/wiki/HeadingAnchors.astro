@@ -8,6 +8,7 @@
     );
 
     headings.forEach((heading) => {
+      if (heading.closest("[data-footnotes]")) return;
       if (heading.querySelector(".heading-anchor")) return;
 
       const anchor = document.createElement("a");
