@@ -159,6 +159,8 @@ Notes with shared tags or wiki links appear as related notes below the article, 
 
 The frontmatter `title` renders as the page's only H1; top-level `#` headings in the note body are ignored.
 
+For writing style, growth-stage guidance, category and tag conventions, linking patterns, and recommended note structure, read [`docs/writing-guide.md`](./docs/writing-guide.md). Maintainer and agent references live in [`docs/index.md`](./docs/index.md).
+
 ## 🏗️ Project Structure
 
 ```plaintext
@@ -196,7 +198,13 @@ The frontmatter `title` renders as the page's only H1; top-level `#` headings in
 │       ├── tag/[tag]/rss.xml.ts # Per-tag RSS feed
 │       ├── raw/[...slug].md.ts # Raw note source endpoint
 │       └── wiki/[...slug].astro # Dynamic note/category/redirect routing
-├── docs/assets/             # README preview screenshots
+├── docs/
+│   ├── assets/              # README preview screenshots
+│   ├── index.md             # Documentation map for maintainers and agents
+│   ├── architecture.md      # Routes, layouts, component layers, content pipeline
+│   ├── design-system.md     # Tokens, typography, patterns, accessibility
+│   ├── testing-ci.md        # Checks, budgets, hooks, CI, and release flow
+│   └── writing-guide.md     # Note style, frontmatter, categories, tags
 ├── e2e/                     # Playwright smoke and axe accessibility tests
 ├── scripts/                 # Wiki check, CI budget, validation, and quality scripts
 ├── tests/                   # Unit tests (bun:test)
