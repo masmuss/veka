@@ -22,19 +22,24 @@ const href = slug === "index" ? "/wiki/" : `/wiki/${slug}/`;
 ---
 
 <a href={href} class="group block h-full">
-  <Card class="h-full hover:ring-primary">
+  <Card class="h-full rounded-lg bg-card/40 shadow-none ring-1 ring-border/70 transition-[background-color,box-shadow] duration-200 hover:bg-card/70 hover:ring-accent/50">
     <CardHeader>
-      <h3 class="font-sans font-medium leading-snug">{title}</h3>
+      <h3 class="font-serif text-base font-medium leading-snug transition-colors group-hover:text-accent">
+        {title}
+      </h3>
     </CardHeader>
     {description && (
-      <CardContent class="text-sm text-muted-foreground line-clamp-2">
+      <CardContent class="text-sm leading-relaxed text-muted-foreground line-clamp-2">
         {description}
       </CardContent>
     )}
     <CardFooter class="mt-auto flex items-center gap-2">
       <GrowthStageBadge stage={growthStage} />
       {isPinned && (
-        <Badge variant="outline" class="text-[11px] leading-none">
+        <Badge
+          variant="outline"
+          class="rounded-sm font-mono text-[10px] uppercase leading-none tracking-[0.08em]"
+        >
           Pinned
         </Badge>
       )}
