@@ -1,4 +1,6 @@
 ---
+import SiteLinks from "@/components/shell/SiteLinks.astro";
+
 interface Props {
   class?: string;
 }
@@ -8,34 +10,9 @@ const { class: className = "" } = Astro.props;
 
 <div
   class:list={[
-    "mt-6 border-t border-border/70 px-2 pt-4 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground",
+    "mt-6 border-t border-border/70 px-2 pt-4 font-mono text-meta uppercase tracking-eyebrow text-muted-foreground",
     className,
   ]}
 >
-  <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-    <a
-      href="/tags/"
-      class="inline-flex min-h-6 items-center transition-colors hover:text-foreground"
-    >
-      Tags
-    </a>
-    <span aria-hidden="true" class="text-muted-foreground/40">
-      /
-    </span>
-    <a
-      href="/changelog/"
-      class="inline-flex min-h-6 items-center transition-colors hover:text-foreground"
-    >
-      Changelog
-    </a>
-    <span aria-hidden="true" class="text-muted-foreground/40">
-      /
-    </span>
-    <a
-      href="/rss.xml"
-      class="inline-flex min-h-6 items-center transition-colors hover:text-foreground"
-    >
-      RSS
-    </a>
-  </div>
+  <SiteLinks />
 </div>

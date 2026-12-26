@@ -14,7 +14,7 @@ Fonts are declared in `astro.config.mjs` via Astro's font provider and preloaded
 
 Patterns:
 
-- Page overline: `font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground`.
+- Page overline: `font-mono text-meta font-medium uppercase tracking-label text-muted-foreground`.
 - Page H1: `text-4xl font-bold leading-[1.05] tracking-[-0.035em] text-balance md:text-5xl`.
 - Page intro: `max-w-xl text-base leading-relaxed text-muted-foreground md:text-lg`.
 - Meta row: mono `11px` uppercase `tracking-[0.12em]`, separated by `/` with `aria-hidden` separators and `text-muted-foreground/40`.
@@ -22,6 +22,10 @@ Patterns:
 - Reading prose: `prose.css`, `0.95rem` mobile and `1rem` desktop with `1.75` line height.
 
 Do not add another font family or load a third-party font directly in a component. Keep font preloads in `BaseHead` so typography changes do not introduce CLS.
+
+Editorial scale tokens live in `global.css`: `text-micro` (10px), `text-meta` (11px), `text-nav` (13px), `leading-display`, tracking tokens (`tracking-compact`, `tracking-badge`, `tracking-breadcrumb`, `tracking-meta`, `tracking-eyebrow`, `tracking-nav`, `tracking-label`, `tracking-display`), and `max-w-reading` (44rem). Layout utilities `wiki-shell-grid`, `wiki-shell-grid-wide`, `wiki-changelog-row`, `wiki-sticky-rail`, and the mobile TOC/drawer helpers keep repeated dimensions tokenized instead of using one-off arbitrary values.
+
+`src/lib/utils.ts` extends `tailwind-merge` with the custom `text-micro`, `text-meta`, and `text-nav` tokens. Keep that list in sync when adding another custom font-size token; without it, `cn()` treats the class as a text color and can drop a real color utility.
 
 ## Color Tokens
 
@@ -51,14 +55,14 @@ Rules:
 
 ## Layout
 
-| Surface               | Width / grid                                                                                           | Notes                                                                  |
-| --------------------- | ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
-| Wiki shell            | `max-w-7xl`, `lg:grid-cols-[204px_minmax(0,1fr)]`, optional `xl:grid-cols-[204px_minmax(0,1fr)_220px]` | Sidebars hidden below `lg`/`xl`; mobile nav opens in a drawer.         |
-| Reading column        | `max-w-[44rem]`                                                                                        | Constrained line length for prose and note header.                     |
-| Home, changelog, tags | `max-w-5xl` or `max-w-3xl` with `px-5 sm:px-8`                                                         | Full-width desktop captures show generous margins.                     |
-| Sticky sidebars       | `top-24 max-h-[calc(100vh-12rem)] overflow-y-auto`                                                     | Prevents sticky surfaces from overlapping the header near page bottom. |
-| Mobile drawer         | `w-72 max-w-[80vw]` with overlay, focus trap, Escape close                                             | Uses `inert` when closed and `data-mobile-nav` when open.              |
-| Mobile TOC            | Fixed bottom-right `<details>` panel                                                                   | Collapsed by default; desktop TOC lives in the right rail.             |
+| Surface               | Width / grid                                                          | Notes                                                                  |
+| --------------------- | --------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Wiki shell            | `max-w-7xl`, `lg:wiki-shell-grid`, optional `xl:wiki-shell-grid-wide` | Sidebars hidden below `lg`/`xl`; mobile nav opens in a drawer.         |
+| Reading column        | `max-w-reading`                                                       | Constrained line length for prose and note header.                     |
+| Home, changelog, tags | `max-w-5xl` or `max-w-3xl` with `px-5 sm:px-8`                        | Full-width desktop captures show generous margins.                     |
+| Sticky sidebars       | `top-24 max-h-[calc(100vh-12rem)] overflow-y-auto`                    | Prevents sticky surfaces from overlapping the header near page bottom. |
+| Mobile drawer         | `w-72 max-w-[80vw]` with overlay, focus trap, Escape close            | Uses `inert` when closed and `data-mobile-nav` when open.              |
+| Mobile TOC            | Fixed bottom-right `<details>` panel                                  | Collapsed by default; desktop TOC lives in the right rail.             |
 
 Breakpoint behavior:
 
@@ -75,7 +79,7 @@ Breakpoint behavior:
 - **Small controls**: buttons and metadata links use compact mono uppercase type. Actions are at least `h-8` (32px) on touch sizes; small text links in nav, tags, TOC, colophon, and footer keep `min-h-6` (24px) to satisfy touch-target and Lighthouse checks.
 - **Breadcrumbs and colophon**: mono uppercase, `/` separators marked `aria-hidden`, and plain links rather than pill containers.
 - **Tag presentation**: plain `#tag` links in mono type; tag detail pages use the shared editorial header and `NoteGrid`.
-- **Growth stage badge**: `GrowthStageBadge` is small mono uppercase (`h-5`, `rounded-sm`, `text-[10px]`), consistent on cards, headers, and changelog entries.
+- **Growth stage badge**: `GrowthStageBadge` is small mono uppercase (`h-5`, `rounded-sm`, `text-micro`), consistent on cards, headers, and changelog entries.
 - **Note header**: breadcrumbs and action bar on one row; title and summary below; growth stage, updated date, reading time in a hairline meta row. Actions are Copy raw, View source, and Download `.md`.
 - **TOC rail**: vertical border rail with `border-l` and active link highlight via `text-foreground`; heading levels indent progressively.
 - **Prose** (`src/assets/styles/prose.css`):

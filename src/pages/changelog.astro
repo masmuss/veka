@@ -19,16 +19,16 @@ function formatDate(date: Date): string {
 >
   <main id="main-content" class="mx-auto max-w-3xl px-5 py-14 sm:px-8 md:py-20">
     <header class="mb-14">
-      <p class="mb-4 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
+      <p class="mb-4 font-mono text-meta font-medium uppercase tracking-label text-muted-foreground">
         Updates
       </p>
-      <h1 class="max-w-3xl text-4xl font-bold leading-[1.05] tracking-[-0.035em] text-balance md:text-5xl">
+      <h1 class="max-w-3xl text-4xl font-bold leading-display tracking-display text-balance md:text-5xl">
         Changelog
       </h1>
       <p class="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground md:text-lg">
         Notes and updates from the garden, most recent first.
       </p>
-      <div class="mt-6 flex flex-wrap items-center gap-x-2.5 font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
+      <div class="mt-6 flex flex-wrap items-center gap-x-2.5 font-mono text-meta uppercase tracking-meta text-muted-foreground">
         <span>
           {`${entries.length} ${entries.length === 1 ? "note" : "notes"}`}
         </span>
@@ -47,11 +47,11 @@ function formatDate(date: Date): string {
       {entries.map((entry) => {
         const href = getWikiHref(entry.slug);
         return (
-          <li class="grid gap-2.5 border-b border-border/60 py-6 sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-6">
+          <li class="grid gap-2.5 border-b border-border/60 py-6 sm:wiki-changelog-row sm:gap-6">
             <div class="flex flex-wrap items-center gap-2 sm:flex-col sm:items-start">
               <time
                 datetime={entry.updatedAt.toISOString()}
-                class="font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground"
+                class="font-mono text-meta uppercase tracking-meta text-muted-foreground"
               >
                 {formatDate(entry.updatedAt)}
               </time>
@@ -60,7 +60,7 @@ function formatDate(date: Date): string {
                 {entry.isNew && (
                   <Badge
                     variant="outline"
-                    class="rounded-sm font-mono text-[10px] uppercase leading-none tracking-[0.08em]"
+                    class="rounded-sm font-mono text-micro uppercase leading-none tracking-badge"
                   >
                     New
                   </Badge>
@@ -80,7 +80,7 @@ function formatDate(date: Date): string {
                 </p>
               )}
               {entry.tags.length > 0 && (
-                <div class="mt-2.5 flex flex-wrap gap-x-3 gap-y-1 font-mono text-[11px]">
+                <div class="mt-2.5 flex flex-wrap gap-x-3 gap-y-1 font-mono text-meta">
                   {entry.tags.map((tag) => (
                     <a
                       href={`/tag/${encodeURIComponent(tag)}/`}

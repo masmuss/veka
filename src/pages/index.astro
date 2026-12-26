@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import SiteLinks from "@/components/shell/SiteLinks.astro";
 import { Kbd } from "@/components/ui/kbd";
 import { SITE } from "@/lib/site-config";
 import { getCategorizedNotes, getHomeSections } from "@/lib/wiki/content";
@@ -23,17 +24,17 @@ function noteCount(count: number): string {
 <BaseLayout title={`${SITE.title} - Home`}>
   <main id="main-content" class="mx-auto max-w-5xl px-5 py-14 sm:px-8 md:py-20">
     <header class="mb-16">
-      <p class="mb-4 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
+      <p class="mb-4 font-mono text-meta font-medium uppercase tracking-label text-muted-foreground">
         Digital garden
       </p>
-      <h1 class="max-w-3xl text-4xl font-bold leading-[1.05] tracking-[-0.035em] text-balance md:text-5xl">
+      <h1 class="max-w-3xl text-4xl font-bold leading-display tracking-display text-balance md:text-5xl">
         {SITE.name}
       </h1>
       <p class="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground md:text-lg">
         A living collection of notes. Press <Kbd class="mx-1">⌘K</Kbd> anytime
         to search.
       </p>
-      <div class="mt-6 flex flex-wrap items-center gap-x-2.5 font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
+      <div class="mt-6 flex flex-wrap items-center gap-x-2.5 font-mono text-meta uppercase tracking-meta text-muted-foreground">
         <span>{noteCount(totalNotes)}</span>
         <span aria-hidden="true" class="text-muted-foreground/40">
           /
@@ -47,10 +48,10 @@ function noteCount(count: number): string {
     {pinned.length > 0 && (
       <section class="mb-14 border-t border-border/70 pt-6">
         <div class="mb-5 flex items-baseline justify-between gap-4">
-          <h2 class="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
+          <h2 class="font-mono text-meta font-medium uppercase tracking-label text-muted-foreground">
             Pinned
           </h2>
-          <span class="font-mono text-[11px] text-muted-foreground">
+          <span class="font-mono text-meta text-muted-foreground">
             {noteCount(pinned.length)}
           </span>
         </div>
@@ -61,10 +62,10 @@ function noteCount(count: number): string {
     {recentlyUpdated.length > 0 && (
       <section class="mb-14 border-t border-border/70 pt-6">
         <div class="mb-5 flex items-baseline justify-between gap-4">
-          <h2 class="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
+          <h2 class="font-mono text-meta font-medium uppercase tracking-label text-muted-foreground">
             Recently updated
           </h2>
-          <span class="font-mono text-[11px] text-muted-foreground">
+          <span class="font-mono text-meta text-muted-foreground">
             {noteCount(recentlyUpdated.length)}
           </span>
         </div>
@@ -75,10 +76,10 @@ function noteCount(count: number): string {
     {categories.map(({ name, notes }) => (
       <section class="mb-14 border-t border-border/70 pt-6">
         <div class="mb-5 flex items-baseline justify-between gap-4">
-          <h2 class="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
+          <h2 class="font-mono text-meta font-medium uppercase tracking-label text-muted-foreground">
             {name}
           </h2>
-          <span class="font-mono text-[11px] text-muted-foreground">
+          <span class="font-mono text-meta text-muted-foreground">
             {noteCount(notes.length)}
           </span>
         </div>
@@ -86,33 +87,8 @@ function noteCount(count: number): string {
       </section>
     ))}
 
-    <footer class="mt-16 border-t border-border/70 pt-6 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
-      <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <a
-          href="/tags/"
-          class="inline-flex min-h-6 items-center transition-colors hover:text-foreground"
-        >
-          Tags
-        </a>
-        <span aria-hidden="true" class="text-muted-foreground/40">
-          /
-        </span>
-        <a
-          href="/changelog/"
-          class="inline-flex min-h-6 items-center transition-colors hover:text-foreground"
-        >
-          Changelog
-        </a>
-        <span aria-hidden="true" class="text-muted-foreground/40">
-          /
-        </span>
-        <a
-          href="/rss.xml"
-          class="inline-flex min-h-6 items-center transition-colors hover:text-foreground"
-        >
-          RSS
-        </a>
-      </div>
+    <footer class="mt-16 border-t border-border/70 pt-6 font-mono text-meta uppercase tracking-eyebrow text-muted-foreground">
+      <SiteLinks />
     </footer>
   </main>
 </BaseLayout>

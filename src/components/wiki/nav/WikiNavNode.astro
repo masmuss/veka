@@ -62,7 +62,7 @@ const shouldBeOpen = isRootCategory || isChildActive(node);
         ]}
       >
         {isRootCategory ? (
-          <span class="block font-mono text-[10px] font-semibold uppercase tracking-[0.16em]">
+          <span class="block font-mono text-micro font-semibold uppercase tracking-nav">
             {node.label}
           </span>
         ) : (
@@ -104,7 +104,7 @@ const shouldBeOpen = isRootCategory || isChildActive(node);
     data-nav-note
     data-nav-label={node.label}
     class:list={[
-      "flex min-h-6 items-center gap-2 rounded-sm py-1 pr-2 pl-2 text-[13px] leading-snug transition-colors",
+      "flex min-h-6 items-center gap-2 rounded-sm py-1 pr-2 pl-2 text-nav leading-snug transition-colors",
       getIndentClass(depth),
       isActive
         ? "font-medium text-foreground"

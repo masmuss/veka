@@ -29,15 +29,15 @@ function noteCount(count: number): string {
       <WikiBreadcrumbs
         {breadcrumbs}
         class="mb-7"
-        listClass="font-mono text-[11px] uppercase tracking-[0.1em]"
+        listClass="font-mono text-meta uppercase tracking-breadcrumb"
       />
-      <p class="mb-4 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
+      <p class="mb-4 font-mono text-meta font-medium uppercase tracking-label text-muted-foreground">
         Section
       </p>
-      <h1 class="max-w-3xl text-4xl font-bold leading-[1.05] tracking-[-0.035em] text-balance md:text-5xl">
+      <h1 class="max-w-3xl text-4xl font-bold leading-display tracking-display text-balance md:text-5xl">
         {category.label}
       </h1>
-      <div class="mt-6 flex flex-wrap items-center gap-x-2.5 border-t border-border/60 pt-4 font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
+      <div class="mt-6 flex flex-wrap items-center gap-x-2.5 border-t border-border/60 pt-4 font-mono text-meta uppercase tracking-meta text-muted-foreground">
         <span>{`${category.noteCount} ${noteLabel}`}</span>
         {category.children.length > 0 && (
           <>
@@ -55,11 +55,11 @@ function noteCount(count: number): string {
         <div class="mb-4 flex items-baseline justify-between gap-4 border-t border-border/70 pt-5">
           <h2
             id="subsections-heading"
-            class="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground"
+            class="font-mono text-meta font-medium uppercase tracking-label text-muted-foreground"
           >
             Subsections
           </h2>
-          <span class="font-mono text-[11px] text-muted-foreground">
+          <span class="font-mono text-meta text-muted-foreground">
             {category.children.length}
           </span>
         </div>
@@ -72,7 +72,7 @@ function noteCount(count: number): string {
               <span class="font-serif text-base font-medium transition-colors group-hover:text-accent">
                 {child.label}
               </span>
-              <span class="font-mono text-[11px] text-muted-foreground">
+              <span class="font-mono text-meta text-muted-foreground">
                 {noteCount(child.noteCount)}
               </span>
             </a>
@@ -86,11 +86,11 @@ function noteCount(count: number): string {
         <div class="mb-5 flex items-baseline justify-between gap-4 border-t border-border/70 pt-5">
           <h2
             id="notes-heading"
-            class="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground"
+            class="font-mono text-meta font-medium uppercase tracking-label text-muted-foreground"
           >
             Notes
           </h2>
-          <span class="font-mono text-[11px] text-muted-foreground">
+          <span class="font-mono text-meta text-muted-foreground">
             {category.notes.length}
           </span>
         </div>

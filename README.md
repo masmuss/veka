@@ -166,7 +166,7 @@ For writing style, growth-stage guidance, category and tag conventions, linking 
 ```plaintext
 ├── src/
 │   ├── components/          # Header, search, ThemeToggle, SEO, wiki components
-│   │   ├── shell/           # Site-wide head and theme primitives
+│   │   ├── shell/           # Site-wide head, theme, and site links
 │   │   ├── search/          # Command-palette search dialog
 │   │   ├── seo/             # Meta, Open Graph, and JSON-LD
 │   │   ├── ui/              # Shared UI primitives

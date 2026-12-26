@@ -22,7 +22,7 @@ const href = slug === "index" ? "/wiki/" : `/wiki/${slug}/`;
 ---
 
 <a href={href} class="group block h-full">
-  <Card class="h-full rounded-lg bg-card/40 shadow-none ring-1 ring-border/70 transition-[background-color,box-shadow] duration-200 hover:bg-card/70 hover:ring-accent/50">
+  <Card class="h-full rounded-lg bg-card/40 shadow-none ring-1 ring-border/70 transition duration-200 hover:bg-card/70 hover:ring-accent/50">
     <CardHeader>
       <h3 class="font-serif text-base font-medium leading-snug transition-colors group-hover:text-accent">
         {title}
@@ -38,7 +38,7 @@ const href = slug === "index" ? "/wiki/" : `/wiki/${slug}/`;
       {isPinned && (
         <Badge
           variant="outline"
-          class="rounded-sm font-mono text-[10px] uppercase leading-none tracking-[0.08em]"
+          class="rounded-sm font-mono text-micro uppercase leading-none tracking-badge"
         >
           Pinned
         </Badge>

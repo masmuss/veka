@@ -18,8 +18,8 @@ const { hasRightSidebar = false, ...seo } = Astro.props;
   <div class="min-h-screen bg-background text-foreground">
     <div
       class:list={[
-        "relative mx-auto grid w-full max-w-7xl grid-cols-1 gap-8 px-5 pb-16 sm:px-8 lg:grid-cols-[204px_minmax(0,1fr)] lg:gap-12 xl:pb-24",
-        hasRightSidebar && "xl:grid-cols-[204px_minmax(0,1fr)_220px]",
+        "relative mx-auto grid w-full max-w-7xl grid-cols-1 gap-8 px-5 pb-16 sm:px-8 lg:wiki-shell-grid lg:gap-12 xl:pb-24",
+        hasRightSidebar && "xl:wiki-shell-grid-wide",
       ]}
     >
       <aside class="hidden lg:block">
@@ -48,7 +48,7 @@ const { hasRightSidebar = false, ...seo } = Astro.props;
         role="dialog"
         aria-modal="true"
         aria-labelledby="mobile-nav-title"
-        class="fixed inset-y-0 left-0 z-10 flex w-72 max-w-[80vw] flex-col bg-background border-r border-border shadow-lg"
+        class="fixed inset-y-0 left-0 z-10 flex w-72 wiki-mobile-drawer flex-col bg-background border-r border-border shadow-lg"
       >
         <div class="flex items-center justify-between border-b border-border h-16 px-4">
           <span

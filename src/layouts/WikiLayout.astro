@@ -4,12 +4,12 @@ import HeadingAnchors from "@/components/wiki/prose/HeadingAnchors.astro";
 import WikiHeader from "@/components/wiki/shell/WikiHeader.astro";
 import WikiPager from "@/components/wiki/nav/WikiPager.astro";
 import WikiSidebarRight from "@/components/wiki/shell/WikiSidebarRight.astro";
+import NoteLinkList from "@/components/wiki/note/NoteLinkList.astro";
 import WikiShell from "./WikiShell.astro";
 import { generateBreadcrumbs } from "@/lib/wiki/generate-breadcrumbs";
 import { selectTocHeadings } from "@/lib/wiki/headings";
 import type { NoteNavigation } from "@/lib/wiki/navigation";
 import type { NoteSummary } from "@/lib/wiki/notes";
-import { getWikiHref } from "@/lib/wiki/slug";
 import type { GrowthStage } from "@/lib/wiki/types";
 
 interface Heading {
@@ -66,7 +66,7 @@ const tocHeadings = selectTocHeadings(headings);
   {breadcrumbs}
   hasRightSidebar
 >
-  <div class="max-w-[44rem]">
+  <div class="max-w-reading">
     <WikiHeader
       {title}
       summary={description}
@@ -90,27 +90,11 @@ const tocHeadings = selectTocHeadings(headings);
       >
         <h2
           id="related-heading"
-          class="mb-4 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground"
+          class="mb-4 font-mono text-meta font-medium uppercase tracking-label text-muted-foreground"
         >
           Related notes
         </h2>
-        <div class="grid gap-x-8 gap-y-4 sm:grid-cols-2">
-          {related.map((note) => (
-            <a
-              href={getWikiHref(note.slug)}
-              class="group block border-b border-border/60 pb-3 transition-colors hover:border-accent/50"
-            >
-              <h3 class="font-serif text-base font-medium leading-snug transition-colors group-hover:text-accent">
-                {note.title}
-              </h3>
-              {note.description && (
-                <p class="mt-1 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
-                  {note.description}
-                </p>
-              )}
-            </a>
-          ))}
-        </div>
+        <NoteLinkList notes={related} />
       </section>
     )}
 
@@ -121,28 +105,12 @@ const tocHeadings = selectTocHeadings(headings);
       >
         <h2
           id="backlinks-heading"
-          class="mb-4 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground"
+          class="mb-4 font-mono text-meta font-medium uppercase tracking-label text-muted-foreground"
         >
           Linked from · {backlinks.length}{" "}
           {backlinks.length === 1 ? "note" : "notes"}
         </h2>
-        <div class="grid gap-x-8 gap-y-4 sm:grid-cols-2">
-          {backlinks.map((note) => (
-            <a
-              href={getWikiHref(note.slug)}
-              class="group block border-b border-border/60 pb-3 transition-colors hover:border-accent/50"
-            >
-              <h3 class="font-serif text-base font-medium leading-snug transition-colors group-hover:text-accent">
-                {note.title}
-              </h3>
-              {note.description && (
-                <p class="mt-1 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
-                  {note.description}
-                </p>
-              )}
-            </a>
-          ))}
-        </div>
+        <NoteLinkList notes={backlinks} />
       </section>
     )}
 
@@ -150,8 +118,8 @@ const tocHeadings = selectTocHeadings(headings);
   </div>
 
   {tocHeadings.length > 0 && (
-    <details class="group fixed bottom-4 right-4 z-40 w-auto max-w-[calc(100vw-2rem)] rounded-md border border-border/70 bg-background/95 shadow-sm backdrop-blur-sm open:w-64 xl:hidden">
-      <summary class="flex cursor-pointer list-none items-center gap-2 px-3 py-2 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:text-foreground [&::-webkit-details-marker]:hidden">
+    <details class="group fixed bottom-4 right-4 z-40 w-auto wiki-mobile-toc rounded-md border border-border/70 bg-background/95 shadow-sm backdrop-blur-sm open:w-64 xl:hidden">
+      <summary class="flex cursor-pointer list-none items-center gap-2 px-3 py-2 font-mono text-meta font-medium uppercase tracking-eyebrow text-muted-foreground transition-colors hover:text-foreground [&::-webkit-details-marker]:hidden">
         Contents
         <span
           aria-hidden="true"
@@ -168,13 +136,13 @@ const tocHeadings = selectTocHeadings(headings);
       </summary>
       <nav
         aria-label="Table of contents"
-        class="max-h-[50vh] space-y-0.5 overflow-y-auto border-t border-border/60 px-3 py-2"
+        class="wiki-mobile-toc-nav space-y-0.5 overflow-y-auto border-t border-border/60 px-3 py-2"
       >
         {tocHeadings.map((h) => (
           <a
             href={`#${h.slug}`}
             class:list={[
-              "block py-1 text-[13px] leading-snug text-muted-foreground hover:text-foreground",
+              "block py-1 text-nav leading-snug text-muted-foreground hover:text-foreground",
               h.depth === 3 && "pl-3",
               h.depth === 4 && "pl-6",
             ]}

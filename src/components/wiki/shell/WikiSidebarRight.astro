@@ -25,10 +25,10 @@ function tocIndent(depth: number): string {
 }
 ---
 
-<StickySurface class="top-24 max-h-[calc(100vh-12rem)] scrollbar-none overflow-y-auto pb-8 pl-1 pr-4 space-y-7">
+<StickySurface class="top-24 wiki-sticky-rail scrollbar-none overflow-y-auto pb-8 pl-1 pr-4 space-y-7">
   {tocHeadings.length > 0 && (
     <div>
-      <span class="mb-3 block font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
+      <span class="mb-3 block font-mono text-meta font-medium uppercase tracking-label text-muted-foreground">
         On this page
       </span>
       <nav class="space-y-0.5 border-l border-border/70">
@@ -37,7 +37,7 @@ function tocIndent(depth: number): string {
             href={`#${h.slug}`}
             data-toc={h.slug}
             class:list={[
-              "-ml-px block border-l-2 border-transparent py-1 text-[13px] leading-snug transition-colors hover:text-foreground",
+              "-ml-px block border-l-2 border-transparent py-1 text-nav leading-snug transition-colors hover:text-foreground",
               tocIndent(h.depth),
               "text-muted-foreground",
             ]}
@@ -53,11 +53,11 @@ function tocIndent(depth: number): string {
     <div>
       <a
         href="/tags/"
-        class="mb-3 block font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground transition-colors hover:text-foreground"
+        class="mb-3 block font-mono text-meta font-medium uppercase tracking-label text-muted-foreground transition-colors hover:text-foreground"
       >
         Tags
       </a>
-      <div class="flex flex-wrap gap-x-3 gap-y-1 font-mono text-[11px]">
+      <div class="flex flex-wrap gap-x-3 gap-y-1 font-mono text-meta">
         {tags.map((tag) => (
           <a
             href={`/tag/${encodeURIComponent(tag)}/`}

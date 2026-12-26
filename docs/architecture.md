@@ -4,20 +4,20 @@ Veka is a static Astro site with a framework-free client. Markdown and MDX files
 
 ## Layers
 
-| Layer          | Location                                            | Responsibility                                                                                    |
-| -------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| Routes         | `src/pages/`                                        | Thin entry points. Static pages, feeds, discovery endpoints, and the dynamic wiki dispatcher.     |
-| Layouts        | `src/layouts/`                                      | `BaseLayout` (HTML shell), `WikiShell` (wiki chrome and mobile drawer), `WikiLayout` (note page). |
-| Page templates | `src/components/wiki/page/`                         | `WikiNotePage`, `WikiCategoryPage`, `WikiRedirectPage`. Invoked by `[...slug].astro`.             |
-| Wiki shell     | `src/components/wiki/shell/`                        | Header, left and right sidebars, colophon.                                                        |
-| Wiki nav       | `src/components/wiki/nav/`                          | Navigation tree, breadcrumbs, previous/next pager.                                                |
-| Wiki notes     | `src/components/wiki/note/`                         | Note card, grid, growth-stage badge.                                                              |
-| Wiki prose     | `src/components/wiki/prose/`                        | Code copy button, heading anchors, MDX file tree component.                                       |
-| Shared UI      | `src/components/ui/`, `src/components/shell/`, etc. | Generic primitives, site head, search dialog, SEO components, theme controls.                     |
-| Domain logic   | `src/lib/wiki/`                                     | Content loading, markdown plugins, validation, navigation, links, tags, related notes.            |
-| Styles         | `src/assets/styles/global.css`, `prose.css`         | Semantic tokens and long-form prose typography.                                                   |
-| Content        | `src/content/wiki/`                                 | Notes and folders. Folder structure determines wiki paths and categories.                         |
-| Quality gates  | `scripts/`, `e2e/`, `tests/`, `.github/workflows/`  | Validation budgets, link checks, browser quality, CI.                                             |
+| Layer          | Location                                                             | Responsibility                                                                                    |
+| -------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Routes         | `src/pages/`                                                         | Thin entry points. Static pages, feeds, discovery endpoints, and the dynamic wiki dispatcher.     |
+| Layouts        | `src/layouts/`                                                       | `BaseLayout` (HTML shell), `WikiShell` (wiki chrome and mobile drawer), `WikiLayout` (note page). |
+| Page templates | `src/components/wiki/page/`                                          | `WikiNotePage`, `WikiCategoryPage`, `WikiRedirectPage`. Invoked by `[...slug].astro`.             |
+| Wiki shell     | `src/components/wiki/shell/`, `src/components/shell/SiteLinks.astro` | Header, left and right sidebars, colophon, shared site links.                                     |
+| Wiki nav       | `src/components/wiki/nav/`                                           | Navigation tree, breadcrumbs, previous/next pager.                                                |
+| Wiki notes     | `src/components/wiki/note/`                                          | Note card, grid, growth-stage badge, compact related/backlink link list.                          |
+| Wiki prose     | `src/components/wiki/prose/`                                         | Code copy button, heading anchors, MDX file tree component.                                       |
+| Shared UI      | `src/components/ui/`, `src/components/shell/`, etc.                  | Generic primitives, site head, search dialog, SEO components, theme controls.                     |
+| Domain logic   | `src/lib/wiki/`                                                      | Content loading, markdown plugins, validation, navigation, links, tags, related notes.            |
+| Styles         | `src/assets/styles/global.css`, `prose.css`                          | Semantic tokens and long-form prose typography.                                                   |
+| Content        | `src/content/wiki/`                                                  | Notes and folders. Folder structure determines wiki paths and categories.                         |
+| Quality gates  | `scripts/`, `e2e/`, `tests/`, `.github/workflows/`                   | Validation budgets, link checks, browser quality, CI.                                             |
 
 Page templates live under `components/wiki/page/` instead of `src/pages/` so Astro does not expose them as routes.
 
@@ -78,7 +78,7 @@ getStaticPaths
       -> CodeCopy + HeadingAnchors client scripts
 ```
 
-- `WikiLayout` owns the reading column (`max-w-[44rem]`), TOC extraction, and scroll-spy script.
+- `WikiLayout` owns the reading column (`max-w-reading`), TOC extraction, and scroll-spy script.
 - `WikiShell` provides the desktop sidebars, sticky surfaces, and accessible mobile navigation drawer.
 - Lazy client work stays in small Astro `<script>` blocks or components; there are no React/Svelte/Vue islands.
 - Mobile-only UI (nav drawer, collapsed `details` TOC) is part of the same shell; do not duplicate content in separate mobile routes.

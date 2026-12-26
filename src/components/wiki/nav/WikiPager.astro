@@ -17,7 +17,7 @@ const { previous = null, next = null } = Astro.props;
   >
     {previous && (
       <a href={getWikiHref(previous.slug)} class="group flex flex-col gap-1.5">
-        <span class="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground transition-colors group-hover:text-accent">
+        <span class="font-mono text-micro font-medium uppercase tracking-eyebrow text-muted-foreground transition-colors group-hover:text-accent">
           Previous
         </span>
         <span class="font-serif text-base font-medium leading-snug transition-colors group-hover:text-accent">
@@ -30,7 +30,7 @@ const { previous = null, next = null } = Astro.props;
         href={getWikiHref(next.slug)}
         class="group flex flex-col gap-1.5 sm:col-start-2 sm:items-end sm:text-right"
       >
-        <span class="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground transition-colors group-hover:text-accent">
+        <span class="font-mono text-micro font-medium uppercase tracking-eyebrow text-muted-foreground transition-colors group-hover:text-accent">
           Next
         </span>
         <span class="font-serif text-base font-medium leading-snug transition-colors group-hover:text-accent">

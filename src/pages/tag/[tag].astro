@@ -28,13 +28,13 @@ const feedHref = `/tag/${encodeURIComponent(tag)}/rss.xml`;
 >
   <main id="main-content" class="mx-auto max-w-5xl px-5 py-14 sm:px-8 md:py-20">
     <header class="mb-14 max-w-3xl">
-      <p class="mb-4 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
+      <p class="mb-4 font-mono text-meta font-medium uppercase tracking-label text-muted-foreground">
         Tag
       </p>
-      <h1 class="max-w-3xl break-words text-4xl font-bold leading-[1.05] tracking-[-0.035em] text-balance md:text-5xl">
+      <h1 class="max-w-3xl break-words text-4xl font-bold leading-display tracking-display text-balance md:text-5xl">
         #{tag}
       </h1>
-      <div class="mt-6 flex flex-wrap items-center gap-x-2.5 border-t border-border/60 pt-4 font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
+      <div class="mt-6 flex flex-wrap items-center gap-x-2.5 border-t border-border/60 pt-4 font-mono text-meta uppercase tracking-meta text-muted-foreground">
         <span>
           {`${items.length} ${items.length === 1 ? "note" : "notes"}`}
         </span>
