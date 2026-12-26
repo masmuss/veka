@@ -25,7 +25,7 @@ Production demo available at [demo-veka.khoirul.me](https://demo-veka.khoirul.me
 - **Zod Schema Validation:** Frontmatter is strictly validated. No more build errors from a missing title or incorrectly formatted date.
 - **"Digital Garden" Concept:** Comes with a `growthStage` property (`seedling`, `budding`, `evergreen`) to track the maturity level of each note, static backlinks and related notes, a changelog, and pinned/recently updated sections on the home page.
 - **Wiki Links:** Use `[[note]]`, `[[note|alias]]`, and `[[note#heading]]` links. Unresolved links are highlighted, and `bun run check:links` reports broken links, ambiguous basenames, missing heading anchors, links to drafts, reversed dates, conflicting aliases, and duplicate slugs/titles.
-- **Feeds & Discovery:** RSS feed at `/rss.xml`, tag pages, sitemap, and `llms.txt` for AI discovery.
+- **Feeds & Discovery:** RSS feed at `/rss.xml`, per-tag feeds at `/tag/<tag>/rss.xml`, tag pages, sitemap, and `llms.txt` for AI discovery.
 - **Static Mermaid Diagrams:** Write ` ```mermaid ` fences and get build-time SVG from [Pele](https://pele.run/) with no client JavaScript.
 - **Automated Quality Gates:** Playwright smoke tests, axe accessibility checks (light and dark), Lighthouse CI, weekly external link checks, and strict content validation run alongside the unit tests.
 
@@ -71,12 +71,15 @@ Important Note for Search Features: Pagefind search works by reading the static 
 | `bun run test:e2e`                      | Run Playwright smoke and axe tests against `dist/`               |
 | `bun run test:lighthouse`               | Run Lighthouse CI against `dist/`                                |
 | `bun run test:quality`                  | Build once, then run Playwright, axe, and Lighthouse CI          |
+| `bun run test:scale`                    | Build 500–1000 synthetic notes in temp dirs and validate content |
 | `bun run audit:ci`                      | Audit recent GitHub Actions waiting/setup/running timings        |
 | `bun run audit:code`                    | Audit changed code with fallow against `origin/dev`              |
 
 Local git hooks are managed by [hk](https://hk.jdx.dev). `bun install` installs the hooks when `hk` is available: pre-commit formats and lints staged files, commit-msg runs Commitlint, and pre-push runs `bun run validate`. `bun run validate` enforces per-command budgets; CI also enforces setup and job budgets and exits non-zero when any check fails or exceeds its budget.
 
 Browser quality checks require Playwright Chromium once per machine (`bunx playwright install chromium`; CI installs and caches it). `bun run test:quality` runs the browser smoke tests, axe accessibility checks, and Lighthouse CI; the CI `quality` job runs the same flow on pull requests, while `.github/workflows/external-links.yml` checks external links every Monday without blocking pull requests.
+
+`bun run test:scale` defaults to 1000 synthetic notes; pass `--notes 500` to test the lower end. It builds into temporary content/output directories (leaving your normal `dist/` untouched), prints build/Pagefind/page counts and timings, and runs content validation without modifying repository content.
 
 Fallow runs on pull requests in `.github/workflows/fallow.yml`, auditing changed code and posting its findings as a sticky comment.
 

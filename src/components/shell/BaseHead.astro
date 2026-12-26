@@ -17,6 +17,8 @@ const {
   modifiedTime,
   tags,
   breadcrumbs,
+  rssHref = "/rss.xml",
+  rssTitle = SITE.title,
 } = Astro.props;
 ---
 
@@ -30,8 +32,8 @@ const {
 <link
   rel="alternate"
   type="application/rss+xml"
-  title={SITE.title}
-  href="/rss.xml"
+  title={rssTitle}
+  href={rssHref}
 />
 <meta
   name="theme-color"

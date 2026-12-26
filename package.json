@@ -26,6 +26,7 @@
     "test:e2e": "playwright test",
     "test:lighthouse": "bun scripts/test-lighthouse.mjs",
     "test:quality": "bun run build && playwright test && bun scripts/test-lighthouse.mjs",
+    "test:scale": "bun scripts/scale-test.mjs",
     "validate": "bun scripts/validate.mjs",
     "audit:ci": "bun scripts/audit-ci.mjs",
     "audit:code": "fallow audit --base origin/dev",
