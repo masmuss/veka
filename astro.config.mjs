@@ -15,7 +15,13 @@ import {
 } from "./src/lib/wiki/wiki-link-resolver.ts";
 import { remarkCustomSyntax } from "./src/lib/wiki/remark-custom-syntax.mjs";
 import { remarkStripContentH1 } from "./src/lib/wiki/remark-strip-h1.mjs";
+import { remarkPele } from "./src/lib/wiki/remark-pele.mjs";
 import { rehypeLazyImages } from "./src/lib/wiki/rehype-lazy-images.mjs";
+import { rehypeExternalLinks } from "./src/lib/wiki/rehype-external-links.mjs";
+import { rehypeTaskListLabels } from "./src/lib/wiki/rehype-task-list-labels.mjs";
+import { buildWikiRedirects } from "./src/lib/wiki/redirects.ts";
+import { getWikiHref } from "./src/lib/wiki/slug.ts";
+import { readWikiDocuments } from "./src/lib/wiki/wiki-files.ts";
 import { remarkAlert } from "remark-github-blockquote-alert";
 import { remarkDefinitionList } from "remark-definition-list";
 import mdx from "@astrojs/mdx";
@@ -47,10 +53,19 @@ const BEJAMAS_ASTRO_FONTS = [
 // bejamas:astro-fonts:end
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const contentRoot = process.env.VEKA_CONTENT_DIR
+  ? path.resolve(__dirname, process.env.VEKA_CONTENT_DIR)
+  : path.resolve(__dirname, "src/content/wiki");
+const wikiRedirectPaths = new Set(
+  buildWikiRedirects(
+    readWikiDocuments(contentRoot).filter((document) => !document.draft),
+  ).map((redirect) => getWikiHref(redirect.from)),
+);
 
 export default defineConfig({
   site: SITE.url,
   trailingSlash: "always",
+  outDir: process.env.VEKA_OUT_DIR ?? "./dist",
   fonts: BEJAMAS_ASTRO_FONTS,
   vite: {
     plugins: [tailwindcss()],
@@ -60,7 +75,13 @@ export default defineConfig({
       },
     },
   },
-  integrations: [pagefind(), mdx(), sitemap()],
+  integrations: [
+    pagefind(),
+    mdx(),
+    sitemap({
+      filter: (page) => !wikiRedirectPaths.has(new URL(page).pathname),
+    }),
+  ],
   markdown: {
     processor: unified({
       remarkPlugins: [
@@ -70,14 +91,25 @@ export default defineConfig({
         remarkWikiLinkAnchors,
         remarkDefinitionList,
         remarkCustomSyntax,
+        remarkPele,
         remarkAlert,
       ],
-      rehypePlugins: [rehypeKatex, rehypeLazyImages],
+      remarkRehype: {
+        footnoteLabelProperties: {
+          className: ["footnotes-heading"],
+        },
+      },
+      rehypePlugins: [
+        rehypeKatex,
+        rehypeLazyImages,
+        rehypeTaskListLabels,
+        [rehypeExternalLinks, { siteOrigin: new URL(SITE.url).origin }],
+      ],
     }),
     shikiConfig: {
       themes: {
-        dark: "github-dark",
-        light: "github-light",
+        dark: "github-dark-high-contrast",
+        light: "github-light-high-contrast",
       },
     },
   },

@@ -12,15 +12,21 @@ Manage the background server with `astro dev stop`, `astro dev status`, and `ast
 
 Run `bun run validate` before pushing (lint, format, link check, tests, typecheck, and build; all have enforced budgets). Local hooks are managed by hk via `hk.pkl`: pre-commit formats/lints staged files, commit-msg runs Commitlint, and pre-push runs `bun run validate`. CI mirrors these checks in parallel jobs and runs `bun run test:affected` on pull requests and the full `bun run test` suite on merge queue/dev/main pushes. Use `bun run audit:ci` to inspect GitHub Actions waiting/setup/running percentiles.
 
+Browser quality checks: run `bunx playwright install chromium` once locally, then `bun run test:quality` (build + Playwright smoke + axe + Lighthouse CI). CI runs the same checks in the `quality` job and checks external content links weekly via `.github/workflows/external-links.yml`; run `bun run check:external-links` manually when needed. `bun run test:scale` verifies 500–1000 synthetic notes in temporary directories without touching repository content or `dist/`.
+
 ## Context pointers
 
 Read these before the matching branch of work:
 
+- **Documentation map** — Start with `docs/index.md` for the maintainer and agent reference set.
 - **Product scope** — Read `README.md` (features, configuration, and intentionally out-of-scope items) before adding features or dependencies.
+- **Wiki architecture** — Read `docs/architecture.md` before changing routes, layouts, component grouping, or the content pipeline.
+- **Design system** — Read `docs/design-system.md` before changing UI, tokens, typography, prose styles, or README screenshots.
+- **Content authoring** — Read `docs/writing-guide.md` before adding or reorganizing notes, including style, categories, tags, and frontmatter conventions.
 - **Content and wiki behavior** — Read `src/content.config.ts` and `src/lib/wiki/` before changing frontmatter, wiki links, backlinks, navigation, or rendering.
 - **Architecture and hosting** — Read `astro.config.mjs`, `src/lib/site-config.ts`, `public/_headers`, and `wrangler.jsonc` before changing build, SEO, or deployment behavior.
+- **Testing and CI** — Read `docs/testing-ci.md` before changing tests, checks, budgets, hooks, or workflows; read `hk.pkl` and `.github/workflows/` for the current configuration.
 - **Commands** — Read `package.json` for script names and run every script through `bun run <script>`.
-- **Hooks and CI** — Read `hk.pkl` and `.github/workflows/` before changing checks or hook behavior.
 
 Code discovery: graph first via `codebase-memory-mcp` (`search_graph`, `trace_path`, `get_code_snippet`, `check_index_coverage`); fall back to grep/glob for literals, config, and non-code files.
 

@@ -1,0 +1,42 @@
+---
+import type { NoteSummary } from "@/lib/wiki/notes";
+import { getWikiHref } from "@/lib/wiki/slug";
+
+interface Props {
+  previous?: NoteSummary | null;
+  next?: NoteSummary | null;
+}
+
+const { previous = null, next = null } = Astro.props;
+---
+
+{(previous || next) && (
+  <nav
+    aria-label="Note navigation"
+    class="mt-16 grid gap-6 border-t border-border/70 pt-6 sm:grid-cols-2"
+  >
+    {previous && (
+      <a href={getWikiHref(previous.slug)} class="group flex flex-col gap-1.5">
+        <span class="font-mono text-micro font-medium uppercase tracking-eyebrow text-muted-foreground transition-colors group-hover:text-accent">
+          Previous
+        </span>
+        <span class="font-serif text-base font-medium leading-snug transition-colors group-hover:text-accent">
+          {previous.title}
+        </span>
+      </a>
+    )}
+    {next && (
+      <a
+        href={getWikiHref(next.slug)}
+        class="group flex flex-col gap-1.5 sm:col-start-2 sm:items-end sm:text-right"
+      >
+        <span class="font-mono text-micro font-medium uppercase tracking-eyebrow text-muted-foreground transition-colors group-hover:text-accent">
+          Next
+        </span>
+        <span class="font-serif text-base font-medium leading-snug transition-colors group-hover:text-accent">
+          {next.title}
+        </span>
+      </a>
+    )}
+  </nav>
+)}

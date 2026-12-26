@@ -4,6 +4,7 @@ import type { Root } from "mdast";
 import type { Node } from "unist";
 import { visit } from "unist-util-visit";
 import { readWikiDocuments } from "./wiki-files";
+import { getWikiHref } from "./slug";
 import {
   buildWikiIndex,
   normalizeWikiTarget,
@@ -25,10 +26,19 @@ function isWikiLinkNode(node: Node): node is Node & WikiLinkNode {
 }
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const contentWikiPath = path.resolve(__dirname, "../../content/wiki");
+const projectRoot = path.resolve(__dirname, "../../..");
+const contentWikiPath = process.env.VEKA_CONTENT_DIR
+  ? path.resolve(projectRoot, process.env.VEKA_CONTENT_DIR)
+  : path.resolve(__dirname, "../../content/wiki");
 const documents = readWikiDocuments(contentWikiPath);
 const wikiIndex = buildWikiIndex(
   documents.map(({ id, aliases }) => ({ id, aliases })),
+);
+const slugById = new Map(
+  documents.map(({ id, slug }) => [
+    normalizeWikiTarget(id),
+    slug ?? normalizeWikiTarget(id),
+  ]),
 );
 
 export const wikiLinkOptions = {
@@ -40,7 +50,7 @@ export const wikiLinkOptions = {
     return [resolution.id ?? normalizeWikiTarget(target)];
   },
   hrefTemplate: (permalink: string) => {
-    return permalink === "index" ? "/wiki/" : `/wiki/${permalink}/`;
+    return getWikiHref(slugById.get(permalink) ?? permalink);
   },
 };
 

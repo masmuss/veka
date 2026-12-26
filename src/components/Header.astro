@@ -34,9 +34,10 @@ const path = Astro.url.pathname;
         size="sm"
         class="flex items-center gap-2"
         data-open-search
-        aria-label="Open search"
       >
-        <span>Search</span>
+        <span>
+          Search<span class="sr-only"> notes</span>
+        </span>
         <Kbd data-search-shortcut>⌘K</Kbd>
       </Button>
       <ThemeToggle />

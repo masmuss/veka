@@ -21,7 +21,7 @@ const STAGE_STYLES: Record<
   },
   budding: {
     icon: Leaf,
-    classes: "border-accent/25 bg-accent/10 text-accent",
+    classes: "border-accent/25 bg-accent/5 text-accent",
   },
   evergreen: {
     icon: TreePine,
@@ -34,7 +34,11 @@ const { icon: Icon, classes } = STAGE_STYLES[stage];
 
 <Badge
   variant="outline"
-  class={cn("text-[11px] leading-none", classes, className)}
+  class={cn(
+    "h-5 rounded-sm px-1.5 font-mono text-micro uppercase leading-none tracking-badge",
+    classes,
+    className,
+  )}
 >
   <Icon class="size-3" aria-hidden="true" />
   {stage}

@@ -1,0 +1,28 @@
+---
+import type { NoteSummary } from "@/lib/wiki/notes";
+import { getWikiHref } from "@/lib/wiki/slug";
+
+interface Props {
+  notes: NoteSummary[];
+}
+
+const { notes } = Astro.props;
+---
+
+<div class="grid gap-x-8 gap-y-4 sm:grid-cols-2">
+  {notes.map((note) => (
+    <a
+      href={getWikiHref(note.slug)}
+      class="group block border-b border-border/60 pb-3 transition-colors hover:border-accent/50"
+    >
+      <h3 class="font-serif text-base font-medium leading-snug transition-colors group-hover:text-accent">
+        {note.title}
+      </h3>
+      {note.description && (
+        <p class="mt-1 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
+          {note.description}
+        </p>
+      )}
+    </a>
+  ))}
+</div>

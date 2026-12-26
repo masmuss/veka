@@ -1,0 +1,51 @@
+---
+/**
+ * @component ButtonGroup
+ * @title Button Group
+ * @description Groups related buttons into a single segmented control.
+ * @status stable
+ *
+ * @preview
+ *
+ * <ButtonGroup aria-label="Text formatting">
+ *   <Button variant="secondary" size="sm">Left</Button>
+ *   <Button variant="secondary" size="sm">Center</Button>
+ *   <Button variant="secondary" size="sm">Right</Button>
+ * </ButtonGroup>
+ *
+ * @usage
+ *
+ * ```astro nocollapse
+ * ---
+ * import { Button } from '@/components/ui/button';
+ * import { ButtonGroup } from '@/components/ui/button-group';
+ * ---
+ *
+ * <ButtonGroup aria-label="Text formatting">
+ *   <Button variant="secondary" size="sm">Left</Button>
+ *   <Button variant="secondary" size="sm">Center</Button>
+ * </ButtonGroup>
+ * ```
+ */
+
+import type { HTMLAttributes } from "astro/types";
+import { cn } from "@/lib/utils";
+
+type Props = HTMLAttributes<"div"> & {
+  class?: string;
+};
+
+const { class: className, ...rest } = Astro.props as Props;
+---
+
+<div
+  data-slot="button-group"
+  role="group"
+  class={cn(
+    "inline-flex w-fit max-w-full items-stretch [&>*]:focus-visible:relative [&>*]:focus-visible:z-10 [&>[data-slot=button]:not(:first-child)]:-ml-px [&>[data-slot=button]:not(:first-child)]:rounded-l-none [&>[data-slot=button]:not(:last-child)]:rounded-r-none",
+    className,
+  )}
+  {...rest}
+>
+  <slot />
+</div>
