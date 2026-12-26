@@ -51,6 +51,7 @@ describe("buildTags", () => {
         description: "First note",
         growthStage: "seedling",
         updatedAt: new Date("2026-01-02"),
+        isPinned: false,
       },
     ]);
   });

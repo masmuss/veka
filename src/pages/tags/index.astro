@@ -4,26 +4,41 @@ import { SITE } from "@/lib/site-config";
 import { getTags } from "@/lib/wiki/get-tags";
 
 const tags = await getTags();
+const sortedTags = tags.toSorted((a, b) => a.tag.localeCompare(b.tag));
 ---
 
-<BaseLayout title={`Tags - ${SITE.name}`}>
-  <main id="main-content" class="mx-auto max-w-3xl px-4 py-16 md:py-24">
-    <header class="mb-12">
-      <h1 class="text-3xl font-bold tracking-tight md:text-4xl">Tags</h1>
-      <p class="mt-3 text-muted-foreground">
-        {tags.length}
-        {tags.length === 1 ? "tag" : "tags"} across all notes
+<BaseLayout
+  title={`Tags - ${SITE.name}`}
+  description={`Browse ${tags.length} tags across notes in the ${SITE.name} wiki.`}
+>
+  <main id="main-content" class="mx-auto max-w-3xl px-5 py-14 sm:px-8 md:py-20">
+    <header class="mb-14">
+      <p class="mb-4 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
+        Index
       </p>
+      <h1 class="max-w-3xl text-4xl font-bold leading-[1.05] tracking-[-0.035em] text-balance md:text-5xl">
+        Tags
+      </h1>
+      <p class="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground md:text-lg">
+        Browse notes by topic.
+      </p>
+      <div class="mt-6 flex flex-wrap items-center gap-x-2.5 font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
+        <span>{`${tags.length} ${tags.length === 1 ? "tag" : "tags"}`}</span>
+      </div>
     </header>
 
-    <div class="flex flex-wrap gap-2">
-      {tags.map(({ tag, count }) => (
+    <div class="grid grid-cols-1 border-t border-border/70 sm:grid-cols-2 sm:gap-x-8">
+      {sortedTags.map(({ tag, count }) => (
         <a
           href={`/tag/${encodeURIComponent(tag)}/`}
-          class="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1.5 text-sm transition-colors hover:bg-primary/10 hover:text-primary"
+          class="group flex min-h-6 items-baseline justify-between gap-4 border-b border-border/60 py-2.5 font-mono text-[13px] transition-colors hover:border-accent/50"
         >
-          {tag}
-          <span class="text-xs text-muted-foreground">{count}</span>
+          <span class="text-foreground transition-colors group-hover:text-accent">
+            #{tag}
+          </span>
+          <span class="font-mono text-[11px] text-muted-foreground">
+            {count}
+          </span>
         </a>
       ))}
     </div>
