@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { parseDate } from "./dates";
 import { splitFrontmatter } from "./frontmatter";
 import { normalizeNoteSlug, normalizeRedirectPath } from "./slug";
 
@@ -9,6 +10,9 @@ interface WikiDocument {
   body: string;
   draft: boolean;
   aliases: string[];
+  title: string;
+  createdAt: Date | null;
+  updatedAt: Date | null;
   slug?: string;
   redirectFrom: string[];
 }
@@ -49,6 +53,9 @@ export function readWikiDocuments(contentRoot: string): WikiDocument[] {
       body,
       draft: data.draft === true,
       aliases: readStringArray(data.aliases),
+      title: typeof data.title === "string" ? data.title.trim() : "",
+      createdAt: parseDate(data.createdAt),
+      updatedAt: parseDate(data.updatedAt),
       slug:
         typeof data.slug === "string"
           ? normalizeNoteSlug(data.slug)

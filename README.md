@@ -24,10 +24,10 @@ Production demo available at [demo-veka.khoirul.me](https://demo-veka.khoirul.me
 - **Ultra-Fast Static Search:** Powered by [Pagefind](https://pagefind.app/). Search is indexed locally during the build process — no third-party services required.
 - **Zod Schema Validation:** Frontmatter is strictly validated. No more build errors from a missing title or incorrectly formatted date.
 - **"Digital Garden" Concept:** Comes with a `growthStage` property (`seedling`, `budding`, `evergreen`) to track the maturity level of each note, static backlinks and related notes, a changelog, and pinned/recently updated sections on the home page.
-- **Wiki Links:** Use `[[note]]`, `[[note|alias]]`, and `[[note#heading]]` links. Unresolved links are highlighted, and `bun run check:links` reports broken links, ambiguous basenames, missing heading anchors, and links to drafts.
+- **Wiki Links:** Use `[[note]]`, `[[note|alias]]`, and `[[note#heading]]` links. Unresolved links are highlighted, and `bun run check:links` reports broken links, ambiguous basenames, missing heading anchors, links to drafts, reversed dates, conflicting aliases, and duplicate slugs/titles.
 - **Feeds & Discovery:** RSS feed at `/rss.xml`, tag pages, sitemap, and `llms.txt` for AI discovery.
 - **Static Mermaid Diagrams:** Write ` ```mermaid ` fences and get build-time SVG from [Pele](https://pele.run/) with no client JavaScript.
-- **100% Lighthouse Score:** The UI is built selectively using minimal components and vanilla JS for interactivity, ensuring zero runtime bloat.
+- **Automated Quality Gates:** Playwright smoke tests, axe accessibility checks (light and dark), Lighthouse CI, weekly external link checks, and strict content validation run alongside the unit tests.
 
 ---
 
@@ -64,13 +64,19 @@ Important Note for Search Features: Pagefind search works by reading the static 
 | `bun run validate`                      | Run lint, format check, type check, link check, tests, and build |
 | `bun run lint` / `bun run format:check` | Code quality checks (Oxlint type-aware / Prettier)               |
 | `bun run check`                         | Type-check TS, JS, and Astro files with Bun and the Astro mapper |
-| `bun run check:links`                   | Validate wiki links, duplicates, drafts, and heading anchors     |
+| `bun run check:links`                   | Validate wiki links, metadata, aliases, slugs, and anchors       |
+| `bun run check:external-links`          | Check external URLs in wiki content (also runs weekly in CI)     |
 | `bun run test`                          | Run unit tests with Bun's test runner                            |
 | `bun run test:affected`                 | Run only tests reachable from changed files (local diff)         |
+| `bun run test:e2e`                      | Run Playwright smoke and axe tests against `dist/`               |
+| `bun run test:lighthouse`               | Run Lighthouse CI against `dist/`                                |
+| `bun run test:quality`                  | Build once, then run Playwright, axe, and Lighthouse CI          |
 | `bun run audit:ci`                      | Audit recent GitHub Actions waiting/setup/running timings        |
 | `bun run audit:code`                    | Audit changed code with fallow against `origin/dev`              |
 
 Local git hooks are managed by [hk](https://hk.jdx.dev). `bun install` installs the hooks when `hk` is available: pre-commit formats and lints staged files, commit-msg runs Commitlint, and pre-push runs `bun run validate`. `bun run validate` enforces per-command budgets; CI also enforces setup and job budgets and exits non-zero when any check fails or exceeds its budget.
+
+Browser quality checks require Playwright Chromium once per machine (`bunx playwright install chromium`; CI installs and caches it). `bun run test:quality` runs the browser smoke tests, axe accessibility checks, and Lighthouse CI; the CI `quality` job runs the same flow on pull requests, while `.github/workflows/external-links.yml` checks external links every Monday without blocking pull requests.
 
 Fallow runs on pull requests in `.github/workflows/fallow.yml`, auditing changed code and posting its findings as a sticky comment.
 
@@ -132,9 +138,12 @@ The frontmatter `title` renders as the page's only H1; top-level `#` headings in
 │       ├── robots.txt.ts    # Generated from SITE.url
 │       ├── tags/            # Tag index and detail pages
 │       └── wiki/[...slug].astro # Dynamic routing engine
-├── scripts/                 # Wiki check, CI budget, validation, and affected-test scripts
+├── e2e/                     # Playwright smoke and axe accessibility tests
+├── scripts/                 # Wiki check, CI budget, validation, and quality scripts
 ├── tests/                   # Unit tests (bun:test)
 ├── public/_headers          # Security and cache headers for static hosts
+├── lighthouserc.json        # Lighthouse CI assertions and report settings
+├── playwright.config.ts     # Playwright browser test configuration
 └── astro.config.mjs
 ```
 
@@ -181,4 +190,4 @@ Veka focuses on being a small, fast digital garden wiki. These features are inte
 - Dynamic OG images — Veka uses the static `public/og-image.png` configured in `site-config.ts`
 - Svelte islands for graph/filter UI — Veka stays framework-free on the client
 - Vitest — unit tests use Bun's built-in test runner (`bun:test`), including `bun run test:affected`
-- Alias redirect routes — `aliases` only resolves `[[wiki links]]`, not separate URLs
+- Alias redirect routes — `aliases` only resolves `[[wiki links]]`, not separate URLs; use `redirectFrom` for old page paths

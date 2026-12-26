@@ -83,6 +83,10 @@
       );
     }
 
+    blockquote blockquote {
+      background-color: transparent;
+    }
+
     .markdown-alert {
       border-left-width: 4px;
       padding: 0.625rem 1rem;

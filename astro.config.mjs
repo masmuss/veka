@@ -18,6 +18,7 @@ import { remarkStripContentH1 } from "./src/lib/wiki/remark-strip-h1.mjs";
 import { remarkPele } from "./src/lib/wiki/remark-pele.mjs";
 import { rehypeLazyImages } from "./src/lib/wiki/rehype-lazy-images.mjs";
 import { rehypeExternalLinks } from "./src/lib/wiki/rehype-external-links.mjs";
+import { rehypeTaskListLabels } from "./src/lib/wiki/rehype-task-list-labels.mjs";
 import { buildWikiRedirects } from "./src/lib/wiki/redirects.ts";
 import { getWikiHref } from "./src/lib/wiki/slug.ts";
 import { readWikiDocuments } from "./src/lib/wiki/wiki-files.ts";
@@ -99,13 +100,14 @@ export default defineConfig({
       rehypePlugins: [
         rehypeKatex,
         rehypeLazyImages,
+        rehypeTaskListLabels,
         [rehypeExternalLinks, { siteOrigin: new URL(SITE.url).origin }],
       ],
     }),
     shikiConfig: {
       themes: {
-        dark: "github-dark",
-        light: "github-light",
+        dark: "github-dark-high-contrast",
+        light: "github-light-high-contrast",
       },
     },
   },
