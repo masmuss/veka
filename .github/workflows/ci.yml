@@ -42,9 +42,7 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: node_modules
-          key: node_modules-${{ runner.os }}-${{ runner.arch }}-bun-1.5.0-${{ hashFiles('bun.lock') }}
-          restore-keys: |
-            node_modules-${{ runner.os }}-${{ runner.arch }}-bun-1.5.0-
+          key: node_modules-v2-${{ runner.os }}-${{ runner.arch }}-bun-1.5.0-${{ hashFiles('bun.lock') }}
 
       - name: Install dependencies
         if: steps.cache.outputs.cache-hit != 'true'
@@ -72,7 +70,7 @@ jobs:
         uses: actions/cache/save@v6
         with:
           path: node_modules
-          key: node_modules-${{ runner.os }}-${{ runner.arch }}-bun-1.5.0-${{ hashFiles('bun.lock') }}
+          key: node_modules-v2-${{ runner.os }}-${{ runner.arch }}-bun-1.5.0-${{ hashFiles('bun.lock') }}
 
       - name: Enforce job budget
         run: bun scripts/job-budget.mjs job "$JOB_START_MS"
@@ -106,9 +104,7 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: node_modules
-          key: node_modules-${{ runner.os }}-${{ runner.arch }}-bun-1.5.0-${{ hashFiles('bun.lock') }}
-          restore-keys: |
-            node_modules-${{ runner.os }}-${{ runner.arch }}-bun-1.5.0-
+          key: node_modules-v2-${{ runner.os }}-${{ runner.arch }}-bun-1.5.0-${{ hashFiles('bun.lock') }}
 
       - name: Install dependencies
         if: steps.cache.outputs.cache-hit != 'true'
@@ -132,7 +128,7 @@ jobs:
         uses: actions/cache/save@v6
         with:
           path: node_modules
-          key: node_modules-${{ runner.os }}-${{ runner.arch }}-bun-1.5.0-${{ hashFiles('bun.lock') }}
+          key: node_modules-v2-${{ runner.os }}-${{ runner.arch }}-bun-1.5.0-${{ hashFiles('bun.lock') }}
 
       - name: Enforce job budget
         run: bun scripts/job-budget.mjs job "$JOB_START_MS"
@@ -161,9 +157,7 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: node_modules
-          key: node_modules-${{ runner.os }}-${{ runner.arch }}-bun-1.5.0-${{ hashFiles('bun.lock') }}
-          restore-keys: |
-            node_modules-${{ runner.os }}-${{ runner.arch }}-bun-1.5.0-
+          key: node_modules-v2-${{ runner.os }}-${{ runner.arch }}-bun-1.5.0-${{ hashFiles('bun.lock') }}
 
       - name: Install dependencies
         if: steps.cache.outputs.cache-hit != 'true'
@@ -215,9 +209,7 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: node_modules
-          key: node_modules-${{ runner.os }}-${{ runner.arch }}-bun-1.5.0-${{ hashFiles('bun.lock') }}
-          restore-keys: |
-            node_modules-${{ runner.os }}-${{ runner.arch }}-bun-1.5.0-
+          key: node_modules-v2-${{ runner.os }}-${{ runner.arch }}-bun-1.5.0-${{ hashFiles('bun.lock') }}
 
       - name: Install dependencies
         if: steps.cache.outputs.cache-hit != 'true'
@@ -258,9 +250,7 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: node_modules
-          key: node_modules-${{ runner.os }}-${{ runner.arch }}-bun-1.5.0-${{ hashFiles('bun.lock') }}
-          restore-keys: |
-            node_modules-${{ runner.os }}-${{ runner.arch }}-bun-1.5.0-
+          key: node_modules-v2-${{ runner.os }}-${{ runner.arch }}-bun-1.5.0-${{ hashFiles('bun.lock') }}
 
       - name: Install dependencies
         if: steps.cache.outputs.cache-hit != 'true'
@@ -334,9 +324,7 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: node_modules
-          key: node_modules-${{ runner.os }}-${{ runner.arch }}-bun-1.5.0-${{ hashFiles('bun.lock') }}
-          restore-keys: |
-            node_modules-${{ runner.os }}-${{ runner.arch }}-bun-1.5.0-
+          key: node_modules-v2-${{ runner.os }}-${{ runner.arch }}-bun-1.5.0-${{ hashFiles('bun.lock') }}
 
       - name: Install dependencies
         if: steps.cache.outputs.cache-hit != 'true'
