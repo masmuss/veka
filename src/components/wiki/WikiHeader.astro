@@ -1,5 +1,6 @@
 ---
 import { Button } from "@/components/ui/button";
+import { ButtonGroup } from "@/components/ui/button-group";
 import { Separator } from "@/components/ui/separator";
 import GrowthStageBadge from "./GrowthStageBadge.astro";
 import WikiBreadcrumbs from "./WikiBreadcrumbs.astro";
@@ -62,7 +63,7 @@ const showDownload = Boolean(rawContent && downloadFilename);
       <span class="text-sm text-muted-foreground">{readingTime} min read</span>
     </div>
     {showDownload && (
-      <div class="flex flex-wrap items-center gap-2">
+      <ButtonGroup aria-label="Note actions">
         <Button
           type="button"
           size="sm"
@@ -104,7 +105,7 @@ const showDownload = Boolean(rawContent && downloadFilename);
           <Download class="size-4" />
           <span class="sr-only sm:not-sr-only">Download .md</span>
         </Button>
-      </div>
+      </ButtonGroup>
     )}
   </div>
 
