@@ -9,6 +9,8 @@ export interface SeoProps {
   modifiedTime?: Date;
   tags?: string[];
   breadcrumbs?: Breadcrumb[];
+  rssHref?: string;
+  rssTitle?: string;
 }
 
 interface BreadcrumbListItem {
