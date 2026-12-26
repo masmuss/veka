@@ -31,6 +31,7 @@ interface Props {
   navigation?: NoteNavigation;
   rawContent?: string;
   downloadFilename?: string;
+  sourceHref?: string;
 }
 
 const {
@@ -46,6 +47,7 @@ const {
   navigation = { previous: null, next: null },
   rawContent,
   downloadFilename,
+  sourceHref,
 } = Astro.props;
 
 const breadcrumbs = generateBreadcrumbs(Astro.url.pathname, title);
@@ -71,6 +73,7 @@ const tocHeadings = selectTocHeadings(headings);
     {readingTime}
     {rawContent}
     {downloadFilename}
+    {sourceHref}
   />
 
   <article class="custom-prose max-w-none" data-pagefind-body>

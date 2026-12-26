@@ -5,7 +5,7 @@ import GrowthStageBadge from "./GrowthStageBadge.astro";
 import WikiBreadcrumbs from "./WikiBreadcrumbs.astro";
 import type { Breadcrumb as BreadcrumbType } from "@/lib/wiki/generate-breadcrumbs";
 import type { GrowthStage } from "@/lib/wiki/types";
-import { Copy, Download } from "@lucide/astro";
+import { Copy, Download, FileCode } from "@lucide/astro";
 
 interface Props {
   title: string;
@@ -16,6 +16,7 @@ interface Props {
   readingTime?: number;
   rawContent?: string;
   downloadFilename?: string;
+  sourceHref?: string;
 }
 
 const {
@@ -27,6 +28,7 @@ const {
   readingTime = 1,
   rawContent,
   downloadFilename,
+  sourceHref,
 } = Astro.props;
 
 function formatDate(date: Date): string {
@@ -60,7 +62,7 @@ const showDownload = Boolean(rawContent && downloadFilename);
       <span class="text-sm text-muted-foreground">{readingTime} min read</span>
     </div>
     {showDownload && (
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
         <Button
           type="button"
           size="sm"
@@ -73,6 +75,22 @@ const showDownload = Boolean(rawContent && downloadFilename);
             Copy raw
           </span>
         </Button>
+        {sourceHref && (
+          <Button
+            as="a"
+            href={sourceHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-view-source
+            size="sm"
+            variant="secondary"
+            class="cursor-pointer"
+            title="View raw source in new tab"
+          >
+            <FileCode class="size-4" />
+            <span class="sr-only sm:not-sr-only">View source</span>
+          </Button>
+        )}
         <Button
           as="a"
           href={`data:text/markdown;charset=utf-8,${encodeURIComponent(markdown)}`}

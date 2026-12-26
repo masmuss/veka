@@ -32,6 +32,7 @@ const readingTime = estimateReadingTime(entry.body ?? "");
   navigation={navigation}
   rawContent={entry.body}
   downloadFilename={entry.id.split("/").pop()}
+  sourceHref={`/raw/${entry.id}.md`}
 >
   <Content />
 </WikiLayout>

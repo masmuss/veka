@@ -7,3 +7,6 @@
 
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
+
+/raw/*
+  Content-Type: text/plain; charset=utf-8
