@@ -26,6 +26,7 @@ Production demo available at [demo-veka.khoirul.me](https://demo-veka.khoirul.me
 - **"Digital Garden" Concept:** Comes with a `growthStage` property (`seedling`, `budding`, `evergreen`) to track the maturity level of each note, static backlinks and related notes, a changelog, and pinned/recently updated sections on the home page.
 - **Wiki Links:** Use `[[note]]`, `[[note|alias]]`, and `[[note#heading]]` links. Unresolved links are highlighted, and `bun run check:links` reports broken links, ambiguous basenames, missing heading anchors, and links to drafts.
 - **Feeds & Discovery:** RSS feed at `/rss.xml`, tag pages, sitemap, and `llms.txt` for AI discovery.
+- **Static Mermaid Diagrams:** Write ` ```mermaid ` fences and get build-time SVG from [Pele](https://pele.run/) with no client JavaScript.
 - **100% Lighthouse Score:** The UI is built selectively using minimal components and vanilla JS for interactivity, ensuring zero runtime bloat.
 
 ---

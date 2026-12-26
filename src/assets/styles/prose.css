@@ -280,6 +280,45 @@
       height: auto;
     }
 
+    .pele-mermaid {
+      margin-block: 1.5rem;
+      overflow-x: auto;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 1rem;
+      background-color: var(--color-card);
+
+      --pele-bg: var(--color-card);
+      --pele-fg: var(--color-foreground);
+      --pele-muted: color-mix(
+        in oklab,
+        var(--color-foreground) 72%,
+        var(--color-background)
+      );
+      --pele-line: var(--color-foreground);
+      --pele-surface: var(--color-card);
+      --pele-surface-alt: color-mix(
+        in oklab,
+        var(--color-foreground) 7%,
+        var(--color-background)
+      );
+      --pele-border: color-mix(
+        in oklab,
+        var(--color-foreground) 35%,
+        var(--color-background)
+      );
+      --pele-accent: var(--color-primary);
+      --pele-font: var(--font-sans, sans-serif);
+      --pele-font-mono: var(--font-mono, monospace);
+    }
+
+    .pele-mermaid > .pele {
+      display: block;
+      margin-inline: auto;
+      max-width: 100%;
+      height: auto;
+    }
+
     .external-link-icon {
       display: inline-block;
       width: 0.72em;

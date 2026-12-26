@@ -15,6 +15,7 @@ import {
 } from "./src/lib/wiki/wiki-link-resolver.ts";
 import { remarkCustomSyntax } from "./src/lib/wiki/remark-custom-syntax.mjs";
 import { remarkStripContentH1 } from "./src/lib/wiki/remark-strip-h1.mjs";
+import { remarkPele } from "./src/lib/wiki/remark-pele.mjs";
 import { rehypeLazyImages } from "./src/lib/wiki/rehype-lazy-images.mjs";
 import { rehypeExternalLinks } from "./src/lib/wiki/rehype-external-links.mjs";
 import { buildWikiRedirects } from "./src/lib/wiki/redirects.ts";
@@ -87,6 +88,7 @@ export default defineConfig({
         remarkWikiLinkAnchors,
         remarkDefinitionList,
         remarkCustomSyntax,
+        remarkPele,
         remarkAlert,
       ],
       remarkRehype: {
