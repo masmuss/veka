@@ -32,72 +32,108 @@ const mimeTypes = new Map([
   [".xml", "application/xml; charset=utf-8"],
 ]);
 
-function resolveFilePath(requestUrl) {
-  let pathname;
-  try {
-    pathname = decodeURIComponent(requestUrl.split("?")[0]);
-  } catch {
-    return null;
-  }
-
-  const candidate = path.resolve(rootDir, `.${pathname}`);
-  if (candidate !== rootDir && !candidate.startsWith(`${rootDir}${path.sep}`)) {
-    return null;
-  }
-
-  try {
-    if (fs.statSync(candidate).isDirectory()) {
-      const indexPath = path.join(candidate, "index.html");
-      return fs.existsSync(indexPath) ? indexPath : null;
+function collectFiles(directory, urlPrefix, files) {
+  for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+    const fullPath = path.join(directory, entry.name);
+    const urlPath = `${urlPrefix}${entry.name}`;
+    if (entry.isDirectory()) {
+      collectFiles(fullPath, `${urlPath}/`, files);
+    } else if (entry.isFile()) {
+      files.set(urlPath, fullPath);
     }
-    if (fs.statSync(candidate).isFile()) return candidate;
-  } catch {
-    const indexPath = path.join(candidate, "index.html");
-    return fs.existsSync(indexPath) ? indexPath : null;
   }
+}
 
+const files = new Map();
+collectFiles(rootDir, "/", files);
+
+function decodePathname(requestUrl) {
+  try {
+    return decodeURIComponent(requestUrl.split("?")[0]);
+  } catch {
+    return null;
+  }
+}
+
+function firstBuiltFile(candidates) {
+  for (const candidate of candidates) {
+    const file = files.get(candidate);
+    if (file) return file;
+  }
   return null;
 }
 
-function sendFile(response, filePath, statusCode) {
-  const contentType =
+function findBuiltFile(pathname) {
+  if (pathname.endsWith("/")) {
+    return files.get(`${pathname}index.html`) ?? null;
+  }
+  return firstBuiltFile([pathname, `${pathname}/index.html`]);
+}
+
+function resolveFilePath(requestUrl) {
+  const pathname = decodePathname(requestUrl);
+  return pathname === null ? null : findBuiltFile(pathname);
+}
+
+function contentTypeFor(filePath) {
+  return (
     mimeTypes.get(path.extname(filePath).toLowerCase()) ??
-    "application/octet-stream";
-  response.writeHead(statusCode, { "content-type": contentType });
+    "application/octet-stream"
+  );
+}
+
+function sendFile(response, filePath, statusCode) {
+  response.writeHead(statusCode, { "content-type": contentTypeFor(filePath) });
   fs.createReadStream(filePath).pipe(response);
 }
 
-const server = http.createServer((request, response) => {
-  const method = request.method ?? "GET";
-  if (method !== "GET" && method !== "HEAD") {
-    response.writeHead(405, { "content-type": "text/plain; charset=utf-8" });
-    response.end("Method not allowed");
-    return;
-  }
+function sendPlain(response, statusCode, message) {
+  response.writeHead(statusCode, {
+    "content-type": "text/plain; charset=utf-8",
+  });
+  response.end(message);
+}
 
-  const filePath = resolveFilePath(request.url ?? "/");
+function sendNotFound(response) {
+  const notFoundPath = files.get("/404.html");
+  if (notFoundPath) {
+    sendFile(response, notFoundPath, 404);
+  } else {
+    sendPlain(response, 404, "Not found");
+  }
+}
+
+function sendHead(response, filePath) {
+  response.writeHead(200, { "content-type": contentTypeFor(filePath) });
+  response.end();
+}
+
+function isSupportedMethod(method) {
+  return method === "GET" || method === "HEAD";
+}
+
+function routeRequest(response, filePath, method) {
   if (!filePath) {
-    const notFoundPath = path.join(rootDir, "404.html");
-    if (fs.existsSync(notFoundPath)) {
-      sendFile(response, notFoundPath, 404);
-    } else {
-      response.writeHead(404, { "content-type": "text/plain; charset=utf-8" });
-      response.end("Not found");
-    }
+    sendNotFound(response);
     return;
   }
-
   if (method === "HEAD") {
-    const contentType =
-      mimeTypes.get(path.extname(filePath).toLowerCase()) ??
-      "application/octet-stream";
-    response.writeHead(200, { "content-type": contentType });
-    response.end();
+    sendHead(response, filePath);
     return;
   }
-
   sendFile(response, filePath, 200);
-});
+}
+
+function handleRequest(request, response) {
+  const method = request.method ?? "GET";
+  if (!isSupportedMethod(method)) {
+    sendPlain(response, 405, "Method not allowed");
+    return;
+  }
+  routeRequest(response, resolveFilePath(request.url ?? "/"), method);
+}
+
+const server = http.createServer(handleRequest);
 
 server.listen(port, host, () => {
   console.log(`Static server running at http://${host}:${port}`);

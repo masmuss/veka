@@ -2,7 +2,6 @@
   "$schema": "https://raw.githubusercontent.com/fallow-rs/fallow/main/schema.json",
   "ignoreDependencies": [
     "@astrojs/mdx",
-    "@lhci/cli",
     "@tailwindcss/vite",
     "astro-pagefind",
     "remark-definition-list"
