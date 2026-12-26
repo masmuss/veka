@@ -21,7 +21,7 @@ const { slug, title, description, growthStage, isPinned = false } = Astro.props;
 const href = slug === "index" ? "/wiki/" : `/wiki/${slug}/`;
 ---
 
-<a href={href} class="group block">
+<a href={href} class="group block h-full">
   <Card class="h-full hover:ring-primary">
     <CardHeader>
       <h3 class="font-sans font-medium leading-snug">{title}</h3>
@@ -31,7 +31,7 @@ const href = slug === "index" ? "/wiki/" : `/wiki/${slug}/`;
         {description}
       </CardContent>
     )}
-    <CardFooter class="flex items-center gap-2">
+    <CardFooter class="mt-auto flex items-center gap-2">
       <GrowthStageBadge stage={growthStage} />
       {isPinned && (
         <Badge variant="outline" class="text-[11px] leading-none">
