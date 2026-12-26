@@ -11,6 +11,7 @@ export interface TagEntry {
     description: string;
     growthStage: GrowthStage;
     updatedAt: Date;
+    isPinned: boolean;
   }>;
 }
 
@@ -52,5 +53,6 @@ function addNoteToTagEntry(entry: TagEntry, note: WikiEntry) {
     description: note.data.description || "",
     growthStage: note.data.growthStage,
     updatedAt: note.data.updatedAt,
+    isPinned: note.data.isPinned ?? false,
   });
 }

@@ -1,69 +1,94 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { ArrowRight } from "@lucide/astro";
+import SiteLinks from "@/components/shell/SiteLinks.astro";
 import { Kbd } from "@/components/ui/kbd";
 import { SITE } from "@/lib/site-config";
 import { getCategorizedNotes, getHomeSections } from "@/lib/wiki/content";
-import NoteGrid from "@/components/wiki/NoteGrid.astro";
+import NoteGrid from "@/components/wiki/note/NoteGrid.astro";
 
 const [categories, { pinned, recentlyUpdated }] = await Promise.all([
   getCategorizedNotes(),
   getHomeSections(),
 ]);
+
+const totalNotes = categories.reduce(
+  (total, category) => total + category.notes.length,
+  0,
+);
+
+function noteCount(count: number): string {
+  return `${count} ${count === 1 ? "note" : "notes"}`;
+}
 ---
 
 <BaseLayout title={`${SITE.title} - Home`}>
-  <main id="main-content" class="mx-auto max-w-5xl px-4 py-16 md:py-24">
+  <main id="main-content" class="mx-auto max-w-5xl px-5 py-14 sm:px-8 md:py-20">
     <header class="mb-16">
-      <h1 class="text-3xl font-bold tracking-tight md:text-4xl">{SITE.name}</h1>
-      <p class="mt-3 text-muted-foreground">
+      <p class="mb-4 font-mono text-meta font-medium uppercase tracking-label text-muted-foreground">
+        Digital garden
+      </p>
+      <h1 class="max-w-3xl text-4xl font-bold leading-display tracking-display text-balance md:text-5xl">
+        {SITE.name}
+      </h1>
+      <p class="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground md:text-lg">
         A living collection of notes. Press <Kbd class="mx-1">⌘K</Kbd> anytime
         to search.
       </p>
+      <div class="mt-6 flex flex-wrap items-center gap-x-2.5 font-mono text-meta uppercase tracking-meta text-muted-foreground">
+        <span>{noteCount(totalNotes)}</span>
+        <span aria-hidden="true" class="text-muted-foreground/40">
+          /
+        </span>
+        <span>
+          {categories.length} {categories.length === 1 ? "section" : "sections"}
+        </span>
+      </div>
     </header>
 
     {pinned.length > 0 && (
-      <section class="mb-14">
-        <h2 class="mb-4 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-          Pinned · {pinned.length} {pinned.length === 1 ? "note" : "notes"}
-        </h2>
+      <section class="mb-14 border-t border-border/70 pt-6">
+        <div class="mb-5 flex items-baseline justify-between gap-4">
+          <h2 class="font-mono text-meta font-medium uppercase tracking-label text-muted-foreground">
+            Pinned
+          </h2>
+          <span class="font-mono text-meta text-muted-foreground">
+            {noteCount(pinned.length)}
+          </span>
+        </div>
         <NoteGrid notes={pinned} />
       </section>
     )}
 
     {recentlyUpdated.length > 0 && (
-      <section class="mb-14">
-        <h2 class="mb-4 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-          Recently updated
-        </h2>
+      <section class="mb-14 border-t border-border/70 pt-6">
+        <div class="mb-5 flex items-baseline justify-between gap-4">
+          <h2 class="font-mono text-meta font-medium uppercase tracking-label text-muted-foreground">
+            Recently updated
+          </h2>
+          <span class="font-mono text-meta text-muted-foreground">
+            {noteCount(recentlyUpdated.length)}
+          </span>
+        </div>
         <NoteGrid notes={recentlyUpdated} />
       </section>
     )}
 
     {categories.map(({ name, notes }) => (
-      <section class="mb-14">
-        <h2 class="mb-4 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-          {name} &middot; {notes.length} {notes.length === 1 ? "note" : "notes"}
-        </h2>
+      <section class="mb-14 border-t border-border/70 pt-6">
+        <div class="mb-5 flex items-baseline justify-between gap-4">
+          <h2 class="font-mono text-meta font-medium uppercase tracking-label text-muted-foreground">
+            {name}
+          </h2>
+          <span class="font-mono text-meta text-muted-foreground">
+            {noteCount(notes.length)}
+          </span>
+        </div>
         <NoteGrid notes={notes} />
       </section>
     ))}
 
-    <footer class="flex flex-wrap justify-center gap-6">
-      <a
-        href="/tags/"
-        class="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
-      >
-        Browse tags
-        <ArrowRight class="size-4" />
-      </a>
-      <a
-        href="/changelog/"
-        class="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
-      >
-        Changelog
-        <ArrowRight class="size-4" />
-      </a>
+    <footer class="mt-16 border-t border-border/70 pt-6 font-mono text-meta uppercase tracking-eyebrow text-muted-foreground">
+      <SiteLinks />
     </footer>
   </main>
 </BaseLayout>

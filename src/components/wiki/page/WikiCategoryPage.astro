@@ -1,0 +1,101 @@
+---
+import NoteGrid from "@/components/wiki/note/NoteGrid.astro";
+import WikiBreadcrumbs from "@/components/wiki/nav/WikiBreadcrumbs.astro";
+import WikiShell from "@/layouts/WikiShell.astro";
+import type { WikiCategory } from "@/lib/wiki/categories";
+import { generateBreadcrumbs } from "@/lib/wiki/generate-breadcrumbs";
+import { SITE } from "@/lib/site-config";
+
+interface Props {
+  category: WikiCategory;
+}
+
+const { category } = Astro.props;
+const breadcrumbs = generateBreadcrumbs(Astro.url.pathname, category.label);
+const noteLabel = category.noteCount === 1 ? "note" : "notes";
+const subsectionLabel =
+  category.children.length === 1 ? "subsection" : "subsections";
+const title = `${category.label} - ${SITE.name}`;
+const description = `Browse ${category.noteCount} ${noteLabel} in the ${category.label} section of the ${SITE.name} wiki.`;
+
+function noteCount(count: number): string {
+  return `${count} ${count === 1 ? "note" : "notes"}`;
+}
+---
+
+<WikiShell title={title} description={description} {breadcrumbs}>
+  <div class="max-w-4xl">
+    <header class="mb-14">
+      <WikiBreadcrumbs
+        {breadcrumbs}
+        class="mb-7"
+        listClass="font-mono text-meta uppercase tracking-breadcrumb"
+      />
+      <p class="mb-4 font-mono text-meta font-medium uppercase tracking-label text-muted-foreground">
+        Section
+      </p>
+      <h1 class="max-w-3xl text-4xl font-bold leading-display tracking-display text-balance md:text-5xl">
+        {category.label}
+      </h1>
+      <div class="mt-6 flex flex-wrap items-center gap-x-2.5 border-t border-border/60 pt-4 font-mono text-meta uppercase tracking-meta text-muted-foreground">
+        <span>{`${category.noteCount} ${noteLabel}`}</span>
+        {category.children.length > 0 && (
+          <>
+            <span aria-hidden="true" class="text-muted-foreground/40">
+              /
+            </span>
+            <span>{`${category.children.length} ${subsectionLabel}`}</span>
+          </>
+        )}
+      </div>
+    </header>
+
+    {category.children.length > 0 && (
+      <section class="mb-12" aria-labelledby="subsections-heading">
+        <div class="mb-4 flex items-baseline justify-between gap-4 border-t border-border/70 pt-5">
+          <h2
+            id="subsections-heading"
+            class="font-mono text-meta font-medium uppercase tracking-label text-muted-foreground"
+          >
+            Subsections
+          </h2>
+          <span class="font-mono text-meta text-muted-foreground">
+            {category.children.length}
+          </span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 sm:gap-x-8">
+          {category.children.map((child) => (
+            <a
+              href={child.href}
+              class="group flex min-h-6 items-baseline justify-between gap-4 border-b border-border/60 py-2.5 transition-colors hover:border-accent/50"
+            >
+              <span class="font-serif text-base font-medium transition-colors group-hover:text-accent">
+                {child.label}
+              </span>
+              <span class="font-mono text-meta text-muted-foreground">
+                {noteCount(child.noteCount)}
+              </span>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+
+    {category.notes.length > 0 && (
+      <section aria-labelledby="notes-heading">
+        <div class="mb-5 flex items-baseline justify-between gap-4 border-t border-border/70 pt-5">
+          <h2
+            id="notes-heading"
+            class="font-mono text-meta font-medium uppercase tracking-label text-muted-foreground"
+          >
+            Notes
+          </h2>
+          <span class="font-mono text-meta text-muted-foreground">
+            {category.notes.length}
+          </span>
+        </div>
+        <NoteGrid notes={category.notes} />
+      </section>
+    )}
+  </div>
+</WikiShell>

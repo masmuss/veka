@@ -18,11 +18,15 @@ Browser quality checks: run `bunx playwright install chromium` once locally, the
 
 Read these before the matching branch of work:
 
+- **Documentation map** — Start with `docs/index.md` for the maintainer and agent reference set.
 - **Product scope** — Read `README.md` (features, configuration, and intentionally out-of-scope items) before adding features or dependencies.
+- **Wiki architecture** — Read `docs/architecture.md` before changing routes, layouts, component grouping, or the content pipeline.
+- **Design system** — Read `docs/design-system.md` before changing UI, tokens, typography, prose styles, or README screenshots.
+- **Content authoring** — Read `docs/writing-guide.md` before adding or reorganizing notes, including style, categories, tags, and frontmatter conventions.
 - **Content and wiki behavior** — Read `src/content.config.ts` and `src/lib/wiki/` before changing frontmatter, wiki links, backlinks, navigation, or rendering.
 - **Architecture and hosting** — Read `astro.config.mjs`, `src/lib/site-config.ts`, `public/_headers`, and `wrangler.jsonc` before changing build, SEO, or deployment behavior.
+- **Testing and CI** — Read `docs/testing-ci.md` before changing tests, checks, budgets, hooks, or workflows; read `hk.pkl` and `.github/workflows/` for the current configuration.
 - **Commands** — Read `package.json` for script names and run every script through `bun run <script>`.
-- **Hooks and CI** — Read `hk.pkl` and `.github/workflows/` before changing checks or hook behavior.
 
 Code discovery: graph first via `codebase-memory-mcp` (`search_graph`, `trace_path`, `get_code_snippet`, `check_index_coverage`); fall back to grep/glob for literals, config, and non-code files.
 

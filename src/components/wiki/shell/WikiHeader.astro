@@ -1,9 +1,8 @@
 ---
 import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
-import { Separator } from "@/components/ui/separator";
-import GrowthStageBadge from "./GrowthStageBadge.astro";
-import WikiBreadcrumbs from "./WikiBreadcrumbs.astro";
+import GrowthStageBadge from "@/components/wiki/note/GrowthStageBadge.astro";
+import WikiBreadcrumbs from "@/components/wiki/nav/WikiBreadcrumbs.astro";
 import type { Breadcrumb as BreadcrumbType } from "@/lib/wiki/generate-breadcrumbs";
 import type { GrowthStage } from "@/lib/wiki/types";
 import { Copy, Download, FileCode } from "@lucide/astro";
@@ -39,39 +38,28 @@ function formatDate(date: Date): string {
 const markdown = rawContent ?? "";
 const downloadName = downloadFilename ?? "note";
 const showDownload = Boolean(rawContent && downloadFilename);
+const actionClass =
+  "h-8 border border-border/70 bg-background/60 px-1.5 font-mono text-micro uppercase tracking-compact text-muted-foreground shadow-none hover:bg-muted hover:text-foreground sm:h-7";
 ---
 
-<header class="mb-10">
-  <WikiBreadcrumbs {breadcrumbs} />
-  <h1 class="mb-3 text-3xl font-bold tracking-tight md:text-4xl">{title}</h1>
-
-  {summary && (
-    <p class="mb-6 max-w-2xl text-base leading-relaxed text-muted-foreground md:text-lg">
-      {summary}
-    </p>
-  )}
-
-  <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
-    <div class="flex flex-wrap items-center gap-3">
-      <GrowthStageBadge stage={growthStage} />
-      <span class="text-sm text-muted-foreground">
-        Last update on {formatDate(updatedAt)}
-      </span>
-      <span aria-hidden="true" class="text-muted-foreground/60">
-        ·
-      </span>
-      <span class="text-sm text-muted-foreground">{readingTime} min read</span>
-    </div>
+<header class="mb-12">
+  <div class="mb-7 flex flex-wrap items-center justify-between gap-3">
+    <WikiBreadcrumbs
+      {breadcrumbs}
+      class="mb-0"
+      listClass="font-mono text-meta uppercase tracking-breadcrumb"
+    />
     {showDownload && (
       <ButtonGroup aria-label="Note actions">
         <Button
           type="button"
           size="sm"
-          variant="secondary"
+          variant="ghost"
+          class={actionClass}
           data-copy-raw-markdown
           title="Copy raw Markdown"
         >
-          <Copy class="size-4" />
+          <Copy class="size-3.5" />
           <span class="sr-only sm:not-sr-only" data-copy-raw-label>
             Copy raw
           </span>
@@ -84,11 +72,11 @@ const showDownload = Boolean(rawContent && downloadFilename);
             rel="noopener noreferrer"
             data-view-source
             size="sm"
-            variant="secondary"
-            class="cursor-pointer"
+            variant="ghost"
+            class:list={[actionClass, "cursor-pointer"]}
             title="View raw source in new tab"
           >
-            <FileCode class="size-4" />
+            <FileCode class="size-3.5" />
             <span class="sr-only sm:not-sr-only">View source</span>
           </Button>
         )}
@@ -98,18 +86,39 @@ const showDownload = Boolean(rawContent && downloadFilename);
           download={`${downloadName}.md`}
           data-download-markdown
           size="sm"
-          variant="secondary"
-          class="cursor-pointer"
+          variant="ghost"
+          class:list={[actionClass, "cursor-pointer"]}
           title="Download as Markdown"
         >
-          <Download class="size-4" />
+          <Download class="size-3.5" />
           <span class="sr-only sm:not-sr-only">Download .md</span>
         </Button>
       </ButtonGroup>
     )}
   </div>
 
-  <Separator />
+  <h1 class="max-w-3xl text-4xl font-bold leading-display tracking-display text-balance md:text-5xl">
+    {title}
+  </h1>
+
+  {summary && (
+    <p class="mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground md:text-lg">
+      {summary}
+    </p>
+  )}
+
+  <div class="mt-6 flex flex-wrap items-center gap-x-2.5 gap-y-2 border-t border-border/60 pt-4">
+    <GrowthStageBadge stage={growthStage} />
+    <span class="font-mono text-meta uppercase tracking-meta text-muted-foreground">
+      Updated {formatDate(updatedAt)}
+    </span>
+    <span aria-hidden="true" class="text-muted-foreground/40">
+      /
+    </span>
+    <span class="font-mono text-meta uppercase tracking-meta text-muted-foreground">
+      {readingTime} min read
+    </span>
+  </div>
 </header>
 
 <script>

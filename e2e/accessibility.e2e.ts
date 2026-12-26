@@ -7,6 +7,7 @@ const pages = [
   { name: "category", path: "/wiki/architecture/" },
   { name: "changelog", path: "/changelog/" },
   { name: "tags", path: "/tags/" },
+  { name: "404", path: "/404.html" },
 ];
 
 for (const target of pages) {

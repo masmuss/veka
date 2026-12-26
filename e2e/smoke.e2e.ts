@@ -37,6 +37,24 @@ test.describe("site smoke", () => {
     );
   });
 
+  test("sidebar filter narrows notes and clears", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto(NOTE_PATH);
+
+    const filter = page.locator("aside [data-nav-filter]");
+    await expect(filter).toBeVisible();
+
+    await filter.fill("security");
+    const visibleNotes = page.locator("aside [data-nav-note]:visible");
+    await expect(visibleNotes).toHaveCount(1);
+    await expect(visibleNotes).toContainText("Security Best Practices");
+
+    await page.locator("aside [data-nav-filter-clear]").click();
+    await expect(
+      page.locator("aside [data-nav-note]", { hasText: "Authentication Flow" }),
+    ).toBeVisible();
+  });
+
   test("theme toggle switches and persists", async ({ page }) => {
     await page.goto("/");
     const html = page.locator("html");

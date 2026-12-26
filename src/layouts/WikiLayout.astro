@@ -1,17 +1,15 @@
 ---
-import CodeCopy from "@/components/wiki/CodeCopy.astro";
-import HeadingAnchors from "@/components/wiki/HeadingAnchors.astro";
-import NoteGrid from "@/components/wiki/NoteGrid.astro";
-import WikiHeader from "@/components/wiki/WikiHeader.astro";
-import WikiPager from "@/components/wiki/WikiPager.astro";
-import WikiSidebarRight from "@/components/wiki/WikiSidebarRight.astro";
+import CodeCopy from "@/components/wiki/prose/CodeCopy.astro";
+import HeadingAnchors from "@/components/wiki/prose/HeadingAnchors.astro";
+import WikiHeader from "@/components/wiki/shell/WikiHeader.astro";
+import WikiPager from "@/components/wiki/nav/WikiPager.astro";
+import WikiSidebarRight from "@/components/wiki/shell/WikiSidebarRight.astro";
+import NoteLinkList from "@/components/wiki/note/NoteLinkList.astro";
 import WikiShell from "./WikiShell.astro";
-import { ChevronDown, List } from "@lucide/astro";
 import { generateBreadcrumbs } from "@/lib/wiki/generate-breadcrumbs";
 import { selectTocHeadings } from "@/lib/wiki/headings";
 import type { NoteNavigation } from "@/lib/wiki/navigation";
 import type { NoteSummary } from "@/lib/wiki/notes";
-import { getWikiHref } from "@/lib/wiki/slug";
 import type { GrowthStage } from "@/lib/wiki/types";
 
 interface Heading {
@@ -68,88 +66,83 @@ const tocHeadings = selectTocHeadings(headings);
   {breadcrumbs}
   hasRightSidebar
 >
-  <WikiHeader
-    {title}
-    summary={description}
-    {breadcrumbs}
-    {growthStage}
-    {updatedAt}
-    {readingTime}
-    {rawContent}
-    {downloadFilename}
-    {sourceHref}
-  />
+  <div class="max-w-reading">
+    <WikiHeader
+      {title}
+      summary={description}
+      {breadcrumbs}
+      {growthStage}
+      {updatedAt}
+      {readingTime}
+      {rawContent}
+      {downloadFilename}
+      {sourceHref}
+    />
 
-  <article class="custom-prose max-w-none" data-pagefind-body>
-    <slot />
-  </article>
+    <article class="custom-prose" data-pagefind-body>
+      <slot />
+    </article>
 
-  {related.length > 0 && (
-    <section
-      aria-labelledby="related-heading"
-      class="mt-12 border-t border-border pt-8"
-    >
-      <h2
-        id="related-heading"
-        class="mb-4 text-xs font-semibold uppercase tracking-widest text-muted-foreground"
+    {related.length > 0 && (
+      <section
+        aria-labelledby="related-heading"
+        class="mt-16 border-t border-border/70 pt-6"
       >
-        Related notes
-      </h2>
-      <NoteGrid notes={related} />
-    </section>
-  )}
+        <h2
+          id="related-heading"
+          class="mb-4 font-mono text-meta font-medium uppercase tracking-label text-muted-foreground"
+        >
+          Related notes
+        </h2>
+        <NoteLinkList notes={related} />
+      </section>
+    )}
 
-  {backlinks.length > 0 && (
-    <section
-      aria-labelledby="backlinks-heading"
-      class="mt-12 border-t border-border pt-8"
-    >
-      <h2
-        id="backlinks-heading"
-        class="mb-4 text-xs font-semibold uppercase tracking-widest text-muted-foreground"
+    {backlinks.length > 0 && (
+      <section
+        aria-labelledby="backlinks-heading"
+        class="mt-16 border-t border-border/70 pt-6"
       >
-        Linked from · {backlinks.length}{" "}
-        {backlinks.length === 1 ? "note" : "notes"}
-      </h2>
-      <div class="grid gap-2 sm:grid-cols-2">
-        {backlinks.map((note) => (
-          <a
-            href={getWikiHref(note.slug)}
-            class="rounded-lg border border-border bg-card px-4 py-3 transition-colors hover:border-primary/40 hover:bg-muted"
-          >
-            <h3 class="font-serif text-base font-medium">{note.title}</h3>
-            {note.description && (
-              <p class="mt-1 line-clamp-2 text-sm text-muted-foreground">
-                {note.description}
-              </p>
-            )}
-          </a>
-        ))}
-      </div>
-    </section>
-  )}
+        <h2
+          id="backlinks-heading"
+          class="mb-4 font-mono text-meta font-medium uppercase tracking-label text-muted-foreground"
+        >
+          Linked from · {backlinks.length}{" "}
+          {backlinks.length === 1 ? "note" : "notes"}
+        </h2>
+        <NoteLinkList notes={backlinks} />
+      </section>
+    )}
 
-  <WikiPager previous={navigation.previous} next={navigation.next} />
+    <WikiPager previous={navigation.previous} next={navigation.next} />
+  </div>
 
   {tocHeadings.length > 0 && (
-    <details class="group fixed bottom-4 right-4 z-40 w-auto max-w-[calc(100vw-2rem)] rounded-lg border border-border bg-background shadow-lg open:w-64 xl:hidden">
-      <summary class="flex cursor-pointer list-none items-center gap-2 px-3 py-2 text-xs font-semibold uppercase tracking-widest text-muted-foreground transition-colors hover:text-foreground [&::-webkit-details-marker]:hidden">
-        <List class="size-3.5 shrink-0" aria-hidden="true" />
+    <details class="group fixed bottom-4 right-4 z-40 w-auto wiki-mobile-toc rounded-md border border-border/70 bg-background/95 shadow-sm backdrop-blur-sm open:w-64 xl:hidden">
+      <summary class="flex cursor-pointer list-none items-center gap-2 px-3 py-2 font-mono text-meta font-medium uppercase tracking-eyebrow text-muted-foreground transition-colors hover:text-foreground [&::-webkit-details-marker]:hidden">
         Contents
-        <ChevronDown
-          class="ml-auto size-3.5 shrink-0 transition-transform group-open:rotate-180"
+        <span
           aria-hidden="true"
-        />
+          class="ml-auto text-sm leading-none group-open:hidden"
+        >
+          +
+        </span>
+        <span
+          aria-hidden="true"
+          class="ml-auto hidden text-sm leading-none group-open:inline"
+        >
+          −
+        </span>
       </summary>
       <nav
         aria-label="Table of contents"
-        class="max-h-[50vh] space-y-1 overflow-y-auto border-t border-border px-3 py-2"
+        class="wiki-mobile-toc-nav space-y-0.5 overflow-y-auto border-t border-border/60 px-3 py-2"
       >
         {tocHeadings.map((h) => (
           <a
             href={`#${h.slug}`}
             class:list={[
-              "block rounded py-1 text-sm leading-snug text-muted-foreground hover:text-foreground",
+              "block py-1 text-nav leading-snug text-muted-foreground hover:text-foreground",
               h.depth === 3 && "pl-3",
               h.depth === 4 && "pl-6",
             ]}
@@ -201,13 +194,12 @@ const tocHeadings = selectTocHeadings(headings);
           if (!slug) return;
 
           tocLinks.forEach((link, s) => {
-            if (s === slug) {
-              link.classList.add("text-primary", "font-medium");
-              link.classList.remove("text-muted-foreground");
-            } else {
-              link.classList.remove("text-primary", "font-medium");
-              link.classList.add("text-muted-foreground");
-            }
+            const isActive = s === slug;
+            link.classList.toggle("text-foreground", isActive);
+            link.classList.toggle("font-medium", isActive);
+            link.classList.toggle("border-accent", isActive);
+            link.classList.toggle("text-muted-foreground", !isActive);
+            link.classList.toggle("border-transparent", !isActive);
           });
         },
         {

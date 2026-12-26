@@ -1,10 +1,9 @@
 ---
 import {
   Collapsible,
-  CollapsibleTrigger,
   CollapsibleContent,
+  CollapsibleTrigger,
 } from "@/components/ui/collapsible";
-import { ChevronRight } from "@lucide/astro";
 // oxlint-disable-next-line import/no-self-import -- recursive tree component
 import WikiNavNode from "./WikiNavNode.astro";
 import type { WikiTreeNode } from "@/lib/wiki/nav-tree";
@@ -55,15 +54,15 @@ const shouldBeOpen = isRootCategory || isChildActive(node);
         href={node.href}
         aria-current={isActive ? "page" : undefined}
         class:list={[
-          "flex min-w-0 flex-1 items-center rounded-md py-1 pr-1 pl-2 transition-colors",
+          "flex min-h-6 min-w-0 flex-1 items-center rounded-sm py-1 pr-1 pl-2 transition-colors",
           getIndentClass(depth),
           isActive
-            ? "bg-muted/70 font-medium text-foreground"
-            : "text-muted-foreground hover:bg-muted/40 hover:text-foreground",
+            ? "font-medium text-foreground"
+            : "text-muted-foreground hover:text-foreground",
         ]}
       >
         {isRootCategory ? (
-          <span class="block text-xs font-semibold uppercase tracking-widest">
+          <span class="block font-mono text-micro font-semibold uppercase tracking-nav">
             {node.label}
           </span>
         ) : (
@@ -71,10 +70,21 @@ const shouldBeOpen = isRootCategory || isChildActive(node);
         )}
       </a>
       <CollapsibleTrigger
-        class="shrink-0 rounded-md p-1 text-muted-foreground/60 transition-colors hover:bg-muted/50 hover:text-foreground"
+        class="inline-flex size-6 shrink-0 items-center justify-center rounded-sm font-mono text-xs leading-none text-muted-foreground/60 transition-colors hover:text-foreground"
         aria-label={`Toggle ${node.label}`}
       >
-        <ChevronRight class="size-4 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
+        <span
+          class="group-data-[state=open]/collapsible:hidden"
+          aria-hidden="true"
+        >
+          +
+        </span>
+        <span
+          class="hidden group-data-[state=open]/collapsible:inline"
+          aria-hidden="true"
+        >
+          −
+        </span>
       </CollapsibleTrigger>
     </div>
     <CollapsibleContent animation="slide" class="flex flex-col space-y-0.5">
@@ -94,11 +104,11 @@ const shouldBeOpen = isRootCategory || isChildActive(node);
     data-nav-note
     data-nav-label={node.label}
     class:list={[
-      "flex items-center gap-2 rounded-md py-1 pr-2 pl-2 text-sm leading-snug transition-colors",
+      "flex min-h-6 items-center gap-2 rounded-sm py-1 pr-2 pl-2 text-nav leading-snug transition-colors",
       getIndentClass(depth),
       isActive
-        ? "bg-muted/70 font-medium text-foreground"
-        : "text-muted-foreground hover:bg-muted/40 hover:text-foreground",
+        ? "font-medium text-foreground"
+        : "text-muted-foreground hover:text-foreground",
     ]}
   >
     <span

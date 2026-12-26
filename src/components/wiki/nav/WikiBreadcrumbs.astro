@@ -9,13 +9,15 @@ import type { Breadcrumb as BreadcrumbType } from "@/lib/wiki/generate-breadcrum
 
 interface Props {
   breadcrumbs: BreadcrumbType[];
+  class?: string;
+  listClass?: string;
 }
 
-const { breadcrumbs } = Astro.props;
+const { breadcrumbs, class: className = "mb-4", listClass = "" } = Astro.props;
 ---
 
-<Breadcrumb class="mb-4">
-  <BreadcrumbList>
+<Breadcrumb class={className}>
+  <BreadcrumbList class={listClass}>
     <BreadcrumbItem>
       <a href="/">Home</a>
     </BreadcrumbItem>

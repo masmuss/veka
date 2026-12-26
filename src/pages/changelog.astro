@@ -1,7 +1,7 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { Badge } from "@/components/ui/badge";
-import GrowthStageBadge from "@/components/wiki/GrowthStageBadge.astro";
+import GrowthStageBadge from "@/components/wiki/note/GrowthStageBadge.astro";
 import { getChangelog } from "@/lib/wiki/content";
 import { getWikiHref } from "@/lib/wiki/slug";
 import { SITE } from "@/lib/site-config";
@@ -17,51 +17,81 @@ function formatDate(date: Date): string {
   title={`Changelog - ${SITE.name}`}
   description={`Recently created and updated notes in the ${SITE.name} wiki.`}
 >
-  <main id="main-content" class="mx-auto max-w-3xl px-4 py-16 md:py-24">
-    <header class="mb-12">
-      <p class="mb-1 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+  <main id="main-content" class="mx-auto max-w-3xl px-5 py-14 sm:px-8 md:py-20">
+    <header class="mb-14">
+      <p class="mb-4 font-mono text-meta font-medium uppercase tracking-label text-muted-foreground">
         Updates
       </p>
-      <h1 class="text-3xl font-bold tracking-tight md:text-4xl">Changelog</h1>
-      <p class="mt-3 text-muted-foreground">
-        {`${entries.length} ${entries.length === 1 ? "note" : "notes"}, most recently updated first.`}
+      <h1 class="max-w-3xl text-4xl font-bold leading-display tracking-display text-balance md:text-5xl">
+        Changelog
+      </h1>
+      <p class="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground md:text-lg">
+        Notes and updates from the garden, most recent first.
       </p>
+      <div class="mt-6 flex flex-wrap items-center gap-x-2.5 font-mono text-meta uppercase tracking-meta text-muted-foreground">
+        <span>
+          {`${entries.length} ${entries.length === 1 ? "note" : "notes"}`}
+        </span>
+        {entries.length > 0 && (
+          <>
+            <span aria-hidden="true" class="text-muted-foreground/40">
+              /
+            </span>
+            <span>Updated {formatDate(entries[0].updatedAt)}</span>
+          </>
+        )}
+      </div>
     </header>
 
-    <ol class="divide-y divide-border border-y border-border">
+    <ol class="border-t border-border/70">
       {entries.map((entry) => {
         const href = getWikiHref(entry.slug);
         return (
-          <li class="py-5">
-            <div class="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-              <time datetime={entry.updatedAt.toISOString()}>
+          <li class="grid gap-2.5 border-b border-border/60 py-6 sm:wiki-changelog-row sm:gap-6">
+            <div class="flex flex-wrap items-center gap-2 sm:flex-col sm:items-start">
+              <time
+                datetime={entry.updatedAt.toISOString()}
+                class="font-mono text-meta uppercase tracking-meta text-muted-foreground"
+              >
                 {formatDate(entry.updatedAt)}
               </time>
-              <GrowthStageBadge stage={entry.growthStage} />
-              {entry.isNew && <Badge variant="outline">New</Badge>}
-            </div>
-            <h2 class="mt-2 font-serif text-lg font-medium leading-snug">
-              <a href={href} class="transition-colors hover:text-accent">
-                {entry.title}
-              </a>
-            </h2>
-            {entry.description && (
-              <p class="mt-1 text-sm text-muted-foreground">
-                {entry.description}
-              </p>
-            )}
-            {entry.tags.length > 0 && (
-              <div class="mt-2 flex flex-wrap gap-1.5">
-                {entry.tags.map((tag) => (
-                  <a
-                    href={`/tag/${encodeURIComponent(tag)}/`}
-                    class="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary"
+              <div class="flex flex-wrap items-center gap-2">
+                <GrowthStageBadge stage={entry.growthStage} />
+                {entry.isNew && (
+                  <Badge
+                    variant="outline"
+                    class="rounded-sm font-mono text-micro uppercase leading-none tracking-badge"
                   >
-                    #{tag}
-                  </a>
-                ))}
+                    New
+                  </Badge>
+                )}
               </div>
-            )}
+            </div>
+
+            <div class="min-w-0">
+              <h2 class="font-serif text-lg font-medium leading-snug">
+                <a href={href} class="transition-colors hover:text-accent">
+                  {entry.title}
+                </a>
+              </h2>
+              {entry.description && (
+                <p class="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+                  {entry.description}
+                </p>
+              )}
+              {entry.tags.length > 0 && (
+                <div class="mt-2.5 flex flex-wrap gap-x-3 gap-y-1 font-mono text-meta">
+                  {entry.tags.map((tag) => (
+                    <a
+                      href={`/tag/${encodeURIComponent(tag)}/`}
+                      class="inline-flex min-h-6 items-center text-muted-foreground transition-colors hover:text-foreground"
+                    >
+                      #{tag}
+                    </a>
+                  ))}
+                </div>
+              )}
+            </div>
           </li>
         );
       })}
