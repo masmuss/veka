@@ -53,17 +53,19 @@ const BEJAMAS_ASTRO_FONTS = [
 // bejamas:astro-fonts:end
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const contentRoot = process.env.VEKA_CONTENT_DIR
+  ? path.resolve(__dirname, process.env.VEKA_CONTENT_DIR)
+  : path.resolve(__dirname, "src/content/wiki");
 const wikiRedirectPaths = new Set(
   buildWikiRedirects(
-    readWikiDocuments(path.resolve(__dirname, "src/content/wiki")).filter(
-      (document) => !document.draft,
-    ),
+    readWikiDocuments(contentRoot).filter((document) => !document.draft),
   ).map((redirect) => getWikiHref(redirect.from)),
 );
 
 export default defineConfig({
   site: SITE.url,
   trailingSlash: "always",
+  outDir: process.env.VEKA_OUT_DIR ?? "./dist",
   fonts: BEJAMAS_ASTRO_FONTS,
   vite: {
     plugins: [tailwindcss()],

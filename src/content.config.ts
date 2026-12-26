@@ -11,7 +11,7 @@ import { GROWTH_STAGES } from "@/lib/wiki/types";
 const wiki = defineCollection({
   loader: glob({
     pattern: "**/**/*.{md,mdx}",
-    base: "./src/content/wiki",
+    base: process.env.VEKA_CONTENT_DIR ?? "./src/content/wiki",
   }),
   schema: z.object({
     title: z

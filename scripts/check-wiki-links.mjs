@@ -5,7 +5,10 @@ import { validateWikiLinks } from "../src/lib/wiki/link-validation.ts";
 import { readWikiDocuments } from "../src/lib/wiki/wiki-files.ts";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const contentRoot = path.resolve(__dirname, "../src/content/wiki");
+const projectRoot = path.resolve(__dirname, "..");
+const contentRoot = process.env.VEKA_CONTENT_DIR
+  ? path.resolve(projectRoot, process.env.VEKA_CONTENT_DIR)
+  : path.resolve(projectRoot, "src/content/wiki");
 const documents = readWikiDocuments(contentRoot);
 const linkResult = validateWikiLinks(documents);
 const contentResult = validateContent(documents);
