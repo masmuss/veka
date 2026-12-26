@@ -11,8 +11,8 @@ Drop your Markdown files into the folder, and let the system weave them together
 ![Pagefind](https://img.shields.io/badge/Search-Pagefind-blue?style=flat-square)
 
 ![Veka Dashboard Preview](./docs/assets/preview-home.png)
-![Note Preview](./docs/assets/preview-note.png)
-![Note Preview](./docs/assets/preview-note-2.png)
+![Note Detail Preview](./docs/assets/preview-note.png)
+![Note Detail Preview with Sidebar and TOC](./docs/assets/preview-note-2.png)
 
 Production demo available at [demo-veka.khoirul.me](https://demo-veka.khoirul.me) or [wiki.khoirul.me](https://wiki.khoirul.me)
 
@@ -24,10 +24,38 @@ Production demo available at [demo-veka.khoirul.me](https://demo-veka.khoirul.me
 - **Ultra-Fast Static Search:** Powered by [Pagefind](https://pagefind.app/). Search is indexed locally during the build process — no third-party services required.
 - **Zod Schema Validation:** Frontmatter is strictly validated. No more build errors from a missing title or incorrectly formatted date.
 - **"Digital Garden" Concept:** Comes with a `growthStage` property (`seedling`, `budding`, `evergreen`) to track the maturity level of each note, static backlinks and related notes, a changelog, and pinned/recently updated sections on the home page.
+- **Minimalist Editorial UI:** Warm stone palette, Spectral headings, Geist body text, Geist Mono metadata, a constrained reading column, flat hairline cards, sticky sidebars with a colophon, and full light/dark themes.
 - **Wiki Links:** Use `[[note]]`, `[[note|alias]]`, and `[[note#heading]]` links. Unresolved links are highlighted, and `bun run check:links` reports broken links, ambiguous basenames, missing heading anchors, links to drafts, reversed dates, conflicting aliases, and duplicate slugs/titles.
 - **Feeds & Discovery:** RSS feed at `/rss.xml`, per-tag feeds at `/tag/<tag>/rss.xml`, tag pages, sitemap, and `llms.txt` for AI discovery.
 - **Static Mermaid Diagrams:** Write ` ```mermaid ` fences and get build-time SVG from [Pele](https://pele.run/) with no client JavaScript.
 - **Automated Quality Gates:** Playwright smoke tests, axe accessibility checks (light and dark), Lighthouse CI, weekly external link checks, and strict content validation run alongside the unit tests.
+
+---
+
+## 🎨 Design & Pages
+
+Veka is built as a quiet, document-first reading interface: **Spectral** for editorial headings, **Geist** for body copy, and **Geist Mono** for metadata and controls. The warm stone palette, hairline dividers, flat cards, and generous whitespace keep the focus on writing, while light and dark themes share the same semantic tokens.
+
+Layouts adapt from a single reading column to a three-column desktop grid with a sticky wiki index, reading column, and current-page TOC. On mobile, navigation moves into an accessible drawer and the TOC collapses into a compact `+`/`−` panel. Note pages expose copy raw, view source, and download actions, plus related notes, backlinks, and previous/next navigation.
+
+| Route                                            | Purpose                                                                         |
+| ------------------------------------------------ | ------------------------------------------------------------------------------- |
+| `/`                                              | Home: pinned notes, recently updated notes, and category sections               |
+| `/wiki/`                                         | Wiki index note                                                                 |
+| `/wiki/<note>/`                                  | Note detail: prose, TOC, metadata, actions, related notes, backlinks, and pager |
+| `/wiki/<category>/`                              | Category page with a subsection index and note grid                             |
+| `/tags/`                                         | Alphabetical tag index                                                          |
+| `/tag/<tag>/`                                    | Tag detail with its own RSS feed                                                |
+| `/changelog/`                                    | Timeline of published notes sorted by recent updates                            |
+| `/404.html`                                      | Minimal not-found page                                                          |
+| `/rss.xml`, `/tag/<tag>/rss.xml`                 | Site and per-tag RSS feeds                                                      |
+| `/raw/<note>.md`                                 | Raw note source served as `text/plain`                                          |
+| `/llms.txt`, `/robots.txt`, `/sitemap-index.xml` | Discovery endpoints                                                             |
+
+More views:
+
+![Changelog timeline preview](./docs/assets/preview-changelog.png)
+![Tags index preview](./docs/assets/preview-tags.png)
 
 ---
 
@@ -85,6 +113,20 @@ Fallow runs on pull requests in `.github/workflows/fallow.yml`, auditing changed
 
 Zed project settings live in `.zed/settings.json` (workspace TypeScript, Astro language server, and formatter) with dev/check/validate tasks in `.zed/tasks.json`.
 
+## 🧭 Interaction Reference
+
+The Playwright smoke suite exercises these core flows against the built site:
+
+| Flow           | Key elements / locators                                             | Expected outcome                                                                                                                    |
+| -------------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Global search  | `[data-open-search]`, `[data-search-input]`, `[data-search-result]` | Dialog opens focused; querying `authentication` returns 2 results and the first links to `/wiki/architecture/auth-flow/`            |
+| Sidebar filter | `[data-nav-filter]`, `[data-nav-note]`, `[data-nav-filter-clear]`   | Filtering by `security` leaves only `Security Best Practices` visible; clearing restores the tree                                   |
+| Note TOC       | `[data-toc]`, heading `id`s                                         | Clicking `Diagrams` updates the URL to `#diagrams`, scrolls the heading below the sticky header, and highlights the active TOC link |
+| Copy code      | `.code-copy-button`                                                 | Clicking toggles `Copy` → `Copied` and sets `data-copied="true"`                                                                    |
+| Theme toggle   | `#theme-toggle`, `html.dark`                                        | Toggles light/dark, updates `aria-pressed`, and persists the choice in `localStorage`                                               |
+
+Browser tests live in `e2e/smoke.e2e.ts` and `e2e/accessibility.e2e.ts`.
+
 ## 📝 How to Write Notes
 
 All your notes live in the `src/content/wiki/` directory. Feel free to create new sub-directories. Every `.md` or `.mdx` file must include the following frontmatter:
@@ -122,25 +164,39 @@ The frontmatter `title` renders as the page's only H1; top-level `#` headings in
 ```plaintext
 ├── src/
 │   ├── components/          # Header, search, ThemeToggle, SEO, wiki components
+│   │   ├── shell/           # Site-wide head and theme primitives
+│   │   ├── search/          # Command-palette search dialog
+│   │   ├── seo/             # Meta, Open Graph, and JSON-LD
+│   │   ├── ui/              # Shared UI primitives
+│   │   └── wiki/            # Wiki UI grouped by role
+│   │       ├── page/        # Route-level templates: note, category, redirect
+│   │       ├── shell/       # Header, sidebars, and colophon
+│   │       ├── nav/         # Nav tree, breadcrumbs, and pager
+│   │       ├── note/        # Note cards, grid, and growth badges
+│   │       └── prose/       # Copy code, heading anchors, and file tree
 │   ├── content/
 │   │   └── wiki/            # Your markdown files and folders
 │   ├── content.config.ts    # Zod schema validation
 │   ├── layouts/
 │   │   ├── BaseLayout.astro # HTML shell, delegates head to BaseHead
-│   │   └── WikiLayout.astro # 3-Column Grid (Nav, Content, TOC)
+│   │   └── WikiLayout.astro # 3-column grid (nav, reading column, TOC)
 │   ├── lib/
-│   │   ├── wiki/            # Wiki links, backlinks, remark plugins, nav helpers
+│   │   ├── wiki/            # Wiki links, backlinks, related notes, remark plugins
 │   │   ├── seo.ts           # Title/description normalization & canonical URL
 │   │   └── site-config.ts   # Site-wide configuration (name, URL, OG image, etc.)
 │   └── pages/
 │       ├── index.astro      # Dashboard / Home
-│       ├── changelog.astro  # Recently updated notes
-│       ├── 404.astro
-│       ├── rss.xml.ts       # RSS feed
+│       ├── changelog.astro  # Timeline of recently updated notes
+│       ├── 404.astro        # Minimal not-found page
+│       ├── rss.xml.ts       # Site RSS feed
 │       ├── llms.txt.ts      # AI-readable note index
 │       ├── robots.txt.ts    # Generated from SITE.url
-│       ├── tags/            # Tag index and detail pages
-│       └── wiki/[...slug].astro # Dynamic routing engine
+│       ├── tags/            # Alphabetical tag index
+│       ├── tag/[tag].astro  # Tag detail page
+│       ├── tag/[tag]/rss.xml.ts # Per-tag RSS feed
+│       ├── raw/[...slug].md.ts # Raw note source endpoint
+│       └── wiki/[...slug].astro # Dynamic note/category/redirect routing
+├── docs/assets/             # README preview screenshots
 ├── e2e/                     # Playwright smoke and axe accessibility tests
 ├── scripts/                 # Wiki check, CI budget, validation, and quality scripts
 ├── tests/                   # Unit tests (bun:test)
@@ -166,6 +222,8 @@ export const SITE = {
 };
 ```
 
+Design tokens live in `src/assets/styles/global.css`, and prose typography lives in `src/assets/styles/prose.css`.
+
 SEO features (auto-generated per page):
 
 - `<title>` normalization — appends `" | Veka"` if not present, truncates at 60 chars
@@ -173,7 +231,7 @@ SEO features (auto-generated per page):
 - Open Graph tags (`og:title`, `og:description`, `og:image`, `og:type`, `og:url`, `og:site_name`)
 - Twitter Card tags (`twitter:card`, `twitter:title`, `twitter:description`, `twitter:image`)
 - Canonical URL — strips hash and normalizes trailing slashes to match `trailingSlash: "always"`
-- JSON-LD structured data — `WebSite` for all pages, `Article` for wiki notes (with `datePublished`, `dateModified`, `keywords`)
+- JSON-LD structured data — `WebSite` for all pages, `Article` for wiki notes (with `datePublished`, `dateModified`, `keywords`), and `BreadcrumbList` for notes and categories
 - Article metadata — `article:published_time`, `article:modified_time`, `article:tag` for wiki pages
 
 ## 🌍 Deployment
