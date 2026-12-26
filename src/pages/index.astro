@@ -49,12 +49,19 @@ const [categories, { pinned, recentlyUpdated }] = await Promise.all([
       </section>
     ))}
 
-    <footer class="flex justify-center">
+    <footer class="flex flex-wrap justify-center gap-6">
       <a
         href="/tags/"
         class="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
       >
         Browse tags
+        <ArrowRight class="size-4" />
+      </a>
+      <a
+        href="/changelog/"
+        class="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+      >
+        Changelog
         <ArrowRight class="size-4" />
       </a>
     </footer>
