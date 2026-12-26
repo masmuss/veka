@@ -95,6 +95,8 @@ Use one logical change per commit. Branch from `dev` with a topic branch such as
 | `quality`   | `bun run test:quality`: build, Playwright smoke/axe, Lighthouse CI; uploads reports on failure. |
 | `release`   | On `main` only, after all other jobs pass: `semantic-release`.                                  |
 
+The `node_modules` cache is keyed by the exact `bun.lock` hash without fallback restore keys. Lockfile changes therefore start from a clean `bun install --frozen-lockfile` instead of layering new packages over a stale `node_modules` layout.
+
 `.github/workflows/fallow.yml` runs `fallow audit` on pull requests and merge queue and comments findings. `.github/workflows/external-links.yml` runs every Monday at 06:00 UTC (and manually via workflow dispatch) to run `bun run check:external-links`.
 
 ## Release Flow
