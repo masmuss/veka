@@ -12,9 +12,7 @@ const sortedRootKeys = sortTreeNodes(root);
 ---
 
 <nav aria-label="Wiki navigation" data-wiki-nav>
-  <div
-    class="sticky top-0 z-10 -mx-1 mb-2 bg-background/95 px-1 pb-2 backdrop-blur-sm"
-  >
+  <div class="sticky top-0 z-10 -mx-1 mb-2 bg-background/95 px-1 pb-2 backdrop-blur-sm">
     <div class="relative">
       <Search
         class="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground"
@@ -41,13 +39,11 @@ const sortedRootKeys = sortTreeNodes(root);
   </div>
 
   <div data-nav-roots class="space-y-0.5">
-    {
-      sortedRootKeys.map((key) => (
-        <div class="pb-4" data-nav-root>
-          <WikiNavNode node={root[key]} depth={0} currentPath={currentPath} />
-        </div>
-      ))
-    }
+    {sortedRootKeys.map((key) => (
+      <div class="pb-4" data-nav-root>
+        <WikiNavNode node={root[key]} depth={0} currentPath={currentPath} />
+      </div>
+    ))}
   </div>
 
   <p data-nav-empty class="hidden px-2 py-1 text-xs text-muted-foreground">

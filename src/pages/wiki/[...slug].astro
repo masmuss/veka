@@ -49,14 +49,12 @@ export async function getStaticPaths() {
 const props = Astro.props;
 ---
 
-{
-  props.kind === "category" ? (
-    <WikiCategoryPage category={props.category} />
-  ) : (
-    <WikiNotePage
-      entry={props.entry}
-      backlinks={props.backlinks}
-      navigation={props.navigation}
-    />
-  )
-}
+{props.kind === "category" ? (
+  <WikiCategoryPage category={props.category} />
+) : (
+  <WikiNotePage
+    entry={props.entry}
+    backlinks={props.backlinks}
+    navigation={props.navigation}
+  />
+)}

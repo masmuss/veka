@@ -17,17 +17,15 @@ const tags = await getTags();
     </header>
 
     <div class="flex flex-wrap gap-2">
-      {
-        tags.map(({ tag, count }) => (
-          <a
-            href={`/tag/${encodeURIComponent(tag)}/`}
-            class="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1.5 text-sm transition-colors hover:bg-primary/10 hover:text-primary"
-          >
-            {tag}
-            <span class="text-xs text-muted-foreground">{count}</span>
-          </a>
-        ))
-      }
+      {tags.map(({ tag, count }) => (
+        <a
+          href={`/tag/${encodeURIComponent(tag)}/`}
+          class="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1.5 text-sm transition-colors hover:bg-primary/10 hover:text-primary"
+        >
+          {tag}
+          <span class="text-xs text-muted-foreground">{count}</span>
+        </a>
+      ))}
     </div>
   </main>
 </BaseLayout>

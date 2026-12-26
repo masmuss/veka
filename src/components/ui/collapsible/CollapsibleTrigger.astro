@@ -16,23 +16,17 @@ const {
 } = Astro.props as Props;
 ---
 
-{
-  asChild ? (
-    <div
-      data-slot="collapsible-trigger"
-      data-as-child
-      class={cn("", className)}
-    >
-      <slot />
-    </div>
-  ) : (
-    <button
-      {...rest}
-      type={type}
-      data-slot="collapsible-trigger"
-      class={cn("", className)}
-    >
-      <slot />
-    </button>
-  )
-}
+{asChild ? (
+  <div data-slot="collapsible-trigger" data-as-child class={cn("", className)}>
+    <slot />
+  </div>
+) : (
+  <button
+    {...rest}
+    type={type}
+    data-slot="collapsible-trigger"
+    class={cn("", className)}
+  >
+    <slot />
+  </button>
+)}

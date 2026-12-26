@@ -77,71 +77,67 @@ const tocHeadings = selectTocHeadings(headings);
     <slot />
   </article>
 
-  {
-    backlinks.length > 0 && (
-      <section
-        aria-labelledby="backlinks-heading"
-        class="mt-12 border-t border-border pt-8"
+  {backlinks.length > 0 && (
+    <section
+      aria-labelledby="backlinks-heading"
+      class="mt-12 border-t border-border pt-8"
+    >
+      <h2
+        id="backlinks-heading"
+        class="mb-4 text-xs font-semibold uppercase tracking-widest text-muted-foreground"
       >
-        <h2
-          id="backlinks-heading"
-          class="mb-4 text-xs font-semibold uppercase tracking-widest text-muted-foreground"
-        >
-          Linked from · {backlinks.length}{" "}
-          {backlinks.length === 1 ? "note" : "notes"}
-        </h2>
-        <div class="grid gap-2 sm:grid-cols-2">
-          {backlinks.map((note) => (
-            <a
-              href={`/wiki/${note.id}/`}
-              class="rounded-lg border border-border bg-card px-4 py-3 transition-colors hover:border-primary/40 hover:bg-muted"
-            >
-              <h3 class="font-serif text-base font-medium">{note.title}</h3>
-              {note.description && (
-                <p class="mt-1 line-clamp-2 text-sm text-muted-foreground">
-                  {note.description}
-                </p>
-              )}
-            </a>
-          ))}
-        </div>
-      </section>
-    )
-  }
+        Linked from · {backlinks.length}{" "}
+        {backlinks.length === 1 ? "note" : "notes"}
+      </h2>
+      <div class="grid gap-2 sm:grid-cols-2">
+        {backlinks.map((note) => (
+          <a
+            href={`/wiki/${note.id}/`}
+            class="rounded-lg border border-border bg-card px-4 py-3 transition-colors hover:border-primary/40 hover:bg-muted"
+          >
+            <h3 class="font-serif text-base font-medium">{note.title}</h3>
+            {note.description && (
+              <p class="mt-1 line-clamp-2 text-sm text-muted-foreground">
+                {note.description}
+              </p>
+            )}
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
 
   <WikiPager previous={navigation.previous} next={navigation.next} />
 
-  {
-    tocHeadings.length > 0 && (
-      <details class="group fixed bottom-4 right-4 z-40 w-auto max-w-[calc(100vw-2rem)] rounded-lg border border-border bg-background shadow-lg open:w-64 xl:hidden">
-        <summary class="flex cursor-pointer list-none items-center gap-2 px-3 py-2 text-xs font-semibold uppercase tracking-widest text-muted-foreground transition-colors hover:text-foreground [&::-webkit-details-marker]:hidden">
-          <List class="size-3.5 shrink-0" aria-hidden="true" />
-          Contents
-          <ChevronDown
-            class="ml-auto size-3.5 shrink-0 transition-transform group-open:rotate-180"
-            aria-hidden="true"
-          />
-        </summary>
-        <nav
-          aria-label="Table of contents"
-          class="max-h-[50vh] space-y-1 overflow-y-auto border-t border-border px-3 py-2"
-        >
-          {tocHeadings.map((h) => (
-            <a
-              href={`#${h.slug}`}
-              class:list={[
-                "block rounded py-1 text-sm leading-snug text-muted-foreground hover:text-foreground",
-                h.depth === 3 && "pl-3",
-                h.depth === 4 && "pl-6",
-              ]}
-            >
-              {h.text}
-            </a>
-          ))}
-        </nav>
-      </details>
-    )
-  }
+  {tocHeadings.length > 0 && (
+    <details class="group fixed bottom-4 right-4 z-40 w-auto max-w-[calc(100vw-2rem)] rounded-lg border border-border bg-background shadow-lg open:w-64 xl:hidden">
+      <summary class="flex cursor-pointer list-none items-center gap-2 px-3 py-2 text-xs font-semibold uppercase tracking-widest text-muted-foreground transition-colors hover:text-foreground [&::-webkit-details-marker]:hidden">
+        <List class="size-3.5 shrink-0" aria-hidden="true" />
+        Contents
+        <ChevronDown
+          class="ml-auto size-3.5 shrink-0 transition-transform group-open:rotate-180"
+          aria-hidden="true"
+        />
+      </summary>
+      <nav
+        aria-label="Table of contents"
+        class="max-h-[50vh] space-y-1 overflow-y-auto border-t border-border px-3 py-2"
+      >
+        {tocHeadings.map((h) => (
+          <a
+            href={`#${h.slug}`}
+            class:list={[
+              "block rounded py-1 text-sm leading-snug text-muted-foreground hover:text-foreground",
+              h.depth === 3 && "pl-3",
+              h.depth === 4 && "pl-6",
+            ]}
+          >
+            {h.text}
+          </a>
+        ))}
+      </nav>
+    </details>
+  )}
 
   <Fragment slot="right">
     <WikiSidebarRight headings={headings} {tags} />

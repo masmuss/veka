@@ -29,13 +29,11 @@ const { hasRightSidebar = false, ...seo } = Astro.props;
         <slot />
       </main>
 
-      {
-        hasRightSidebar && (
-          <aside class="hidden xl:block">
-            <slot name="right" />
-          </aside>
-        )
-      }
+      {hasRightSidebar && (
+        <aside class="hidden xl:block">
+          <slot name="right" />
+        </aside>
+      )}
     </div>
 
     <!-- Mobile nav drawer -->
@@ -43,8 +41,7 @@ const { hasRightSidebar = false, ...seo } = Astro.props;
       <div
         id="mobile-nav-backdrop"
         class="fixed inset-0 bg-black/30 backdrop-blur-sm"
-      >
-      </div>
+      ></div>
       <div
         id="mobile-nav-panel"
         role="dialog"
@@ -52,14 +49,13 @@ const { hasRightSidebar = false, ...seo } = Astro.props;
         aria-labelledby="mobile-nav-title"
         class="fixed inset-y-0 left-0 z-10 flex w-72 max-w-[80vw] flex-col bg-background border-r border-border shadow-lg"
       >
-        <div
-          class="flex items-center justify-between border-b border-border h-16 px-4"
-        >
+        <div class="flex items-center justify-between border-b border-border h-16 px-4">
           <span
             id="mobile-nav-title"
             class="font-serif text-lg font-semibold tracking-tight"
-            >Navigation</span
           >
+            Navigation
+          </span>
           <Button
             variant="ghost"
             size="icon"

@@ -15,48 +15,39 @@ const [categories, { pinned, recentlyUpdated }] = await Promise.all([
 <BaseLayout title={`${SITE.title} - Home`}>
   <main id="main-content" class="mx-auto max-w-5xl px-4 py-16 md:py-24">
     <header class="mb-16">
-      <h1 class="text-3xl font-bold tracking-tight md:text-4xl">
-        {SITE.name}
-      </h1>
+      <h1 class="text-3xl font-bold tracking-tight md:text-4xl">{SITE.name}</h1>
       <p class="mt-3 text-muted-foreground">
-        A living collection of notes. Press <Kbd class="mx-1">⌘K</Kbd> anytime to
-        search.
+        A living collection of notes. Press <Kbd class="mx-1">⌘K</Kbd> anytime
+        to search.
       </p>
     </header>
 
-    {
-      pinned.length > 0 && (
-        <section class="mb-14">
-          <h2 class="mb-4 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-            Pinned · {pinned.length} {pinned.length === 1 ? "note" : "notes"}
-          </h2>
-          <NoteGrid notes={pinned} />
-        </section>
-      )
-    }
+    {pinned.length > 0 && (
+      <section class="mb-14">
+        <h2 class="mb-4 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+          Pinned · {pinned.length} {pinned.length === 1 ? "note" : "notes"}
+        </h2>
+        <NoteGrid notes={pinned} />
+      </section>
+    )}
 
-    {
-      recentlyUpdated.length > 0 && (
-        <section class="mb-14">
-          <h2 class="mb-4 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-            Recently updated
-          </h2>
-          <NoteGrid notes={recentlyUpdated} />
-        </section>
-      )
-    }
+    {recentlyUpdated.length > 0 && (
+      <section class="mb-14">
+        <h2 class="mb-4 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+          Recently updated
+        </h2>
+        <NoteGrid notes={recentlyUpdated} />
+      </section>
+    )}
 
-    {
-      categories.map(({ name, notes }) => (
-        <section class="mb-14">
-          <h2 class="mb-4 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-            {name} &middot; {notes.length}{" "}
-            {notes.length === 1 ? "note" : "notes"}
-          </h2>
-          <NoteGrid notes={notes} />
-        </section>
-      ))
-    }
+    {categories.map(({ name, notes }) => (
+      <section class="mb-14">
+        <h2 class="mb-4 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+          {name} &middot; {notes.length} {notes.length === 1 ? "note" : "notes"}
+        </h2>
+        <NoteGrid notes={notes} />
+      </section>
+    ))}
 
     <footer class="flex justify-center">
       <a
