@@ -98,21 +98,22 @@ getStaticPaths
 
 `src/lib/wiki/` derives the rest:
 
-| Concern                | Modules                                                                                                    |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Content and visibility | `content.ts`, `visibility.ts`, `wiki-files.ts`, `types.ts`                                                 |
-| Schema and URLs        | `frontmatter.ts`, `slug.ts`, `redirects.ts`, `dates.ts`                                                    |
-| Links and validation   | `wiki-links.ts`, `wiki-link-resolver.ts`, `link-validation.ts`, `backlinks.ts`                             |
-| Navigation             | `nav-tree.ts`, `tree-utils.ts`, `navigation.ts`, `categories.ts`, `generate-breadcrumbs.ts`                |
-| Discovery              | `notes.ts`, `tags.ts`, `get-tags.ts`, `changelog.ts`, `related-notes.ts`, `headings.ts`, `reading-time.ts` |
-| Content validation     | `content-validation.ts`, `external-links.ts`                                                               |
-| Markdown plugins       | `remark-*.mjs`, `rehype-*.mjs`                                                                             |
+| Concern                | Modules                                                                                                                                           |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Content and visibility | `content.ts`, `visibility.ts`, `wiki-files.ts`, `types.ts`                                                                                        |
+| Schema and URLs        | `frontmatter.ts`, `slug.ts`, `redirects.ts`, `dates.ts`                                                                                           |
+| Links and validation   | `wiki-links.ts`, `wiki-link-resolver.ts`, `link-validation.ts`, `backlinks.ts`                                                                    |
+| Navigation             | `nav-tree.ts`, `tree-utils.ts`, `sort-order.ts`, `nav-order.ts`, `nav-order-file.ts`, `navigation.ts`, `categories.ts`, `generate-breadcrumbs.ts` |
+| Discovery              | `notes.ts`, `tags.ts`, `get-tags.ts`, `changelog.ts`, `related-notes.ts`, `headings.ts`, `reading-time.ts`                                        |
+| Content validation     | `content-validation.ts`, `external-links.ts`                                                                                                      |
+| Markdown plugins       | `remark-*.mjs`, `rehype-*.mjs`                                                                                                                    |
 
 Important rules:
 
 - Drafts are filtered out in production but visible in dev (`filterVisibleEntries`). Links from published notes to drafts fail `check:links`.
 - Related notes score shared tags at weight 2 and bidirectional wiki links at weight 4, keeping the top 3 with recency as tie-breaker.
 - Category labels are humanized from folder segments. `.md` and `.mdx` files at the same path derive their slug from the file path unless `slug` overrides it.
+- Manual ordering comes from note `order` frontmatter and the optional `_nav.json` category map, resolved through `sort-order.ts` for the sidebar tree, pager, and category pages. Unknown category paths fail validation.
 - `VEKA_CONTENT_DIR` and `VEKA_OUT_DIR` override content and output locations for isolated tests such as `bun run test:scale`.
 - Redirects do not override existing notes, categories, or another redirect source; reserved paths are excluded.
 

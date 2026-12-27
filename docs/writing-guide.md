@@ -36,6 +36,7 @@ growthStage: "budding"
 | `updatedAt`    | Yes      | Date, preferably `YYYY-MM-DD`. Update on meaningful edits.                                                                                                                              |
 | `tags`         | No       | String array, trimmed and deduplicated. Defaults to `[]`. See [Tags](#tags).                                                                                                            |
 | `isPinned`     | No       | Defaults to `false`. Pin only hub or high-value entry notes; the home page shows every pinned note.                                                                                     |
+| `order`        | No       | Integer for manual sorting in the sidebar, category lists, and pager. Lower values come first; tied or unordered items fall back to the default alphabetical order.                     |
 | `growthStage`  | No       | `seedling`, `budding`, or `evergreen`. Defaults to `seedling`.                                                                                                                          |
 | `draft`        | No       | Defaults to `false`. `true` hides the note from production routes, navigation, tags, feeds, and search; it stays visible in dev.                                                        |
 | `aliases`      | No       | Alternate names accepted by `[[wiki links]]`. Not redirect routes. Use only for real synonyms or old names.                                                                             |
@@ -52,7 +53,7 @@ Do not use tags to express status (`pinned`, `new`, `draft`, `seedling`); use th
 
 ## Folders and Categories
 
-Folders under `src/content/wiki/` are the URL and navigation structure. There is no separate category configuration:
+Folders under `src/content/wiki/` are the URL and navigation structure. Folder names define labels and URLs; only manual ordering uses the optional `_nav.json`.
 
 - `src/content/wiki/architecture/auth-flow.md` becomes `/wiki/architecture/auth-flow/` and appears under the `architecture` section on the home page and sidebar tree.
 - Nested folders create nested sections and category pages, for example `architecture/decisions/0001-client-only.md` appears beneath `architecture`.
@@ -71,6 +72,27 @@ Recommended folder habits:
   - `api/` for endpoint references and integration contracts.
 - Add a new top-level folder only when a new domain is clearly distinct; avoid creating near-duplicate sections such as both `guide/` and `guides/`.
 - Moving a published file changes its URL. Add the old path to `redirectFrom` and update wiki links in the same change.
+
+### Manual Ordering
+
+Notes and categories are sorted alphabetically by default. To pin a custom order, set `order` in a note's frontmatter and/or add `src/content/wiki/_nav.json` for categories:
+
+```json
+{
+  "projects": 10,
+  "architecture": 20,
+  "architecture/decisions": 10,
+  "architecture/decisions/records": 20,
+  "guides": 30,
+  "notes": 40,
+  "api": 50
+}
+```
+
+- Keys are folder paths relative to the content root, using lowercase slash-separated segments. Nested keys target subcategories and sub-subcategories: `architecture/decisions` orders that subcategory among the children of `architecture`, while `architecture/decisions/records` orders the sub-subcategory among the children of `architecture/decisions`. Each level is sorted independently. Unknown paths fail `bun run check:links` and the build.
+- Numbers sort ascending. Items with an explicit order come before items without one; ties and unordered items keep the default order (notes before folders, then alphabetical).
+- Notes and categories share one ordering space among siblings. If ordered categories should stay below a root note such as `index`, give that note an explicit `order` too.
+- The same order drives the sidebar tree, prev/next pager, and notes/subcategories on category pages. The config file is optional; the repository ships with a working sample at `src/content/wiki/_nav.json`, including the three-level `architecture/decisions/records` hierarchy.
 
 ## Tags
 
@@ -135,7 +157,7 @@ Veka supports standard Markdown plus these extensions:
 - **Math**: inline `$...$` and block `$$...$$` via KaTeX.
 - **Highlights and sub/superscripts**: `==highlighted==`, `H,,2,,O`, `X^2^`.
 - **Keyboard keys**: `<kbd>Ctrl</kbd> + <kbd>C</kbd>`.
-- **Mermaid**: ` ```mermaid ` blocks render to static SVG at build time through Pele. Pele supports a subset of Mermaid; check its compatibility page and keep diagrams focused. No client JavaScript is shipped for diagrams.
+- **Mermaid**: ` ```mermaid ` blocks render to static SVG at build time through Pele. Pele supports a subset of Mermaid; check its compatibility page and keep diagrams focused. Diagrams are progressively enhanced with zoom controls (50–300%), a Mermaid source toggle, and a larger dialog view with its own zoom controls.
 - **File trees**: in `.mdx`, import `FileTree` from `@/components/wiki/prose/FileTree.astro` after frontmatter and wrap an indented Markdown list in `<FileTree>...</FileTree>`.
 - **Images**: provide meaningful alt text. Images are lazy-loaded and styled with constrained width and radius.
 

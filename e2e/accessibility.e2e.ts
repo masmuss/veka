@@ -33,3 +33,19 @@ test("note page has no axe violations in dark mode", async ({ page }) => {
 
   expect(results.violations).toEqual([]);
 });
+
+test("diagram dialog has no axe violations", async ({ page }) => {
+  await page.goto("/wiki/notes/markdown-kitchen-sink/");
+  await page
+    .locator("[data-pele-diagram]")
+    .first()
+    .locator('[data-pele-action="open-dialog"]')
+    .click();
+  await expect(page.locator("dialog[data-pele-dialog]")).toBeVisible();
+
+  const results = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .analyze();
+
+  expect(results.violations).toEqual([]);
+});

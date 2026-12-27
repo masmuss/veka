@@ -1,0 +1,9 @@
+{
+  "projects": 10,
+  "architecture": 20,
+  "architecture/decisions": 10,
+  "architecture/decisions/records": 20,
+  "guides": 30,
+  "notes": 40,
+  "api": 50
+}

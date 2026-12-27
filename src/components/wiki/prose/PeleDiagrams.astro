@@ -1,0 +1,396 @@
+---
+---
+
+<script>
+  const ZOOM_MIN = 0.5;
+  const ZOOM_MAX = 3;
+  const ZOOM_STEP = 0.25;
+
+  interface SvgDimensions {
+    width: number;
+    height: number;
+  }
+
+  interface ZoomState {
+    zoom: number;
+    naturalWidth: number;
+    naturalHeight: number;
+    isDialog: boolean;
+    svg: SVGSVGElement;
+    viewport: HTMLElement;
+    zoomValue: HTMLElement;
+    resetButton: HTMLButtonElement;
+    zoomInButton: HTMLButtonElement;
+    zoomOutButton: HTMLButtonElement;
+  }
+
+  interface DiagramToolbar {
+    element: HTMLElement;
+    zoomValue: HTMLElement;
+    zoomOutButton: HTMLButtonElement;
+    resetButton: HTMLButtonElement;
+    zoomInButton: HTMLButtonElement;
+    sourceButton: HTMLButtonElement;
+    expandButton: HTMLButtonElement;
+  }
+
+  interface DialogUi {
+    dialog: HTMLDialogElement;
+    canvas: HTMLElement;
+    viewport: HTMLElement;
+    zoomValue: HTMLElement;
+    zoomOutButton: HTMLButtonElement;
+    resetButton: HTMLButtonElement;
+    zoomInButton: HTMLButtonElement;
+    closeButton: HTMLButtonElement;
+  }
+
+  let inlineStates: ZoomState[] = [];
+  let activeDialog: DialogUi | null = null;
+  let dialogState: ZoomState | null = null;
+  let dialogReturnFocus: HTMLElement | null = null;
+  let previousRootOverflow = "";
+  let sourceIdCounter = 0;
+  let resizeFrame = 0;
+
+  function clampZoom(value: number): number {
+    return Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, value));
+  }
+
+  function getSvgDimensions(svg: SVGSVGElement): SvgDimensions {
+    const viewBox = svg.viewBox.baseVal;
+    if (viewBox.width > 0 && viewBox.height > 0) {
+      return { width: viewBox.width, height: viewBox.height };
+    }
+
+    const attributeWidth = Number.parseFloat(svg.getAttribute("width") ?? "");
+    const attributeHeight = Number.parseFloat(svg.getAttribute("height") ?? "");
+    if (
+      Number.isFinite(attributeWidth) &&
+      attributeWidth > 0 &&
+      Number.isFinite(attributeHeight) &&
+      attributeHeight > 0
+    ) {
+      return { width: attributeWidth, height: attributeHeight };
+    }
+
+    return { width: 800, height: 450 };
+  }
+
+  function applyZoom(state: ZoomState) {
+    const styles = window.getComputedStyle(state.viewport);
+    const paddingX =
+      Number.parseFloat(styles.paddingLeft) +
+      Number.parseFloat(styles.paddingRight);
+    const paddingY =
+      Number.parseFloat(styles.paddingTop) +
+      Number.parseFloat(styles.paddingBottom);
+    const availableWidth = Math.max(
+      1,
+      state.viewport.getBoundingClientRect().width - paddingX,
+    );
+    const fitScale = Math.min(1, availableWidth / state.naturalWidth);
+    const baseWidth = state.naturalWidth * fitScale;
+    const baseHeight = state.naturalHeight * fitScale;
+    const viewportHeight = state.isDialog
+      ? Math.min(baseHeight + paddingY, Math.max(160, window.innerHeight - 200))
+      : baseHeight + paddingY;
+
+    state.viewport.style.height = `${viewportHeight}px`;
+    state.svg.style.maxWidth = "none";
+    state.svg.style.width = `${baseWidth * state.zoom}px`;
+    state.svg.style.height = `${baseHeight * state.zoom}px`;
+    state.zoomValue.textContent = `${Math.round(state.zoom * 100)}%`;
+    state.resetButton.disabled = state.zoom === 1;
+    state.zoomOutButton.disabled = state.zoom <= ZOOM_MIN;
+    state.zoomInButton.disabled = state.zoom >= ZOOM_MAX;
+  }
+
+  function changeZoom(state: ZoomState, delta: number) {
+    const nextZoom = clampZoom(state.zoom + delta);
+    if (nextZoom === state.zoom) return;
+    state.zoom = nextZoom;
+    applyZoom(state);
+  }
+
+  function resetZoom(state: ZoomState) {
+    state.zoom = 1;
+    applyZoom(state);
+  }
+
+  function createControl(
+    label: string,
+    ariaLabel: string,
+    action: string,
+  ): HTMLButtonElement {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "pele-control";
+    button.textContent = label;
+    button.setAttribute("aria-label", ariaLabel);
+    button.title = ariaLabel;
+    button.dataset.peleAction = action;
+    return button;
+  }
+
+  function createToolbar(): DiagramToolbar {
+    const element = document.createElement("div");
+    element.className = "pele-mermaid-toolbar";
+    element.dataset.peleToolbar = "";
+
+    const zoomOutButton = createControl("−", "Zoom out", "zoom-out");
+    const zoomInButton = createControl("+", "Zoom in", "zoom-in");
+    const resetButton = createControl("Reset", "Reset zoom", "zoom-reset");
+    const sourceButton = createControl(
+      "Code",
+      "Show Mermaid code",
+      "toggle-source",
+    );
+    sourceButton.setAttribute("aria-expanded", "false");
+    const expandButton = createControl(
+      "Expand",
+      "Expand diagram in dialog",
+      "open-dialog",
+    );
+
+    const zoomValue = document.createElement("span");
+    zoomValue.className = "pele-zoom-value";
+    zoomValue.dataset.peleZoomLevel = "";
+    zoomValue.setAttribute("aria-live", "polite");
+    zoomValue.textContent = "100%";
+
+    element.append(
+      zoomOutButton,
+      zoomValue,
+      zoomInButton,
+      resetButton,
+      sourceButton,
+      expandButton,
+    );
+
+    return {
+      element,
+      zoomValue,
+      zoomOutButton,
+      resetButton,
+      zoomInButton,
+      sourceButton,
+      expandButton,
+    };
+  }
+
+  function toggleSource(button: HTMLButtonElement, panel: HTMLElement) {
+    const nextExpanded = button.getAttribute("aria-expanded") !== "true";
+    panel.hidden = !nextExpanded;
+    button.setAttribute("aria-expanded", String(nextExpanded));
+    const label = nextExpanded ? "Hide Mermaid code" : "Show Mermaid code";
+    button.setAttribute("aria-label", label);
+    button.title = label;
+  }
+
+  function queryRequired<T extends Element>(
+    parent: ParentNode,
+    selector: string,
+  ): T {
+    const element = parent.querySelector<T>(selector);
+    if (!element) {
+      throw new Error(`Missing Pele diagram element: ${selector}`);
+    }
+    return element;
+  }
+
+  function isOutsideDialog(
+    event: MouseEvent,
+    dialog: HTMLDialogElement,
+  ): boolean {
+    const rect = dialog.getBoundingClientRect();
+    return (
+      event.clientX < rect.left ||
+      event.clientX > rect.right ||
+      event.clientY < rect.top ||
+      event.clientY > rect.bottom
+    );
+  }
+
+  function closeDialog(ui: DialogUi) {
+    ui.canvas.replaceChildren();
+    dialogState = null;
+    document.documentElement.style.overflow = previousRootOverflow;
+    dialogReturnFocus?.focus();
+    dialogReturnFocus = null;
+  }
+
+  function ensureDialogUi(): DialogUi {
+    if (activeDialog?.dialog.isConnected) return activeDialog;
+
+    const dialog = document.createElement("dialog");
+    dialog.className = "pele-dialog";
+    dialog.dataset.peleDialog = "";
+    dialog.setAttribute("aria-labelledby", "pele-dialog-title");
+    dialog.innerHTML = `
+      <div class="pele-dialog-header">
+        <h2 id="pele-dialog-title" class="pele-dialog-title">Diagram preview</h2>
+        <div class="pele-dialog-actions">
+          <button type="button" class="pele-control" data-pele-action="dialog-zoom-out" aria-label="Zoom out" title="Zoom out">−</button>
+          <span class="pele-zoom-value" data-pele-action="dialog-zoom-level" aria-live="polite">100%</span>
+          <button type="button" class="pele-control" data-pele-action="dialog-zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
+          <button type="button" class="pele-control" data-pele-action="dialog-zoom-reset" aria-label="Reset zoom" title="Reset zoom">Reset</button>
+          <button type="button" class="pele-control" data-pele-action="dialog-close">Close</button>
+        </div>
+      </div>
+      <div class="pele-dialog-viewport" data-pele-dialog-viewport tabindex="0" role="group" aria-label="Expanded diagram viewport">
+        <div class="pele-dialog-canvas" data-pele-dialog-canvas></div>
+      </div>
+    `;
+    document.body.append(dialog);
+
+    const ui: DialogUi = {
+      dialog,
+      canvas: queryRequired<HTMLElement>(dialog, "[data-pele-dialog-canvas]"),
+      viewport: queryRequired<HTMLElement>(
+        dialog,
+        "[data-pele-dialog-viewport]",
+      ),
+      zoomValue: queryRequired<HTMLElement>(
+        dialog,
+        '[data-pele-action="dialog-zoom-level"]',
+      ),
+      zoomOutButton: queryRequired<HTMLButtonElement>(
+        dialog,
+        '[data-pele-action="dialog-zoom-out"]',
+      ),
+      resetButton: queryRequired<HTMLButtonElement>(
+        dialog,
+        '[data-pele-action="dialog-zoom-reset"]',
+      ),
+      zoomInButton: queryRequired<HTMLButtonElement>(
+        dialog,
+        '[data-pele-action="dialog-zoom-in"]',
+      ),
+      closeButton: queryRequired<HTMLButtonElement>(
+        dialog,
+        '[data-pele-action="dialog-close"]',
+      ),
+    };
+
+    ui.zoomOutButton.addEventListener("click", () => {
+      if (dialogState) changeZoom(dialogState, -ZOOM_STEP);
+    });
+    ui.resetButton.addEventListener("click", () => {
+      if (dialogState) resetZoom(dialogState);
+    });
+    ui.zoomInButton.addEventListener("click", () => {
+      if (dialogState) changeZoom(dialogState, ZOOM_STEP);
+    });
+    ui.closeButton.addEventListener("click", () => dialog.close());
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog && isOutsideDialog(event, dialog)) {
+        dialog.close();
+      }
+    });
+    dialog.addEventListener("close", () => closeDialog(ui));
+
+    activeDialog = ui;
+    return ui;
+  }
+
+  function openDiagramDialog(svg: SVGSVGElement, trigger: HTMLElement) {
+    const ui = ensureDialogUi();
+    const clone = svg.cloneNode(true) as SVGSVGElement;
+    clone.style.maxWidth = "none";
+    clone.style.width = "";
+    clone.style.height = "auto";
+    ui.canvas.replaceChildren(clone);
+
+    const dimensions = getSvgDimensions(clone);
+    dialogState = {
+      zoom: 1,
+      naturalWidth: dimensions.width,
+      naturalHeight: dimensions.height,
+      isDialog: true,
+      svg: clone,
+      viewport: ui.viewport,
+      zoomValue: ui.zoomValue,
+      resetButton: ui.resetButton,
+      zoomInButton: ui.zoomInButton,
+      zoomOutButton: ui.zoomOutButton,
+    };
+    dialogReturnFocus = trigger;
+    previousRootOverflow = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = "hidden";
+
+    ui.dialog.showModal();
+    applyZoom(dialogState);
+    ui.closeButton.focus();
+  }
+
+  function enhanceDiagram(figure: HTMLElement) {
+    if (figure.dataset.peleReady === "true") return;
+
+    const viewport = figure.querySelector<HTMLElement>("[data-pele-viewport]");
+    const canvas = figure.querySelector<HTMLElement>("[data-pele-canvas]");
+    const svg = canvas?.querySelector<SVGSVGElement>("svg");
+    const sourcePanel = figure.querySelector<HTMLElement>("[data-pele-source]");
+    if (!viewport || !canvas || !svg || !sourcePanel) return;
+
+    figure.dataset.peleReady = "true";
+
+    const toolbar = createToolbar();
+    figure.insertBefore(toolbar.element, viewport);
+
+    sourceIdCounter += 1;
+    sourcePanel.id = `pele-source-${sourceIdCounter}`;
+    toolbar.sourceButton.setAttribute("aria-controls", sourcePanel.id);
+
+    const dimensions = getSvgDimensions(svg);
+    const state: ZoomState = {
+      zoom: 1,
+      naturalWidth: dimensions.width,
+      naturalHeight: dimensions.height,
+      isDialog: false,
+      svg,
+      viewport,
+      zoomValue: toolbar.zoomValue,
+      resetButton: toolbar.resetButton,
+      zoomInButton: toolbar.zoomInButton,
+      zoomOutButton: toolbar.zoomOutButton,
+    };
+
+    toolbar.zoomOutButton.addEventListener("click", () => {
+      changeZoom(state, -ZOOM_STEP);
+    });
+    toolbar.resetButton.addEventListener("click", () => resetZoom(state));
+    toolbar.zoomInButton.addEventListener("click", () => {
+      changeZoom(state, ZOOM_STEP);
+    });
+    toolbar.sourceButton.addEventListener("click", () => {
+      toggleSource(toolbar.sourceButton, sourcePanel);
+    });
+    toolbar.expandButton.addEventListener("click", () => {
+      openDiagramDialog(svg, toolbar.expandButton);
+    });
+
+    inlineStates.push(state);
+    applyZoom(state);
+  }
+
+  function enhanceDiagrams() {
+    inlineStates = [];
+    document
+      .querySelectorAll<HTMLElement>("[data-pele-diagram]")
+      .forEach(enhanceDiagram);
+  }
+
+  window.addEventListener("resize", () => {
+    window.cancelAnimationFrame(resizeFrame);
+    resizeFrame = window.requestAnimationFrame(() => {
+      inlineStates.forEach((state) => applyZoom(state));
+      if (dialogState) applyZoom(dialogState);
+    });
+  });
+
+  document.addEventListener("astro:before-swap", () => {
+    if (activeDialog?.dialog.open) activeDialog.dialog.close();
+  });
+  document.addEventListener("astro:page-load", enhanceDiagrams);
+</script>

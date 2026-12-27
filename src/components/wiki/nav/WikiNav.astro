@@ -2,12 +2,13 @@
 import { Search, X } from "@lucide/astro";
 import WikiNavNode from "./WikiNavNode.astro";
 import { getVisibleWikiEntries } from "@/lib/wiki/content";
+import { getWikiNavOrder } from "@/lib/wiki/nav-order-file";
 import { buildWikiTree } from "@/lib/wiki/nav-tree";
 import { sortTreeNodes } from "@/lib/wiki/tree-utils";
 
 const allNotes = await getVisibleWikiEntries();
 const currentPath = Astro.url.pathname.replace(/\/$/, "");
-const root = buildWikiTree(allNotes);
+const root = buildWikiTree(allNotes, getWikiNavOrder());
 const sortedRootKeys = sortTreeNodes(root);
 ---
 

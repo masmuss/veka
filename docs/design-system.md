@@ -55,14 +55,14 @@ Rules:
 
 ## Layout
 
-| Surface               | Width / grid                                                          | Notes                                                                  |
-| --------------------- | --------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| Wiki shell            | `max-w-7xl`, `lg:wiki-shell-grid`, optional `xl:wiki-shell-grid-wide` | Sidebars hidden below `lg`/`xl`; mobile nav opens in a drawer.         |
-| Reading column        | `max-w-reading`                                                       | Constrained line length for prose and note header.                     |
-| Home, changelog, tags | `max-w-5xl` or `max-w-3xl` with `px-5 sm:px-8`                        | Full-width desktop captures show generous margins.                     |
-| Sticky sidebars       | `top-24 max-h-[calc(100vh-12rem)] overflow-y-auto`                    | Prevents sticky surfaces from overlapping the header near page bottom. |
-| Mobile drawer         | `w-72 max-w-[80vw]` with overlay, focus trap, Escape close            | Uses `inert` when closed and `data-mobile-nav` when open.              |
-| Mobile TOC            | Fixed bottom-right `<details>` panel                                  | Collapsed by default; desktop TOC lives in the right rail.             |
+| Surface               | Width / grid                                                                                         | Notes                                                                                                                                               |
+| --------------------- | ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Wiki shell            | `wiki-frame` (max `100rem`, fluid padding), `lg:wiki-shell-grid`, optional `xl:wiki-shell-grid-wide` | Centered frame stays bounded on ultrawide; left rail is `clamp(256px, 18vw, 300px)`. Sidebars hidden below `lg`/`xl`; mobile nav opens in a drawer. |
+| Reading column        | `max-w-reading`                                                                                      | Constrained line length for prose and note header.                                                                                                  |
+| Home, changelog, tags | `max-w-5xl` or `max-w-3xl` with `px-5 sm:px-8`                                                       | Full-width desktop captures show generous margins.                                                                                                  |
+| Sticky sidebars       | `top-24 max-h-[calc(100vh-12rem)] overflow-y-auto`                                                   | Prevents sticky surfaces from overlapping the header near page bottom.                                                                              |
+| Mobile drawer         | `w-72 max-w-[80vw]` with overlay, focus trap, Escape close                                           | Uses `inert` when closed and `data-mobile-nav` when open.                                                                                           |
+| Mobile TOC            | Fixed bottom-right `<details>` panel                                                                 | Collapsed by default; desktop TOC lives in the right rail.                                                                                          |
 
 Breakpoint behavior:
 
@@ -89,7 +89,7 @@ Breakpoint behavior:
   - Inline code sits on a muted chip with a hairline border; code blocks are flat muted panels with a copy button in the top-right.
   - Tables use mono uppercase headers, hairline row dividers, and no header fill.
   - Footnotes are separated by a hairline and use a mono uppercase heading.
-  - External links get a small arrow icon; heading anchors appear on hover/focus; Mermaid diagrams render as static SVG in a flat card container.
+  - External links get a small arrow icon; heading anchors appear on hover/focus; Mermaid diagrams render as static SVG in a flat card container with a compact toolbar for zoom, Mermaid source disclosure, and a larger dialog view.
 
 Avoid gradients, glossy shadows, oversized rounded corners, decorative blobs, and dashboard-style KPI cards. Overlays such as dialogs and drawers may use a soft shadow to separate them from the page.
 
