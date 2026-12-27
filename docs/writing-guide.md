@@ -53,7 +53,7 @@ Do not use tags to express status (`pinned`, `new`, `draft`, `seedling`); use th
 
 ## Folders and Categories
 
-Folders under `src/content/wiki/` are the URL and navigation structure. There is no separate category configuration:
+Folders under `src/content/wiki/` are the URL and navigation structure. Folder names define labels and URLs; only manual ordering uses the optional `_nav.json`.
 
 - `src/content/wiki/architecture/auth-flow.md` becomes `/wiki/architecture/auth-flow/` and appears under the `architecture` section on the home page and sidebar tree.
 - Nested folders create nested sections and category pages, for example `architecture/decisions/0001-client-only.md` appears beneath `architecture`.
@@ -81,16 +81,18 @@ Notes and categories are sorted alphabetically by default. To pin a custom order
 {
   "projects": 10,
   "architecture": 20,
+  "architecture/decisions": 10,
+  "architecture/decisions/records": 20,
   "guides": 30,
   "notes": 40,
   "api": 50
 }
 ```
 
-- Keys are folder paths relative to the content root, using lowercase slash-separated segments. Unknown paths fail `bun run check:links` and the build.
+- Keys are folder paths relative to the content root, using lowercase slash-separated segments. Nested keys target subcategories and sub-subcategories: `architecture/decisions` orders that subcategory among the children of `architecture`, while `architecture/decisions/records` orders the sub-subcategory among the children of `architecture/decisions`. Each level is sorted independently. Unknown paths fail `bun run check:links` and the build.
 - Numbers sort ascending. Items with an explicit order come before items without one; ties and unordered items keep the default order (notes before folders, then alphabetical).
 - Notes and categories share one ordering space among siblings. If ordered categories should stay below a root note such as `index`, give that note an explicit `order` too.
-- The same order drives the sidebar tree, prev/next pager, and notes/subcategories on category pages. The config file is optional; the repository ships with a working sample at `src/content/wiki/_nav.json`.
+- The same order drives the sidebar tree, prev/next pager, and notes/subcategories on category pages. The config file is optional; the repository ships with a working sample at `src/content/wiki/_nav.json`, including the three-level `architecture/decisions/records` hierarchy.
 
 ## Tags
 
