@@ -223,13 +223,15 @@ test.describe("site smoke", () => {
       /\/commits\/main\/src\/content\/wiki\/notes\/markdown-kitchen-sink\.mdx$/,
     );
 
+    await page.goto("/wiki/");
+
     const link = page.locator("article a[data-wiki-preview-title]").first();
     const preview = page.locator("#wiki-link-preview");
     await expect(link).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
     await link.hover();
     await expect(preview).toBeVisible();
-    await expect(preview).toContainText("Git Workflow & Standards");
+    await expect(preview).toContainText("Trak Project Overview");
     await page.keyboard.press("Escape");
     await expect(preview).toBeHidden();
 
