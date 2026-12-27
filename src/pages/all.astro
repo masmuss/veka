@@ -1,6 +1,14 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import NoteCard from "@/components/wiki/note/NoteCard.astro";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { readSelectValue, setSelectValue } from "@/lib/select-control";
 import { getVisibleWikiEntries } from "@/lib/wiki/content";
 import { buildAllNotes } from "@/lib/wiki/all-notes";
 import { SITE } from "@/lib/site-config";
@@ -13,8 +21,9 @@ function formatDate(date: Date): string {
   return date.toLocaleDateString("en-US", { dateStyle: "medium" });
 }
 
-const selectClass =
-  "h-8 rounded-sm border border-border/70 bg-background px-2 font-mono text-meta uppercase tracking-meta text-foreground outline-none focus-visible:border-foreground focus-visible:ring-2 focus-visible:ring-ring/50";
+const triggerClass =
+  "h-8 min-w-36 rounded-sm border-border/70 bg-background px-2 font-mono text-meta uppercase tracking-meta text-foreground shadow-none focus-visible:border-foreground focus-visible:ring-2 focus-visible:ring-ring/50";
+const itemClass = "font-mono text-meta uppercase tracking-meta";
 ---
 
 <BaseLayout
@@ -56,47 +65,99 @@ const selectClass =
       class="mb-8 hidden flex-wrap items-center gap-x-4 gap-y-3 border-t border-border/70 pt-5"
     >
       <div class="flex items-center gap-2">
-        <label
-          for="all-category"
+        <span
+          aria-hidden="true"
           class="font-mono text-meta font-medium uppercase tracking-label text-muted-foreground"
         >
           Category
-        </label>
-        <select id="all-category" data-all-category class={selectClass}>
-          <option value="">All categories</option>
-          {categories.map((category) => (
-            <option value={category.slug}>{category.label}</option>
-          ))}
-        </select>
+        </span>
+        <Select data-all-category class="min-w-0">
+          <SelectTrigger
+            size="sm"
+            class={triggerClass}
+            aria-label="Filter by category"
+          >
+            <SelectValue placeholder="All categories" />
+          </SelectTrigger>
+          <SelectContent
+            size="sm"
+            position="popper"
+            align="start"
+            class="font-mono"
+          >
+            <SelectItem value="" class={itemClass}>
+              All categories
+            </SelectItem>
+            {categories.map((category) => (
+              <SelectItem value={category.slug} class={itemClass}>
+                {category.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
 
       <div class="flex items-center gap-2">
-        <label
-          for="all-tag"
+        <span
+          aria-hidden="true"
           class="font-mono text-meta font-medium uppercase tracking-label text-muted-foreground"
         >
           Tag
-        </label>
-        <select id="all-tag" data-all-tag class={selectClass}>
-          <option value="">All tags</option>
-          {tags.map((tag) => (
-            <option value={tag}>#{tag}</option>
-          ))}
-        </select>
+        </span>
+        <Select data-all-tag class="min-w-0">
+          <SelectTrigger
+            size="sm"
+            class={triggerClass}
+            aria-label="Filter by tag"
+          >
+            <SelectValue placeholder="All tags" />
+          </SelectTrigger>
+          <SelectContent
+            size="sm"
+            position="popper"
+            align="start"
+            class="font-mono"
+          >
+            <SelectItem value="" class={itemClass}>
+              All tags
+            </SelectItem>
+            {tags.map((tag) => (
+              <SelectItem value={tag} class={itemClass}>
+                #{tag}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
 
       <div class="flex items-center gap-2">
-        <label
-          for="all-sort"
+        <span
+          aria-hidden="true"
           class="font-mono text-meta font-medium uppercase tracking-label text-muted-foreground"
         >
           Sort
-        </label>
-        <select id="all-sort" data-all-sort class={selectClass}>
-          <option value="title">Title A–Z</option>
-          <option value="updated">Recently updated</option>
-          <option value="growth">Growth stage</option>
-        </select>
+        </span>
+        <Select data-all-sort defaultValue="title" class="min-w-0">
+          <SelectTrigger size="sm" class={triggerClass} aria-label="Sort notes">
+            <SelectValue placeholder="Title A–Z" />
+          </SelectTrigger>
+          <SelectContent
+            size="sm"
+            position="popper"
+            align="start"
+            class="font-mono"
+          >
+            <SelectItem value="title" class={itemClass}>
+              Title A–Z
+            </SelectItem>
+            <SelectItem value="updated" class={itemClass}>
+              Recently updated
+            </SelectItem>
+            <SelectItem value="growth" class={itemClass}>
+              Growth stage
+            </SelectItem>
+          </SelectContent>
+        </Select>
       </div>
 
       <p
@@ -155,6 +216,8 @@ const selectClass =
 </BaseLayout>
 
 <script>
+  import { readSelectValue, setSelectValue } from "@/lib/select-control";
+
   const GROWTH_RANK: Record<string, number> = {
     seedling: 0,
     budding: 1,
@@ -191,11 +254,11 @@ const selectClass =
     const count = root.querySelector<HTMLElement>("[data-all-count]");
     const empty = root.querySelector<HTMLElement>("[data-all-empty]");
     const reset = root.querySelector<HTMLButtonElement>("[data-all-reset]");
-    const categorySelect = root.querySelector<HTMLSelectElement>(
+    const categorySelect = root.querySelector<HTMLElement>(
       "[data-all-category]",
     );
-    const tagSelect = root.querySelector<HTMLSelectElement>("[data-all-tag]");
-    const sortSelect = root.querySelector<HTMLSelectElement>("[data-all-sort]");
+    const tagSelect = root.querySelector<HTMLElement>("[data-all-tag]");
+    const sortSelect = root.querySelector<HTMLElement>("[data-all-sort]");
     if (!controls || !list || !categorySelect || !tagSelect || !sortSelect) {
       return;
     }
@@ -230,8 +293,9 @@ const selectClass =
     };
 
     const apply = () => {
-      const category = categorySelect.value;
-      const tag = tagSelect.value;
+      const category = readSelectValue(categorySelect);
+      const tag = readSelectValue(tagSelect);
+      const mode = readSelectValue(sortSelect) || "title";
       let visibleCount = 0;
 
       for (const note of notes) {
@@ -242,7 +306,7 @@ const selectClass =
         if (visible) visibleCount += 1;
       }
 
-      list.append(...sortedNotes(sortSelect.value));
+      list.append(...sortedNotes(mode));
       list.classList.toggle("hidden", visibleCount === 0);
       empty?.classList.toggle("hidden", visibleCount > 0);
       if (count) count.textContent = noteCountLabel(visibleCount, notes.length);
@@ -250,13 +314,13 @@ const selectClass =
 
     controls.classList.remove("hidden");
     controls.classList.add("flex");
-    categorySelect.addEventListener("change", apply);
-    tagSelect.addEventListener("change", apply);
-    sortSelect.addEventListener("change", apply);
+    categorySelect.addEventListener("select:change", apply);
+    tagSelect.addEventListener("select:change", apply);
+    sortSelect.addEventListener("select:change", apply);
     reset?.addEventListener("click", () => {
-      categorySelect.value = "";
-      tagSelect.value = "";
-      sortSelect.value = "title";
+      setSelectValue(categorySelect, "");
+      setSelectValue(tagSelect, "");
+      setSelectValue(sortSelect, "title");
       apply();
     });
     apply();

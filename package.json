@@ -41,6 +41,7 @@
     "@astrojs/sitemap": "^3.7.8",
     "@data-slot/collapsible": "^1.1.4",
     "@data-slot/dialog": "^1.1.4",
+    "@data-slot/select": "^1.1.4",
     "@lucide/astro": "^1.96.0",
     "@tailwindcss/typography": "^0.5.20",
     "@tailwindcss/vite": "^4.3.5",

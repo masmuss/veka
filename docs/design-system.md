@@ -99,6 +99,7 @@ Avoid gradients, glossy shadows, oversized rounded corners, decorative blobs, an
 - Respect `prefers-reduced-motion` for non-essential motion (the mobile drawer already disables transitions).
 - Every interactive control needs visible `:focus-visible` styling and a clear accessible name.
 - Search dialog uses `[data-open-search]`, `[data-search-input]`, `[data-search-filter-category]`, `[data-search-filter-tag]`, `[data-search-recent-item]`, and `[data-search-result]`; keep these hooks stable for tests. The shortcut dialog opens via `?` or `[data-open-shortcuts]`.
+- Dropdowns use the Bejamas Select primitive from `src/components/ui/select/` (powered by `@data-slot/select`), not raw `<select>` elements. Give filter controls stable `data-*` attributes on the Select root and listen for `select:change`; read or set values through `src/lib/select-control.ts`.
 - Copy code toggles `Copy` to `Copied` and sets `data-copied="true"`; sidebar filter uses `[data-nav-filter]`, `[data-nav-note]`, and `[data-nav-filter-clear]`; theme toggle is `#theme-toggle` with `aria-pressed`.
 
 ## Accessibility Requirements

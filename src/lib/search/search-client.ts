@@ -1,4 +1,5 @@
 import { navigate } from "astro:transitions/client";
+import { readSelectValue, setSelectValue } from "@/lib/select-control";
 import { addRecentSearch, parseRecentSearches } from "./recent-searches";
 import {
   formatResultCount,
@@ -79,8 +80,8 @@ class SearchController {
     recent: HTMLDivElement | null;
     recentList: HTMLDivElement | null;
     recentClear: HTMLButtonElement | null;
-    filterCategory: HTMLSelectElement | null;
-    filterTag: HTMLSelectElement | null;
+    filterCategory: HTMLElement | null;
+    filterTag: HTMLElement | null;
     spinner: HTMLDivElement | null;
     escBtn: HTMLButtonElement | null;
   };
@@ -136,12 +137,10 @@ class SearchController {
       recentClear: content.querySelector<HTMLButtonElement>(
         "[data-search-recent-clear]",
       ),
-      filterCategory: content.querySelector<HTMLSelectElement>(
+      filterCategory: content.querySelector<HTMLElement>(
         "[data-search-filter-category]",
       ),
-      filterTag: content.querySelector<HTMLSelectElement>(
-        "[data-search-filter-tag]",
-      ),
+      filterTag: content.querySelector<HTMLElement>("[data-search-filter-tag]"),
       spinner: content.querySelector<HTMLDivElement>("[data-search-spinner]"),
       escBtn: content.querySelector<HTMLButtonElement>("[data-search-esc]"),
     };
@@ -196,14 +195,12 @@ class SearchController {
   }
 
   private setupFilterEvents() {
-    this.el.filterCategory?.addEventListener("change", (e) => {
-      if (!(e.currentTarget instanceof HTMLSelectElement)) return;
-      this.category = e.currentTarget.value;
+    this.el.filterCategory?.addEventListener("select:change", () => {
+      this.category = readSelectValue(this.el.filterCategory);
       this.handleSearch();
     });
-    this.el.filterTag?.addEventListener("change", (e) => {
-      if (!(e.currentTarget instanceof HTMLSelectElement)) return;
-      this.tag = e.currentTarget.value;
+    this.el.filterTag?.addEventListener("select:change", () => {
+      this.tag = readSelectValue(this.el.filterTag);
       this.handleSearch();
     });
   }
@@ -290,8 +287,8 @@ class SearchController {
     this.category = "";
     this.tag = "";
     if (this.el.input) this.el.input.value = "";
-    if (this.el.filterCategory) this.el.filterCategory.value = "";
-    if (this.el.filterTag) this.el.filterTag.value = "";
+    setSelectValue(this.el.filterCategory, "");
+    setSelectValue(this.el.filterTag, "");
     this.clearSearchState();
   }
 

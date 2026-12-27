@@ -1,4 +1,13 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+
+async function chooseSelectOption(
+  page: Page,
+  controlSelector: string,
+  optionName: string,
+) {
+  await page.locator(`${controlSelector} [data-slot="select-trigger"]`).click();
+  await page.getByRole("option", { name: optionName, exact: true }).click();
+}
 
 const NOTE_PATH = "/wiki/notes/markdown-kitchen-sink/";
 
@@ -100,15 +109,17 @@ test.describe("site smoke", () => {
       "/wiki/architecture/auth-flow/",
     );
 
-    await page.locator("[data-search-filter-category]").selectOption("Notes");
+    await chooseSelectOption(page, "[data-search-filter-category]", "Notes");
     await expect(page.locator("[data-search-empty]")).toContainText(
       'No results for "authentication"',
     );
 
-    await page
-      .locator("[data-search-filter-category]")
-      .selectOption("Architecture");
-    await page.locator("[data-search-filter-tag]").selectOption("security");
+    await chooseSelectOption(
+      page,
+      "[data-search-filter-category]",
+      "Architecture",
+    );
+    await chooseSelectOption(page, "[data-search-filter-tag]", "#security");
     await expect(page.locator("[data-search-result]")).toHaveCount(1);
     await expect(page.locator("[data-search-result]").first()).toContainText(
       "Authentication Flow",
@@ -144,26 +155,34 @@ test.describe("site smoke", () => {
     const visibleNotes = page.locator("[data-all-note]:visible");
     await expect(visibleNotes.first()).toBeVisible();
 
-    await page.locator("[data-all-category]").selectOption("notes");
+    await chooseSelectOption(page, "[data-all-category]", "Notes");
     const categories = await visibleNotes.evaluateAll((items) =>
       items.map((item) => item.getAttribute("data-category")),
     );
     expect(categories.length).toBeGreaterThan(0);
     expect(categories.every((category) => category === "notes")).toBe(true);
 
-    await page.locator("[data-all-tag]").selectOption("security");
+    await chooseSelectOption(page, "[data-all-tag]", "#security");
     await expect(visibleNotes).toHaveCount(1);
     await expect(visibleNotes.first()).toContainText("Security Best Practices");
 
-    await page.locator("[data-all-tag]").selectOption("");
-    await page.locator("[data-all-category]").selectOption("");
-    await page.locator("[data-all-sort]").selectOption("updated");
+    await chooseSelectOption(page, "[data-all-category]", "Guides");
+    await expect(page.locator("[data-all-empty]")).toBeVisible();
+    await page.locator("[data-all-reset]").click();
+    await expect(page.locator("[data-all-empty]")).toBeHidden();
+    await expect(visibleNotes.first()).toBeVisible();
+
+    await expect(page.locator("[data-all-sort]")).toHaveAttribute(
+      "data-value",
+      "title",
+    );
+    await chooseSelectOption(page, "[data-all-sort]", "Recently updated");
     const updated = await visibleNotes.evaluateAll((items) =>
       items.map((item) => Number(item.getAttribute("data-updated"))),
     );
     expect(updated).toEqual(updated.toSorted((a, b) => b - a));
 
-    await page.locator("[data-all-sort]").selectOption("growth");
+    await chooseSelectOption(page, "[data-all-sort]", "Growth stage");
     const stages = await visibleNotes.evaluateAll((items) =>
       items.map((item) => item.getAttribute("data-growth")),
     );

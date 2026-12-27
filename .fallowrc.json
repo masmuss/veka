@@ -18,6 +18,10 @@
     {
       "file": "src/components/ui/kbd/index.ts",
       "exports": ["*"]
+    },
+    {
+      "file": "src/components/ui/select/index.ts",
+      "exports": ["*"]
     }
   ],
   "ignoreBinaries": ["hk"]
