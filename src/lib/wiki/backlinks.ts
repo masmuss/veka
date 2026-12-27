@@ -6,6 +6,8 @@ import {
   extractWikiLinkOccurrences,
   extractWikiLinks,
   resolveWikiTarget,
+  type WikiIndex,
+  type WikiLinkOccurrence,
 } from "./wiki-links";
 
 const MAX_CONTEXTS_PER_SOURCE = 2;
@@ -65,6 +67,75 @@ interface BacklinkRecord {
   contexts: string[];
 }
 
+type BacklinkRecordMap = Map<string, Map<string, BacklinkRecord>>;
+
+function getTargetSources(
+  byTarget: BacklinkRecordMap,
+  targetId: string,
+): Map<string, BacklinkRecord> {
+  let sources = byTarget.get(targetId);
+  if (!sources) {
+    sources = new Map();
+    byTarget.set(targetId, sources);
+  }
+  return sources;
+}
+
+function getBacklinkRecord(
+  sources: Map<string, BacklinkRecord>,
+  sourceId: string,
+  entry: WikiEntry,
+): BacklinkRecord {
+  let record = sources.get(sourceId);
+  if (!record) {
+    record = { entry, contexts: [] };
+    sources.set(sourceId, record);
+  }
+  return record;
+}
+
+function appendContext(record: BacklinkRecord, context: string) {
+  if (!context || record.contexts.includes(context)) return;
+  record.contexts.push(context);
+}
+
+function addBacklinkOccurrence(
+  byTarget: BacklinkRecordMap,
+  index: WikiIndex,
+  entry: WikiEntry,
+  occurrence: WikiLinkOccurrence,
+) {
+  const { id } = resolveWikiTarget(occurrence.target, index);
+  if (!id || id === entry.id.toLowerCase()) return;
+
+  const sources = getTargetSources(byTarget, id);
+  const record = getBacklinkRecord(sources, entry.id.toLowerCase(), entry);
+  if (record.contexts.length >= MAX_CONTEXTS_PER_SOURCE) return;
+
+  appendContext(record, extractBacklinkContext(entry.body ?? "", occurrence));
+}
+
+function toBacklinkSummary(record: BacklinkRecord): BacklinkSummary {
+  return Object.assign(toNoteSummary(record.entry), {
+    contexts: record.contexts,
+  });
+}
+
+function collectBacklinkRecords(
+  entries: WikiEntry[],
+  index: WikiIndex,
+): BacklinkRecordMap {
+  const byTarget: BacklinkRecordMap = new Map();
+
+  for (const entry of entries) {
+    for (const occurrence of extractWikiLinkOccurrences(entry.body ?? "")) {
+      addBacklinkOccurrence(byTarget, index, entry, occurrence);
+    }
+  }
+
+  return byTarget;
+}
+
 export function buildBacklinkDetailsMap(
   entries: WikiEntry[],
 ): Map<string, BacklinkSummary[]> {
@@ -74,46 +145,14 @@ export function buildBacklinkDetailsMap(
       aliases: entry.data.aliases ?? [],
     })),
   );
-  const byTarget = new Map<string, Map<string, BacklinkRecord>>();
-
-  for (const entry of entries) {
-    const body = entry.body ?? "";
-    const sourceId = entry.id.toLowerCase();
-
-    for (const occurrence of extractWikiLinkOccurrences(body)) {
-      const { id } = resolveWikiTarget(occurrence.target, index);
-      if (!id || id === sourceId) continue;
-
-      let sources = byTarget.get(id);
-      if (!sources) {
-        sources = new Map();
-        byTarget.set(id, sources);
-      }
-
-      let record = sources.get(sourceId);
-      if (!record) {
-        record = { entry, contexts: [] };
-        sources.set(sourceId, record);
-      }
-      if (record.contexts.length >= MAX_CONTEXTS_PER_SOURCE) continue;
-
-      const context = extractBacklinkContext(body, occurrence);
-      if (context && !record.contexts.includes(context)) {
-        record.contexts.push(context);
-      }
-    }
-  }
-
+  const byTarget = collectBacklinkRecords(entries, index);
   const details = new Map<string, BacklinkSummary[]>();
+
   for (const [targetId, sources] of byTarget) {
-    details.set(
-      targetId,
-      Array.from(sources.values())
-        .map(({ entry, contexts }) =>
-          Object.assign(toNoteSummary(entry), { contexts }),
-        )
-        .toSorted(bySummaryUpdatedAtDesc),
-    );
+    const summaries = Array.from(sources.values())
+      .map(toBacklinkSummary)
+      .toSorted(bySummaryUpdatedAtDesc);
+    details.set(targetId, summaries);
   }
 
   return details;

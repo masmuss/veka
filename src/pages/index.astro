@@ -2,6 +2,7 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import SiteLinks from "@/components/shell/SiteLinks.astro";
 import { Kbd } from "@/components/ui/kbd";
+import WikiPageHeader from "@/components/wiki/shell/WikiPageHeader.astro";
 import { SITE } from "@/lib/site-config";
 import { getCategorizedNotes, getHomeSections } from "@/lib/wiki/content";
 import NoteGrid from "@/components/wiki/note/NoteGrid.astro";
@@ -23,27 +24,20 @@ function noteCount(count: number): string {
 
 <BaseLayout title={`${SITE.title} - Home`}>
   <main id="main-content" class="mx-auto max-w-5xl px-5 py-14 sm:px-8 md:py-20">
-    <header class="mb-16">
-      <p class="mb-4 font-mono text-meta font-medium uppercase tracking-label text-muted-foreground">
-        Digital garden
-      </p>
-      <h1 class="max-w-3xl text-4xl font-bold leading-display tracking-display text-balance md:text-5xl">
-        {SITE.name}
-      </h1>
-      <p class="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground md:text-lg">
+    <WikiPageHeader
+      overline="Digital garden"
+      title={SITE.name}
+      meta={[
+        noteCount(totalNotes),
+        `${categories.length} ${categories.length === 1 ? "section" : "sections"}`,
+      ]}
+      class="mb-16"
+    >
+      <Fragment slot="description">
         A living collection of notes. Press <Kbd class="mx-1">⌘K</Kbd> anytime
         to search.
-      </p>
-      <div class="mt-6 flex flex-wrap items-center gap-x-2.5 font-mono text-meta uppercase tracking-meta text-muted-foreground">
-        <span>{noteCount(totalNotes)}</span>
-        <span aria-hidden="true" class="text-muted-foreground/40">
-          /
-        </span>
-        <span>
-          {categories.length} {categories.length === 1 ? "section" : "sections"}
-        </span>
-      </div>
-    </header>
+      </Fragment>
+    </WikiPageHeader>
 
     {pinned.length > 0 && (
       <section class="mb-14 border-t border-border/70 pt-6">

@@ -99,17 +99,23 @@ function attachHeadingAnchor(
   properties.href = `${href}#${slug}`;
 }
 
+function readRawNodeValue(node: WikiLinkNode): string {
+  if (typeof node.value !== "string") return "";
+  return node.value;
+}
+
+function applyWikiLinkMetadata(node: Node & WikiLinkNode) {
+  const properties = node.data?.hProperties;
+  if (!properties) return;
+  const rawValue = readRawNodeValue(node);
+  attachPreviewMetadata(rawValue, properties);
+  attachHeadingAnchor(rawValue, properties);
+}
+
 export function remarkWikiLinkAnchors() {
   return (tree: Root) => {
     visit(tree, (node) => {
-      if (!isWikiLinkNode(node)) return;
-
-      const rawValue = typeof node.value === "string" ? node.value : "";
-      const properties = node.data?.hProperties;
-      if (!properties) return;
-
-      attachPreviewMetadata(rawValue, properties);
-      attachHeadingAnchor(rawValue, properties);
+      if (isWikiLinkNode(node)) applyWikiLinkMetadata(node);
     });
   };
 }

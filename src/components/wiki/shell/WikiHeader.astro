@@ -173,25 +173,32 @@ const actionClass =
     button.setAttribute("aria-label", text);
   }
 
-  async function copyRawMarkdown(button: HTMLButtonElement) {
+  function getDownloadHref(button: HTMLButtonElement): string {
     const header = button.closest("header");
-    const link = header?.querySelector<HTMLAnchorElement>(
+    if (!header) return "";
+    const link = header.querySelector<HTMLAnchorElement>(
       "[data-download-markdown]",
     );
-    const href = link?.getAttribute("href") ?? "";
+    if (!link) return "";
+    return link.getAttribute("href") ?? "";
+  }
+
+  function getRawMarkdown(button: HTMLButtonElement): string | null {
+    const href = getDownloadHref(button);
     const separator = href.indexOf(",");
-    if (separator === -1) return;
+    if (separator === -1) return null;
+    return decodeURIComponent(href.slice(separator + 1));
+  }
 
+  async function tryCopy(text: string): Promise<boolean> {
     try {
-      const markdown = decodeURIComponent(href.slice(separator + 1));
-      const copied = await copyText(markdown);
-      button.dataset.copied = String(copied);
-      setCopyLabel(button, copied ? "Copied" : "Copy failed");
+      return await copyText(text);
     } catch {
-      button.dataset.copied = "false";
-      setCopyLabel(button, "Copy failed");
+      return false;
     }
+  }
 
+  function scheduleCopyReset(button: HTMLButtonElement) {
     window.clearTimeout(resetTimer);
     resetTimer = window.setTimeout(() => {
       delete button.dataset.copied;
@@ -199,12 +206,24 @@ const actionClass =
     }, 2000);
   }
 
-  document.addEventListener("click", (event) => {
+  async function copyRawMarkdown(button: HTMLButtonElement) {
+    const markdown = getRawMarkdown(button);
+    if (markdown === null) return;
+
+    const copied = await tryCopy(markdown);
+    button.dataset.copied = String(copied);
+    setCopyLabel(button, copied ? "Copied" : "Copy failed");
+    scheduleCopyReset(button);
+  }
+
+  function handleCopyClick(event: MouseEvent) {
     if (!(event.target instanceof Element)) return;
     const button = event.target.closest<HTMLButtonElement>(
       "[data-copy-raw-markdown]",
     );
     if (!button) return;
     void copyRawMarkdown(button);
-  });
+  }
+
+  document.addEventListener("click", handleCopyClick);
 </script>

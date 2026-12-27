@@ -8,7 +8,14 @@
   const VIEWPORT_MARGIN = 8;
   const LINK_GAP = 8;
 
-  let preview: HTMLElement | null = null;
+  interface PreviewParts {
+    root: HTMLDivElement;
+    title: HTMLParagraphElement;
+    description: HTMLParagraphElement;
+    stage: HTMLParagraphElement;
+  }
+
+  let preview: PreviewParts | null = null;
   let activeLink: HTMLAnchorElement | null = null;
   let showTimer: number | undefined;
   let hideTimer: number | undefined;
@@ -20,37 +27,50 @@
     hideTimer = undefined;
   }
 
-  function ensurePreview(): HTMLElement {
-    if (preview?.isConnected) return preview;
+  function createTextLine(
+    className: string,
+    dataAttribute: string,
+  ): HTMLParagraphElement {
+    const line = document.createElement("p");
+    line.dataset[dataAttribute] = "";
+    line.className = className;
+    return line;
+  }
 
-    const element = document.createElement("div");
-    element.id = PREVIEW_ID;
-    element.setAttribute("role", "tooltip");
-    element.hidden = true;
-    element.className =
+  function createPreview(): PreviewParts {
+    const root = document.createElement("div");
+    root.id = PREVIEW_ID;
+    root.setAttribute("role", "tooltip");
+    root.hidden = true;
+    root.className =
       "fixed z-50 max-w-xs rounded-lg border border-border bg-popover p-3 text-popover-foreground shadow-md";
 
-    const title = document.createElement("p");
-    title.dataset.previewTitle = "";
-    title.className =
-      "font-serif text-sm font-medium leading-snug text-foreground";
+    const title = createTextLine(
+      "font-serif text-sm font-medium leading-snug text-foreground",
+      "previewTitle",
+    );
+    const description = createTextLine(
+      "mt-1 text-xs leading-relaxed text-muted-foreground",
+      "previewDescription",
+    );
+    const stage = createTextLine(
+      "mt-2 font-mono text-micro uppercase tracking-badge text-muted-foreground",
+      "previewStage",
+    );
 
-    const description = document.createElement("p");
-    description.dataset.previewDescription = "";
-    description.className =
-      "mt-1 text-xs leading-relaxed text-muted-foreground";
+    root.append(title, description, stage);
+    root.addEventListener("pointerenter", clearTimers);
+    root.addEventListener("pointerleave", scheduleHide);
+    return { root, title, description, stage };
+  }
 
-    const stage = document.createElement("p");
-    stage.dataset.previewStage = "";
-    stage.className =
-      "mt-2 font-mono text-micro uppercase tracking-badge text-muted-foreground";
+  function ensurePreview(): PreviewParts {
+    if (preview?.root.isConnected) return preview;
 
-    element.append(title, description, stage);
-    element.addEventListener("pointerenter", clearTimers);
-    element.addEventListener("pointerleave", scheduleHide);
-    document.body.append(element);
-    preview = element;
-    return element;
+    const parts = createPreview();
+    document.body.append(parts.root);
+    preview = parts;
+    return parts;
   }
 
   function positionPreview(link: HTMLAnchorElement, element: HTMLElement) {
@@ -81,35 +101,31 @@
     element.style.top = `${Math.round(top)}px`;
   }
 
-  function showPreview(link: HTMLAnchorElement) {
-    const titleText = link.dataset.wikiPreviewTitle?.trim();
-    if (!titleText) return;
-
-    const element = ensurePreview();
-    const title = element.querySelector<HTMLElement>("[data-preview-title]");
-    const description = element.querySelector<HTMLElement>(
-      "[data-preview-description]",
-    );
-    const stage = element.querySelector<HTMLElement>("[data-preview-stage]");
-    if (!title || !description || !stage) return;
-
+  function setActiveLink(link: HTMLAnchorElement) {
     if (activeLink && activeLink !== link) {
       activeLink.removeAttribute("aria-describedby");
     }
     activeLink = link;
     link.setAttribute("aria-describedby", PREVIEW_ID);
+  }
 
-    const descriptionText = link.dataset.wikiPreviewDescription?.trim() ?? "";
-    const stageText = link.dataset.wikiPreviewStage?.trim() ?? "";
+  function setPreviewField(element: HTMLElement, text: string | undefined) {
+    const value = text?.trim() ?? "";
+    element.textContent = value;
+    element.hidden = !value;
+  }
 
-    title.textContent = titleText;
-    description.textContent = descriptionText;
-    description.hidden = !descriptionText;
-    stage.textContent = stageText;
-    stage.hidden = !stageText;
+  function showPreview(link: HTMLAnchorElement) {
+    const titleText = link.dataset.wikiPreviewTitle?.trim();
+    if (!titleText) return;
 
-    element.hidden = false;
-    positionPreview(link, element);
+    const parts = ensurePreview();
+    setActiveLink(link);
+    parts.title.textContent = titleText;
+    setPreviewField(parts.description, link.dataset.wikiPreviewDescription);
+    setPreviewField(parts.stage, link.dataset.wikiPreviewStage);
+    parts.root.hidden = false;
+    positionPreview(link, parts.root);
   }
 
   function hidePreview() {
@@ -118,12 +134,17 @@
       activeLink.removeAttribute("aria-describedby");
       activeLink = null;
     }
-    if (preview) preview.hidden = true;
+    if (preview) preview.root.hidden = true;
+  }
+
+  function isPreviewVisibleFor(link: HTMLAnchorElement): boolean {
+    if (activeLink !== link || !preview) return false;
+    return !preview.root.hidden;
   }
 
   function scheduleShow(link: HTMLAnchorElement) {
     window.clearTimeout(hideTimer);
-    if (activeLink === link && preview && !preview.hidden) return;
+    if (isPreviewVisibleFor(link)) return;
     window.clearTimeout(showTimer);
     showTimer = window.setTimeout(() => showPreview(link), SHOW_DELAY);
   }
@@ -141,56 +162,77 @@
     return target.closest<HTMLAnchorElement>("a[data-wiki-preview-title]");
   }
 
-  document.addEventListener("pointerover", (event) => {
-    if (event.pointerType === "touch") return;
+  function isTouchPointer(event: PointerEvent): boolean {
+    return event.pointerType === "touch";
+  }
+
+  function isInside(target: EventTarget | null, container: Element | null) {
+    if (!(target instanceof Node)) return false;
+    return Boolean(container?.contains(target));
+  }
+
+  function getPreviewRoot(): Element | null {
+    if (!preview) return null;
+    return preview.root;
+  }
+
+  function keepOpenForPointerOut(
+    event: PointerEvent,
+    link: HTMLAnchorElement,
+  ): boolean {
+    if (isInside(event.relatedTarget, link)) return true;
+    return isInside(event.relatedTarget, getPreviewRoot());
+  }
+
+  function handlePointerOver(event: PointerEvent) {
+    if (isTouchPointer(event)) return;
     const link = linkFromTarget(event.target);
     if (link) scheduleShow(link);
-  });
+  }
 
-  document.addEventListener("pointerout", (event) => {
-    if (event.pointerType === "touch") return;
+  function handlePointerOut(event: PointerEvent) {
+    if (isTouchPointer(event)) return;
     const link = linkFromTarget(event.target);
     if (!link) return;
-    const next = event.relatedTarget;
-    if (
-      next instanceof Node &&
-      (link.contains(next) || preview?.contains(next))
-    ) {
-      return;
-    }
+    if (keepOpenForPointerOut(event, link)) return;
     scheduleHide();
-  });
+  }
 
-  document.addEventListener("focusin", (event) => {
+  function handleFocusIn(event: FocusEvent) {
     const link = linkFromTarget(event.target);
     if (!link) return;
     clearTimers();
     showPreview(link);
-  });
-
-  document.addEventListener("focusout", (event) => {
-    const link = linkFromTarget(event.target);
-    if (!link) return;
-    const next = event.relatedTarget;
-    if (next instanceof Node && preview?.contains(next)) return;
-    scheduleHide();
-  });
-
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") hidePreview();
-  });
-
-  function repositionPreview() {
-    if (!preview || preview.hidden || !activeLink) return;
-    positionPreview(activeLink, preview);
   }
 
-  document.addEventListener("scroll", repositionPreview, true);
-  window.addEventListener("resize", repositionPreview);
+  function handleFocusOut(event: FocusEvent) {
+    const link = linkFromTarget(event.target);
+    if (!link) return;
+    if (isInside(event.relatedTarget, getPreviewRoot())) return;
+    scheduleHide();
+  }
 
-  document.addEventListener("astro:before-swap", () => {
+  function handlePreviewKeydown(event: KeyboardEvent) {
+    if (event.key === "Escape") hidePreview();
+  }
+
+  function repositionPreview() {
+    if (!preview || !activeLink || preview.root.hidden) return;
+    positionPreview(activeLink, preview.root);
+  }
+
+  function handleBeforeSwap() {
     clearTimers();
     activeLink = null;
     preview = null;
-  });
+  }
+
+  document.addEventListener("pointerover", handlePointerOver);
+  document.addEventListener("pointerout", handlePointerOut);
+  document.addEventListener("focusin", handleFocusIn);
+  document.addEventListener("focusout", handleFocusOut);
+  document.addEventListener("keydown", handlePreviewKeydown);
+  document.addEventListener("scroll", repositionPreview, true);
+  window.addEventListener("resize", repositionPreview);
+  document.addEventListener("astro:before-swap", handleBeforeSwap);
 </script>

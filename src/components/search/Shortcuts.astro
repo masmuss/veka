@@ -80,19 +80,34 @@ import { Kbd } from "@/components/ui/kbd";
     );
   }
 
-  document.addEventListener("click", (event) => {
+  function hasShortcutModifier(event: KeyboardEvent): boolean {
+    if (event.metaKey) return true;
+    if (event.ctrlKey) return true;
+    return event.altKey;
+  }
+
+  function isShortcutKey(event: KeyboardEvent): boolean {
+    return event.key === "?" && !hasShortcutModifier(event);
+  }
+
+  function canOpenShortcuts(event: KeyboardEvent): boolean {
+    if (!isShortcutKey(event)) return false;
+    if (isEditableTarget(event.target)) return false;
+    return !hasOpenDialog();
+  }
+
+  function handleShortcutsKeydown(event: KeyboardEvent) {
+    if (!canOpenShortcuts(event)) return;
+    event.preventDefault();
+    openShortcutsDialog();
+  }
+
+  function handleShortcutsClick(event: MouseEvent) {
     if (!(event.target instanceof Element)) return;
     if (!event.target.closest("[data-open-shortcuts]")) return;
     openShortcutsDialog();
-  });
+  }
 
-  document.addEventListener("keydown", (event) => {
-    if (event.key !== "?" || event.metaKey || event.ctrlKey || event.altKey) {
-      return;
-    }
-    if (isEditableTarget(event.target) || hasOpenDialog()) return;
-
-    event.preventDefault();
-    openShortcutsDialog();
-  });
+  document.addEventListener("click", handleShortcutsClick);
+  document.addEventListener("keydown", handleShortcutsKeydown);
 </script>

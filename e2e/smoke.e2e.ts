@@ -225,6 +225,8 @@ test.describe("site smoke", () => {
 
     const link = page.locator("article a[data-wiki-preview-title]").first();
     const preview = page.locator("#wiki-link-preview");
+    await expect(link).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
     await link.hover();
     await expect(preview).toBeVisible();
     await expect(preview).toContainText("Git Workflow & Standards");

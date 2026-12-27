@@ -34,22 +34,86 @@ function appendSanitizedExcerpt(target: HTMLElement, excerpt: string): void {
   }
 }
 
-function appendSanitizedNode(target: HTMLElement, node: Node): void {
-  if (node.nodeType === Node.TEXT_NODE) {
-    target.append(document.createTextNode(node.textContent ?? ""));
-    return;
-  }
+function recentSearchTerm(target: EventTarget | null): string | null {
+  if (!(target instanceof Element)) return null;
+  const button = target.closest<HTMLButtonElement>("[data-search-recent-item]");
+  return button?.dataset.searchRecentItem ?? null;
+}
 
-  if (node instanceof Element && node.tagName === "MARK") {
-    const mark = document.createElement("mark");
-    mark.textContent = node.textContent ?? "";
-    target.append(mark);
-    return;
-  }
+function isTextNode(node: Node): boolean {
+  return node.nodeType === Node.TEXT_NODE;
+}
 
+function isMarkElement(node: Node): boolean {
+  return node instanceof Element && node.tagName === "MARK";
+}
+
+function appendTextNode(target: HTMLElement, node: Node) {
+  target.append(document.createTextNode(node.textContent ?? ""));
+}
+
+function appendMarkElement(target: HTMLElement, node: Node) {
+  const mark = document.createElement("mark");
+  mark.textContent = node.textContent ?? "";
+  target.append(mark);
+}
+
+function appendSanitizedChildren(target: HTMLElement, node: Node) {
   for (const child of Array.from(node.childNodes)) {
     appendSanitizedNode(target, child);
   }
+}
+
+function appendSanitizedNode(target: HTMLElement, node: Node): void {
+  if (isTextNode(node)) {
+    appendTextNode(target, node);
+    return;
+  }
+  if (isMarkElement(node)) {
+    appendMarkElement(target, node);
+    return;
+  }
+  appendSanitizedChildren(target, node);
+}
+
+function setHidden(element: Element | null, hidden: boolean) {
+  element?.classList.toggle("hidden", hidden);
+}
+
+function setInputExpanded(input: HTMLInputElement | null, expanded: boolean) {
+  input?.setAttribute("aria-expanded", String(expanded));
+}
+
+function isRecord(value: unknown): value is object {
+  return typeof value === "object" && value !== null;
+}
+
+function readDialogOpen(event: Event): boolean | undefined {
+  if (!(event instanceof CustomEvent)) return undefined;
+  if (!isRecord(event.detail)) return undefined;
+  return readBooleanProperty(event.detail, "open");
+}
+
+function buildPagefindFilters(
+  category: string,
+  tag: string,
+): Record<string, string> {
+  const filters: Record<string, string> = {};
+  if (category) filters.category = category;
+  if (tag) filters.tag = tag;
+  return filters;
+}
+
+function findResultItem(target: EventTarget | null): Element | null {
+  if (!(target instanceof Element)) return null;
+  return target.closest("[data-search-result]");
+}
+
+function resultIndexFromEvent(event: Event): number | null {
+  const item = findResultItem(event.target);
+  const raw = item?.getAttribute("data-index");
+  if (!raw) return null;
+  return parseInt(raw, 10);
 }
 
 class SearchController {
@@ -157,19 +221,24 @@ class SearchController {
 
   private setupDialogEvents() {
     this.dialogRoot.addEventListener("dialog:change", (event) => {
-      if (!(event instanceof CustomEvent)) return;
-      const detail: unknown = event.detail;
-      if (typeof detail !== "object" || detail === null) return;
-      const isOpen = readBooleanProperty(detail, "open");
-      if (isOpen === undefined) return;
-      this.isOpen = isOpen;
-      if (this.isOpen) {
-        this.render();
-        requestAnimationFrame(() => this.el.input?.focus());
-      } else {
-        this.reset();
-      }
+      this.handleDialogChange(event);
     });
+  }
+
+  private handleDialogChange(event: Event) {
+    const isOpen = readDialogOpen(event);
+    if (isOpen === undefined) return;
+    this.isOpen = isOpen;
+    if (isOpen) {
+      this.showDialog();
+      return;
+    }
+    this.reset();
+  }
+
+  private showDialog() {
+    this.render();
+    requestAnimationFrame(() => this.el.input?.focus());
   }
 
   private setupListEvents() {
@@ -205,18 +274,17 @@ class SearchController {
     });
   }
 
+  private runRecentSearch(term: string) {
+    this.query = term;
+    if (this.el.input) this.el.input.value = term;
+    this.el.input?.focus();
+    this.handleSearch();
+  }
+
   private setupRecentEvents() {
     this.el.recentList?.addEventListener("click", (event) => {
-      if (!(event.target instanceof Element)) return;
-      const button = event.target.closest<HTMLButtonElement>(
-        "[data-search-recent-item]",
-      );
-      const term = button?.dataset.searchRecentItem;
-      if (!term) return;
-      this.query = term;
-      if (this.el.input) this.el.input.value = term;
-      this.el.input?.focus();
-      this.handleSearch();
+      const term = recentSearchTerm(event.target);
+      if (term) this.runRecentSearch(term);
     });
     this.el.recentClear?.addEventListener("click", () => {
       this.writeRecentSearches([]);
@@ -360,29 +428,45 @@ class SearchController {
     this.selectedIndex = this.results.length > 0 ? 0 : -1;
   }
 
+  private async runSearch(trimmed: string, requestId: number) {
+    const { results, total } = await this.fetchPagefindData(trimmed, requestId);
+    if (!this.isCurrentRequest(requestId)) return;
+
+    this.totalResults = total;
+    this.applySearchResults(results);
+    this.rememberSearch(trimmed);
+  }
+
+  private markRequestUnavailable(requestId: number) {
+    if (this.isCurrentRequest(requestId)) {
+      this.isSearchUnavailable = true;
+    }
+  }
+
+  private finishSearch(requestId: number) {
+    if (!this.isCurrentRequest(requestId)) return;
+    this.isSearching = false;
+    this.render();
+  }
+
   private async executeSearch(trimmed: string, requestId: number) {
     if (!this.isCurrentRequest(requestId)) return;
 
     try {
-      const { results, total } = await this.fetchPagefindData(
-        trimmed,
-        requestId,
-      );
-      if (!this.isCurrentRequest(requestId)) return;
-
-      this.totalResults = total;
-      this.applySearchResults(results);
-      this.rememberSearch(trimmed);
+      await this.runSearch(trimmed, requestId);
     } catch {
-      if (this.isCurrentRequest(requestId)) {
-        this.isSearchUnavailable = true;
-      }
+      this.markRequestUnavailable(requestId);
     } finally {
-      if (this.isCurrentRequest(requestId)) {
-        this.isSearching = false;
-        this.render();
-      }
+      this.finishSearch(requestId);
     }
+  }
+
+  private async queryPagefind(pagefind: PagefindModule, trimmed: string) {
+    const filters = buildPagefindFilters(this.category, this.tag);
+    const search = await pagefind.search(trimmed, { filters });
+    const limited = search.results.slice(0, MAX_RESULTS);
+    const results = await Promise.all(limited.map((result) => result.data()));
+    return { results, total: search.results.length };
   }
 
   private async fetchPagefindData(
@@ -392,17 +476,11 @@ class SearchController {
     if (!this.pagefind) {
       await this.loadPagefind();
     }
-    if (!this.pagefind || requestId !== this.searchRequestId) {
+    const pagefind = this.pagefind;
+    if (!pagefind || requestId !== this.searchRequestId) {
       return { results: [], total: 0 };
     }
-
-    const filters: Record<string, string> = {};
-    if (this.category) filters.category = this.category;
-    if (this.tag) filters.tag = this.tag;
-    const search = await this.pagefind.search(trimmed, { filters });
-    const limited = search.results.slice(0, MAX_RESULTS);
-    const results = await Promise.all(limited.map((r) => r.data()));
-    return { results, total: search.results.length };
+    return this.queryPagefind(pagefind, trimmed);
   }
 
   private render() {
@@ -416,7 +494,7 @@ class SearchController {
 
   private renderMatches() {
     const hasResults = this.results.length > 0;
-    this.el.input?.setAttribute("aria-expanded", String(hasResults));
+    setInputExpanded(this.el.input, hasResults);
 
     if (hasResults) {
       this.renderResults();
@@ -437,20 +515,16 @@ class SearchController {
     input.setAttribute("aria-activedescendant", `search-result-${index}`);
   }
 
-  private renderResults() {
-    this.el.hint?.classList.add("hidden");
-    this.el.empty?.classList.add("hidden");
-    this.el.list?.classList.remove("hidden");
-    this.el.status?.classList.remove("hidden");
-    this.hideRecentSearches();
-    this.setActiveDescendant(this.selectedIndex);
-    if (this.el.count) {
-      this.el.count.textContent = formatResultCount(
-        this.results.length,
-        this.totalResults,
-      );
-    }
+  private updateResultsCount() {
+    const count = this.el.count;
+    if (!count) return;
+    count.textContent = formatResultCount(
+      this.results.length,
+      this.totalResults,
+    );
+  }
 
+  private renderResultList() {
     const list = this.el.list;
     if (!list) return;
     list.replaceChildren(
@@ -458,6 +532,17 @@ class SearchController {
         this.createResultElement(result, index),
       ),
     );
+  }
+
+  private renderResults() {
+    setHidden(this.el.hint, true);
+    setHidden(this.el.empty, true);
+    setHidden(this.el.list, false);
+    setHidden(this.el.status, false);
+    this.hideRecentSearches();
+    this.setActiveDescendant(this.selectedIndex);
+    this.updateResultsCount();
+    this.renderResultList();
   }
 
   private createResultElement(
@@ -515,44 +600,47 @@ class SearchController {
     return link;
   }
 
-  private renderEmpty() {
-    this.el.hint?.classList.add("hidden");
-    this.el.empty?.classList.remove("hidden");
+  private updateEmptyMessage() {
     const empty = this.el.empty;
-    if (empty) {
-      const message = document.createElement("p");
-      message.className = "text-muted-foreground";
-      message.textContent = `No results for "${this.query}"`;
-      empty.replaceChildren(message);
-    }
-    this.el.list?.classList.add("hidden");
-    this.el.status?.classList.add("hidden");
+    if (!empty) return;
+    const message = document.createElement("p");
+    message.className = "text-muted-foreground";
+    message.textContent = `No results for "${this.query}"`;
+    empty.replaceChildren(message);
+  }
+
+  private renderEmpty() {
+    setHidden(this.el.hint, true);
+    setHidden(this.el.empty, false);
+    this.updateEmptyMessage();
+    setHidden(this.el.list, true);
+    setHidden(this.el.status, true);
     this.hideRecentSearches();
     this.setActiveDescendant(null);
   }
 
   private renderUnavailable() {
-    this.el.hint?.classList.add("hidden");
-    this.el.empty?.classList.add("hidden");
-    this.el.list?.classList.add("hidden");
-    this.el.status?.classList.add("hidden");
-    this.el.unavailable?.classList.remove("hidden");
-    this.el.input?.setAttribute("aria-expanded", "false");
+    setHidden(this.el.hint, true);
+    setHidden(this.el.empty, true);
+    setHidden(this.el.list, true);
+    setHidden(this.el.status, true);
+    setHidden(this.el.unavailable, false);
+    setInputExpanded(this.el.input, false);
     this.hideRecentSearches();
     this.setActiveDescendant(null);
   }
 
   private renderHint() {
-    this.el.hint?.classList.remove("hidden");
-    this.el.empty?.classList.add("hidden");
-    this.el.list?.classList.add("hidden");
-    this.el.status?.classList.add("hidden");
+    setHidden(this.el.hint, false);
+    setHidden(this.el.empty, true);
+    setHidden(this.el.list, true);
+    setHidden(this.el.status, true);
     this.setActiveDescendant(null);
     this.renderRecentSearches();
   }
 
   private hideRecentSearches() {
-    this.el.recent?.classList.add("hidden");
+    setHidden(this.el.recent, true);
   }
 
   private renderRecentSearches() {
@@ -637,19 +725,11 @@ class SearchController {
     }
   }
 
-  private onListMouseover(e: Event) {
-    if (!(e.target instanceof Element)) return;
-    const item = e.target.closest("[data-search-result]");
-    if (!item) return;
-
-    const indexAttr = item.getAttribute("data-index");
-    if (!indexAttr) return;
-
-    const idx = parseInt(indexAttr, 10);
-    if (idx !== this.selectedIndex) {
-      this.selectedIndex = idx;
-      this.render();
-    }
+  private onListMouseover(event: Event) {
+    const index = resultIndexFromEvent(event);
+    if (index === null || index === this.selectedIndex) return;
+    this.selectedIndex = index;
+    this.render();
   }
 }
 

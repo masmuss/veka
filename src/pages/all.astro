@@ -1,14 +1,8 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import NoteCard from "@/components/wiki/note/NoteCard.astro";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { readSelectValue, setSelectValue } from "@/lib/select-control";
+import WikiPageHeader from "@/components/wiki/shell/WikiPageHeader.astro";
+import SelectField from "@/components/ui/select/SelectField.astro";
 import { getVisibleWikiEntries } from "@/lib/wiki/content";
 import { buildAllNotes } from "@/lib/wiki/all-notes";
 import { SITE } from "@/lib/site-config";
@@ -17,9 +11,22 @@ const { notes, categories, tags } = buildAllNotes(
   await getVisibleWikiEntries(),
 );
 
-const triggerClass =
-  "h-8 min-w-36 rounded-sm border-border/70 bg-background px-2 font-mono text-meta uppercase tracking-meta text-foreground shadow-none focus-visible:border-foreground focus-visible:ring-2 focus-visible:ring-ring/50";
-const itemClass = "font-mono text-meta uppercase tracking-meta";
+const categoryOptions = [
+  { value: "", label: "All categories" },
+  ...categories.map((category) => ({
+    value: category.slug,
+    label: category.label,
+  })),
+];
+const tagOptions = [
+  { value: "", label: "All tags" },
+  ...tags.map((tag) => ({ value: tag, label: `#${tag}` })),
+];
+const sortOptions = [
+  { value: "title", label: "Title A–Z" },
+  { value: "updated", label: "Recently updated" },
+  { value: "growth", label: "Growth stage" },
+];
 ---
 
 <BaseLayout
@@ -31,29 +38,19 @@ const itemClass = "font-mono text-meta uppercase tracking-meta";
     data-all-index
     class="mx-auto max-w-5xl px-5 py-14 sm:px-8 md:py-20"
   >
-    <header class="mb-10 max-w-3xl">
-      <p class="mb-4 font-mono text-meta font-medium uppercase tracking-label text-muted-foreground">
-        Index
-      </p>
-      <h1 class="max-w-3xl text-4xl font-bold leading-display tracking-display text-balance md:text-5xl">
-        All notes
-      </h1>
-      <p class="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground md:text-lg">
+    <WikiPageHeader
+      overline="Index"
+      title="All notes"
+      meta={[
+        `${notes.length} ${notes.length === 1 ? "note" : "notes"}`,
+        `${categories.length} ${categories.length === 1 ? "section" : "sections"}`,
+      ]}
+    >
+      <Fragment slot="description">
         Every published note in one place. Sort by title, update time, or growth
         stage, then narrow by category or tag.
-      </p>
-      <div class="mt-6 flex flex-wrap items-center gap-x-2.5 font-mono text-meta uppercase tracking-meta text-muted-foreground">
-        <span>
-          {notes.length} {notes.length === 1 ? "note" : "notes"}
-        </span>
-        <span aria-hidden="true" class="text-muted-foreground/40">
-          /
-        </span>
-        <span>
-          {categories.length} {categories.length === 1 ? "section" : "sections"}
-        </span>
-      </div>
-    </header>
+      </Fragment>
+    </WikiPageHeader>
 
     <section
       aria-label="Filter and sort notes"
@@ -67,30 +64,12 @@ const itemClass = "font-mono text-meta uppercase tracking-meta";
         >
           Category
         </span>
-        <Select data-all-category class="min-w-0">
-          <SelectTrigger
-            size="sm"
-            class={triggerClass}
-            aria-label="Filter by category"
-          >
-            <SelectValue placeholder="All categories" />
-          </SelectTrigger>
-          <SelectContent
-            size="sm"
-            position="popper"
-            align="start"
-            class="font-mono"
-          >
-            <SelectItem value="" class={itemClass}>
-              All categories
-            </SelectItem>
-            {categories.map((category) => (
-              <SelectItem value={category.slug} class={itemClass}>
-                {category.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <SelectField
+          data-all-category
+          label="Filter by category"
+          placeholder="All categories"
+          options={categoryOptions}
+        />
       </div>
 
       <div class="flex items-center gap-2">
@@ -100,30 +79,12 @@ const itemClass = "font-mono text-meta uppercase tracking-meta";
         >
           Tag
         </span>
-        <Select data-all-tag class="min-w-0">
-          <SelectTrigger
-            size="sm"
-            class={triggerClass}
-            aria-label="Filter by tag"
-          >
-            <SelectValue placeholder="All tags" />
-          </SelectTrigger>
-          <SelectContent
-            size="sm"
-            position="popper"
-            align="start"
-            class="font-mono"
-          >
-            <SelectItem value="" class={itemClass}>
-              All tags
-            </SelectItem>
-            {tags.map((tag) => (
-              <SelectItem value={tag} class={itemClass}>
-                #{tag}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <SelectField
+          data-all-tag
+          label="Filter by tag"
+          placeholder="All tags"
+          options={tagOptions}
+        />
       </div>
 
       <div class="flex items-center gap-2">
@@ -133,27 +94,13 @@ const itemClass = "font-mono text-meta uppercase tracking-meta";
         >
           Sort
         </span>
-        <Select data-all-sort defaultValue="title" class="min-w-0">
-          <SelectTrigger size="sm" class={triggerClass} aria-label="Sort notes">
-            <SelectValue placeholder="Title A–Z" />
-          </SelectTrigger>
-          <SelectContent
-            size="sm"
-            position="popper"
-            align="start"
-            class="font-mono"
-          >
-            <SelectItem value="title" class={itemClass}>
-              Title A–Z
-            </SelectItem>
-            <SelectItem value="updated" class={itemClass}>
-              Recently updated
-            </SelectItem>
-            <SelectItem value="growth" class={itemClass}>
-              Growth stage
-            </SelectItem>
-          </SelectContent>
-        </Select>
+        <SelectField
+          data-all-sort
+          defaultValue="title"
+          label="Sort notes"
+          placeholder="Title A–Z"
+          options={sortOptions}
+        />
       </div>
 
       <p
@@ -210,114 +157,11 @@ const itemClass = "font-mono text-meta uppercase tracking-meta";
 </BaseLayout>
 
 <script>
-  import { readSelectValue, setSelectValue } from "@/lib/select-control";
-
-  const GROWTH_RANK: Record<string, number> = {
-    seedling: 0,
-    budding: 1,
-    evergreen: 2,
-  };
-
-  function noteCountLabel(visible: number, total: number): string {
-    if (visible === total) return `${total} ${total === 1 ? "note" : "notes"}`;
-    return `${visible} of ${total} notes`;
-  }
-
-  function titleOf(note: HTMLElement): string {
-    return note.dataset.sortTitle ?? "";
-  }
-
-  function parseTags(raw: string | undefined): Set<string> {
-    try {
-      const parsed: unknown = JSON.parse(raw ?? "[]");
-      if (!Array.isArray(parsed)) return new Set();
-      return new Set(
-        parsed.filter((tag): tag is string => typeof tag === "string"),
-      );
-    } catch {
-      return new Set();
-    }
-  }
+  import { initAllNotesIndex } from "@/lib/wiki/all-notes-client";
 
   function initAllNotes() {
     const root = document.querySelector<HTMLElement>("[data-all-index]");
-    if (!root) return;
-
-    const controls = root.querySelector<HTMLElement>("[data-all-controls]");
-    const list = root.querySelector<HTMLOListElement>("[data-all-list]");
-    const count = root.querySelector<HTMLElement>("[data-all-count]");
-    const empty = root.querySelector<HTMLElement>("[data-all-empty]");
-    const reset = root.querySelector<HTMLButtonElement>("[data-all-reset]");
-    const categorySelect = root.querySelector<HTMLElement>(
-      "[data-all-category]",
-    );
-    const tagSelect = root.querySelector<HTMLElement>("[data-all-tag]");
-    const sortSelect = root.querySelector<HTMLElement>("[data-all-sort]");
-    if (!controls || !list || !categorySelect || !tagSelect || !sortSelect) {
-      return;
-    }
-
-    const notes = Array.from(
-      list.querySelectorAll<HTMLElement>("[data-all-note]"),
-    );
-    const tagSets = new Map(
-      notes.map((note) => [note, parseTags(note.dataset.tags)]),
-    );
-
-    const sortedNotes = (mode: string) => {
-      const sorted = [...notes];
-      if (mode === "updated") {
-        sorted.sort(
-          (a, b) =>
-            Number(b.dataset.updated ?? "0") -
-              Number(a.dataset.updated ?? "0") ||
-            titleOf(a).localeCompare(titleOf(b)),
-        );
-      } else if (mode === "growth") {
-        sorted.sort(
-          (a, b) =>
-            (GROWTH_RANK[a.dataset.growth ?? ""] ?? 0) -
-              (GROWTH_RANK[b.dataset.growth ?? ""] ?? 0) ||
-            titleOf(a).localeCompare(titleOf(b)),
-        );
-      } else {
-        sorted.sort((a, b) => titleOf(a).localeCompare(titleOf(b)));
-      }
-      return sorted;
-    };
-
-    const apply = () => {
-      const category = readSelectValue(categorySelect);
-      const tag = readSelectValue(tagSelect);
-      const mode = readSelectValue(sortSelect) || "title";
-      let visibleCount = 0;
-
-      for (const note of notes) {
-        const matchesCategory = !category || note.dataset.category === category;
-        const matchesTag = !tag || Boolean(tagSets.get(note)?.has(tag));
-        const visible = matchesCategory && matchesTag;
-        note.classList.toggle("hidden", !visible);
-        if (visible) visibleCount += 1;
-      }
-
-      list.append(...sortedNotes(mode));
-      list.classList.toggle("hidden", visibleCount === 0);
-      empty?.classList.toggle("hidden", visibleCount > 0);
-      if (count) count.textContent = noteCountLabel(visibleCount, notes.length);
-    };
-
-    controls.classList.remove("hidden");
-    controls.classList.add("flex");
-    categorySelect.addEventListener("select:change", apply);
-    tagSelect.addEventListener("select:change", apply);
-    sortSelect.addEventListener("select:change", apply);
-    reset?.addEventListener("click", () => {
-      setSelectValue(categorySelect, "");
-      setSelectValue(tagSelect, "");
-      setSelectValue(sortSelect, "title");
-      apply();
-    });
-    apply();
+    if (root) initAllNotesIndex(root);
   }
 
   document.addEventListener("astro:page-load", initAllNotes);
