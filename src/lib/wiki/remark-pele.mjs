@@ -3,6 +3,13 @@ import { visit } from "unist-util-visit";
 
 const MERMAID_LANGUAGE = "mermaid";
 
+function escapeHtml(value) {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
+}
+
 export function remarkPele() {
   return (tree) => {
     visit(tree, "code", (node, index, parent) => {
@@ -22,7 +29,7 @@ export function remarkPele() {
 
       parent.children[index] = {
         type: "html",
-        value: `<div class="pele-mermaid">${svg}</div>`,
+        value: `<figure class="pele-mermaid" data-pele-diagram><div class="pele-mermaid-viewport" data-pele-viewport tabindex="0" role="group" aria-label="Diagram viewport"><div class="pele-mermaid-canvas" data-pele-canvas>${svg}</div></div><div class="pele-mermaid-source" data-pele-source data-pagefind-ignore tabindex="0" hidden><code>${escapeHtml(node.value)}</code></div></figure>`,
       };
     });
   };

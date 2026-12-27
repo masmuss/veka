@@ -29,6 +29,7 @@ const wiki = defineCollection({
       .default([])
       .transform((tags) => Array.from(new Set(tags))),
     isPinned: z.boolean().default(false),
+    order: z.number().int().optional(),
     draft: z.boolean().default(false),
     aliases: z
       .array(z.string().trim().min(1))
