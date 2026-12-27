@@ -36,6 +36,7 @@ growthStage: "budding"
 | `updatedAt`    | Yes      | Date, preferably `YYYY-MM-DD`. Update on meaningful edits.                                                                                                                              |
 | `tags`         | No       | String array, trimmed and deduplicated. Defaults to `[]`. See [Tags](#tags).                                                                                                            |
 | `isPinned`     | No       | Defaults to `false`. Pin only hub or high-value entry notes; the home page shows every pinned note.                                                                                     |
+| `order`        | No       | Integer for manual sorting in the sidebar, category lists, and pager. Lower values come first; tied or unordered items fall back to the default alphabetical order.                     |
 | `growthStage`  | No       | `seedling`, `budding`, or `evergreen`. Defaults to `seedling`.                                                                                                                          |
 | `draft`        | No       | Defaults to `false`. `true` hides the note from production routes, navigation, tags, feeds, and search; it stays visible in dev.                                                        |
 | `aliases`      | No       | Alternate names accepted by `[[wiki links]]`. Not redirect routes. Use only for real synonyms or old names.                                                                             |
@@ -71,6 +72,25 @@ Recommended folder habits:
   - `api/` for endpoint references and integration contracts.
 - Add a new top-level folder only when a new domain is clearly distinct; avoid creating near-duplicate sections such as both `guide/` and `guides/`.
 - Moving a published file changes its URL. Add the old path to `redirectFrom` and update wiki links in the same change.
+
+### Manual Ordering
+
+Notes and categories are sorted alphabetically by default. To pin a custom order, set `order` in a note's frontmatter and/or add `src/content/wiki/_nav.json` for categories:
+
+```json
+{
+  "projects": 10,
+  "architecture": 20,
+  "guides": 30,
+  "notes": 40,
+  "api": 50
+}
+```
+
+- Keys are folder paths relative to the content root, using lowercase slash-separated segments. Unknown paths fail `bun run check:links` and the build.
+- Numbers sort ascending. Items with an explicit order come before items without one; ties and unordered items keep the default order (notes before folders, then alphabetical).
+- Notes and categories share one ordering space among siblings. If ordered categories should stay below a root note such as `index`, give that note an explicit `order` too.
+- The same order drives the sidebar tree, prev/next pager, and notes/subcategories on category pages. The config file is optional; the repository ships with a working sample at `src/content/wiki/_nav.json`.
 
 ## Tags
 

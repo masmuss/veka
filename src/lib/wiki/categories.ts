@@ -1,5 +1,7 @@
 import { humanizeSegment } from "./labels";
+import { assertKnownCategoryPaths, type WikiCategoryOrder } from "./nav-order";
 import { toNoteSummary, type NoteSummary } from "./notes";
+import { compareManualOrder } from "./sort-order";
 import type { WikiEntry } from "./types";
 
 interface WikiCategorySummary {
@@ -17,7 +19,8 @@ export interface WikiCategory extends WikiCategorySummary {
 interface CategoryDraft {
   slug: string;
   label: string;
-  notes: NoteSummary[];
+  order?: number;
+  notes: WikiEntry[];
   childSlugs: Set<string>;
 }
 
@@ -25,16 +28,36 @@ function categoryHref(slug: string): string {
   return `/wiki/${slug}/`;
 }
 
-function createDraft(slug: string, segment: string): CategoryDraft {
+function createDraft(
+  slug: string,
+  segment: string,
+  order: number | undefined,
+): CategoryDraft {
   return {
     slug,
     label: humanizeSegment(segment),
+    order,
     notes: [],
     childSlugs: new Set(),
   };
 }
 
-export function buildWikiCategories(entries: WikiEntry[]): WikiCategory[] {
+function compareNotes(a: WikiEntry, b: WikiEntry): number {
+  const manual = compareManualOrder(a.data.order, b.data.order);
+  if (manual !== null) return manual;
+  return a.data.title.localeCompare(b.data.title);
+}
+
+function compareDrafts(a: CategoryDraft, b: CategoryDraft): number {
+  const manual = compareManualOrder(a.order, b.order);
+  if (manual !== null) return manual;
+  return a.label.localeCompare(b.label);
+}
+
+export function buildWikiCategories(
+  entries: WikiEntry[],
+  categoryOrder: WikiCategoryOrder = new Map(),
+): WikiCategory[] {
   const drafts = new Map<string, CategoryDraft>();
 
   for (const entry of entries) {
@@ -48,7 +71,10 @@ export function buildWikiCategories(entries: WikiEntry[]): WikiCategory[] {
     for (let index = 0; index < folders.length; index += 1) {
       const slug = folders.slice(0, index + 1).join("/");
       if (!drafts.has(slug)) {
-        drafts.set(slug, createDraft(slug, folders[index]));
+        drafts.set(
+          slug,
+          createDraft(slug, folders[index], categoryOrder.get(slug)),
+        );
         if (parentSlug) {
           drafts.get(parentSlug)?.childSlugs.add(slug);
         }
@@ -56,8 +82,10 @@ export function buildWikiCategories(entries: WikiEntry[]): WikiCategory[] {
       parentSlug = slug;
     }
 
-    drafts.get(folders.join("/"))?.notes.push(toNoteSummary(entry));
+    drafts.get(folders.join("/"))?.notes.push(entry);
   }
+
+  assertKnownCategoryPaths(categoryOrder, new Set(drafts.keys()));
 
   const noteCounts = new Map<string, number>();
   function countNotes(slug: string): number {
@@ -92,10 +120,13 @@ export function buildWikiCategories(entries: WikiEntry[]): WikiCategory[] {
         label: summary.label,
         href: summary.href,
         noteCount: summary.noteCount,
-        notes: draft.notes.toSorted((a, b) => a.title.localeCompare(b.title)),
+        notes: draft.notes
+          .toSorted(compareNotes)
+          .map((note) => toNoteSummary(note)),
         children: [...draft.childSlugs]
-          .map((slug) => summaries.get(slug)!)
-          .toSorted((a, b) => a.label.localeCompare(b.label)),
+          .map((slug) => drafts.get(slug)!)
+          .toSorted(compareDrafts)
+          .map((child) => summaries.get(child.slug)!),
       };
     })
     .toSorted((a, b) => a.slug.localeCompare(b.slug));

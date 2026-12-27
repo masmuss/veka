@@ -1,4 +1,5 @@
 import { buildWikiTree, type WikiTreeNode } from "./nav-tree";
+import type { WikiCategoryOrder } from "./nav-order";
 import { toNoteSummary, type NoteSummary } from "./notes";
 import { getNoteHref } from "./slug";
 import { sortTreeNodes } from "./tree-utils";
@@ -30,11 +31,15 @@ function flattenNotes(
 
 export function buildNoteNavigation(
   entries: WikiEntry[],
+  categoryOrder: WikiCategoryOrder = new Map(),
 ): Map<string, NoteNavigation> {
   const entriesByHref = new Map(
     entries.map((entry) => [getNoteHref(entry), entry]),
   );
-  const ordered = flattenNotes(buildWikiTree(entries), entriesByHref);
+  const ordered = flattenNotes(
+    buildWikiTree(entries, categoryOrder),
+    entriesByHref,
+  );
   const navigation = new Map<string, NoteNavigation>();
 
   ordered.forEach((entry, index) => {
