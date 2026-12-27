@@ -157,7 +157,7 @@ Veka supports standard Markdown plus these extensions:
 - **Math**: inline `$...$` and block `$$...$$` via KaTeX.
 - **Highlights and sub/superscripts**: `==highlighted==`, `H,,2,,O`, `X^2^`.
 - **Keyboard keys**: `<kbd>Ctrl</kbd> + <kbd>C</kbd>`.
-- **Mermaid**: ` ```mermaid ` blocks render to static SVG at build time through Pele. Pele supports a subset of Mermaid; check its compatibility page and keep diagrams focused. No client JavaScript is shipped for diagrams.
+- **Mermaid**: ` ```mermaid ` blocks render to static SVG at build time through Pele. Pele supports a subset of Mermaid; check its compatibility page and keep diagrams focused. Diagrams are progressively enhanced with zoom controls (50–300%), a Mermaid source toggle, and a larger dialog view with its own zoom controls.
 - **File trees**: in `.mdx`, import `FileTree` from `@/components/wiki/prose/FileTree.astro` after frontmatter and wrap an indented Markdown list in `<FileTree>...</FileTree>`.
 - **Images**: provide meaningful alt text. Images are lazy-loaded and styled with constrained width and radius.
 

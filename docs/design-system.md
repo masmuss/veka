@@ -89,7 +89,7 @@ Breakpoint behavior:
   - Inline code sits on a muted chip with a hairline border; code blocks are flat muted panels with a copy button in the top-right.
   - Tables use mono uppercase headers, hairline row dividers, and no header fill.
   - Footnotes are separated by a hairline and use a mono uppercase heading.
-  - External links get a small arrow icon; heading anchors appear on hover/focus; Mermaid diagrams render as static SVG in a flat card container.
+  - External links get a small arrow icon; heading anchors appear on hover/focus; Mermaid diagrams render as static SVG in a flat card container with a compact toolbar for zoom, Mermaid source disclosure, and a larger dialog view.
 
 Avoid gradients, glossy shadows, oversized rounded corners, decorative blobs, and dashboard-style KPI cards. Overlays such as dialogs and drawers may use a soft shadow to separate them from the page.
 

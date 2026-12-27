@@ -55,6 +55,68 @@ test.describe("site smoke", () => {
     ).toBeVisible();
   });
 
+  test("diagram controls zoom, reveal source, and open dialog", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto(NOTE_PATH);
+
+    const diagram = page.locator("[data-pele-diagram]").first();
+    const svg = diagram.locator("svg").first();
+    const viewport = diagram.locator("[data-pele-viewport]");
+    const zoomLabel = diagram.locator("[data-pele-zoom-level]");
+    await expect(zoomLabel).toHaveText("100%");
+
+    const initialWidth = await svg.evaluate(
+      (element) => element.getBoundingClientRect().width,
+    );
+    const viewportBefore = await viewport.boundingBox();
+    await diagram.locator('[data-pele-action="zoom-in"]').click();
+    await expect(zoomLabel).toHaveText("125%");
+    const zoomedWidth = await svg.evaluate(
+      (element) => element.getBoundingClientRect().width,
+    );
+    expect(zoomedWidth).toBeGreaterThan(initialWidth);
+    const viewportAfter = await viewport.boundingBox();
+    if (!viewportBefore || !viewportAfter) {
+      throw new Error("Diagram viewport is not measurable");
+    }
+    expect(Math.abs(viewportAfter.height - viewportBefore.height)).toBeLessThan(
+      1,
+    );
+
+    await diagram.locator('[data-pele-action="zoom-reset"]').click();
+    await expect(zoomLabel).toHaveText("100%");
+
+    const sourceButton = diagram.locator('[data-pele-action="toggle-source"]');
+    await expect(sourceButton).toHaveAttribute("aria-expanded", "false");
+    await sourceButton.click();
+    await expect(sourceButton).toHaveAttribute("aria-expanded", "true");
+    const source = diagram.locator(".pele-mermaid-source");
+    await expect(source).toBeVisible();
+    await expect(source).toContainText("flowchart LR");
+
+    await diagram.locator('[data-pele-action="open-dialog"]').click();
+    const dialog = page.locator("dialog[data-pele-dialog]");
+    await expect(dialog).toBeVisible();
+    await expect(
+      dialog.getByRole("heading", { name: "Diagram preview" }),
+    ).toBeVisible();
+    await expect(dialog.locator("svg")).toBeVisible();
+    const dialogBefore = await dialog.boundingBox();
+    await dialog.locator('[data-pele-action="dialog-zoom-in"]').click();
+    await expect(
+      dialog.locator('[data-pele-action="dialog-zoom-level"]'),
+    ).toHaveText("125%");
+    const dialogAfter = await dialog.boundingBox();
+    if (!dialogBefore || !dialogAfter) {
+      throw new Error("Diagram dialog is not measurable");
+    }
+    expect(Math.abs(dialogAfter.height - dialogBefore.height)).toBeLessThan(1);
+    await page.keyboard.press("Escape");
+    await expect(dialog).not.toBeVisible();
+  });
+
   test("theme toggle switches and persists", async ({ page }) => {
     await page.goto("/");
     const html = page.locator("html");
