@@ -1,0 +1,113 @@
+---
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Kbd } from "@/components/ui/kbd";
+---
+
+<Dialog id="shortcuts-dialog" closeOnEscape lockScroll>
+  <DialogContent class="sm:max-w-md gap-5 p-6" aria-label="Keyboard shortcuts">
+    <div>
+      <p class="mb-2 font-mono text-meta font-medium uppercase tracking-label text-muted-foreground">
+        Reference
+      </p>
+      <h2 class="font-serif text-xl font-semibold leading-snug text-foreground">
+        Keyboard shortcuts
+      </h2>
+    </div>
+
+    <dl class="flex flex-col gap-2.5 text-sm">
+      <div class="flex items-center justify-between gap-4 border-b border-border/60 pb-2.5">
+        <dt class="text-muted-foreground">Open search</dt>
+        <dd class="flex items-center gap-1">
+          <Kbd>⌘K</Kbd>
+          <span class="text-xs text-muted-foreground">or</span>
+          <Kbd>Ctrl K</Kbd>
+        </dd>
+      </div>
+      <div class="flex items-center justify-between gap-4 border-b border-border/60 pb-2.5">
+        <dt class="text-muted-foreground">Show shortcuts</dt>
+        <dd>
+          <Kbd>?</Kbd>
+        </dd>
+      </div>
+      <div class="flex items-center justify-between gap-4 border-b border-border/60 pb-2.5">
+        <dt class="text-muted-foreground">Navigate results</dt>
+        <dd class="flex items-center gap-1">
+          <Kbd>↑</Kbd>
+          <Kbd>↓</Kbd>
+        </dd>
+      </div>
+      <div class="flex items-center justify-between gap-4 border-b border-border/60 pb-2.5">
+        <dt class="text-muted-foreground">Open selected result</dt>
+        <dd>
+          <Kbd>↵</Kbd>
+        </dd>
+      </div>
+      <div class="flex items-center justify-between gap-4">
+        <dt class="text-muted-foreground">Close dialog</dt>
+        <dd>
+          <Kbd>Esc</Kbd>
+        </dd>
+      </div>
+    </dl>
+
+    <p class="text-xs leading-relaxed text-muted-foreground">
+      Press <Kbd>?</Kbd> anywhere outside a text field to open this list.
+    </p>
+  </DialogContent>
+</Dialog>
+
+<script>
+  const EDITABLE_SELECTOR =
+    "input:not([type='button']):not([type='checkbox']):not([type='radio']), textarea, select, [contenteditable='true'], [role='textbox']";
+
+  function isEditableTarget(target: EventTarget | null): boolean {
+    if (!(target instanceof Element)) return false;
+    const editable = target.closest(EDITABLE_SELECTOR);
+    return editable instanceof HTMLElement && editable.offsetParent !== null;
+  }
+
+  function hasOpenDialog(): boolean {
+    return Boolean(
+      document.querySelector('[data-slot="dialog"][data-state="open"]'),
+    );
+  }
+
+  function openShortcutsDialog() {
+    const dialog = document.getElementById("shortcuts-dialog");
+    if (!dialog) return;
+    dialog.dispatchEvent(
+      new CustomEvent("dialog:set", { detail: { open: true } }),
+    );
+  }
+
+  function hasShortcutModifier(event: KeyboardEvent): boolean {
+    if (event.metaKey) return true;
+    if (event.ctrlKey) return true;
+    return event.altKey;
+  }
+
+  function isShortcutKey(event: KeyboardEvent): boolean {
+    return event.key === "?" && !hasShortcutModifier(event);
+  }
+
+  function canOpenShortcuts(event: KeyboardEvent): boolean {
+    if (!isShortcutKey(event)) return false;
+    if (isEditableTarget(event.target)) return false;
+    return !hasOpenDialog();
+  }
+
+  function handleShortcutsKeydown(event: KeyboardEvent) {
+    if (!canOpenShortcuts(event)) return;
+    event.preventDefault();
+    openShortcutsDialog();
+  }
+
+  function handleShortcutsClick(event: MouseEvent) {
+    if (!(event.target instanceof Element)) return;
+    if (!event.target.closest("[data-open-shortcuts]")) return;
+    openShortcutsDialog();
+  }
+
+  document.addEventListener("click", handleShortcutsClick);
+  document.addEventListener("keydown", handleShortcutsKeydown);
+</script>

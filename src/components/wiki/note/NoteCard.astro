@@ -15,10 +15,27 @@ interface Props {
   description?: string;
   growthStage: GrowthStage;
   isPinned?: boolean;
+  category?: string | null;
+  tags?: string[];
+  updatedAt?: Date;
 }
 
-const { slug, title, description, growthStage, isPinned = false } = Astro.props;
+const {
+  slug,
+  title,
+  description,
+  growthStage,
+  isPinned = false,
+  category,
+  tags = [],
+  updatedAt,
+} = Astro.props;
 const href = slug === "index" ? "/wiki/" : `/wiki/${slug}/`;
+const hasMeta = Boolean(category || updatedAt);
+
+function formatDate(date: Date): string {
+  return date.toLocaleDateString("en-US", { dateStyle: "medium" });
+}
 ---
 
 <a href={href} class="group block h-full">
@@ -28,20 +45,46 @@ const href = slug === "index" ? "/wiki/" : `/wiki/${slug}/`;
         {title}
       </h3>
     </CardHeader>
-    {description && (
-      <CardContent class="text-sm leading-relaxed text-muted-foreground line-clamp-2">
-        {description}
+    {(description || tags.length > 0) && (
+      <CardContent class="flex flex-col gap-3">
+        {description && (
+          <p class="text-sm leading-relaxed text-muted-foreground line-clamp-2">
+            {description}
+          </p>
+        )}
+        {tags.length > 0 && (
+          <div class="flex flex-wrap gap-x-2.5 gap-y-1 font-mono text-meta text-muted-foreground">
+            {tags.map((tag) => (
+              <span>#{tag}</span>
+            ))}
+          </div>
+        )}
       </CardContent>
     )}
-    <CardFooter class="mt-auto flex items-center gap-2">
-      <GrowthStageBadge stage={growthStage} />
-      {isPinned && (
-        <Badge
-          variant="outline"
-          class="rounded-sm font-mono text-micro uppercase leading-none tracking-badge"
+    <CardFooter class="mt-auto flex flex-col items-stretch gap-3">
+      <div class="flex items-center justify-between gap-2">
+        <GrowthStageBadge stage={growthStage} />
+        {isPinned && (
+          <Badge
+            variant="outline"
+            class="rounded-sm font-mono text-micro uppercase leading-none tracking-badge"
+          >
+            Pinned
+          </Badge>
+        )}
+      </div>
+      {hasMeta && (
+        <div
+          data-note-meta
+          class="flex items-center justify-between gap-3 border-t border-border/60 pt-3 font-mono text-meta uppercase tracking-meta text-muted-foreground"
         >
-          Pinned
-        </Badge>
+          {category && <span>{category}</span>}
+          {updatedAt && (
+            <time datetime={updatedAt.toISOString()}>
+              {formatDate(updatedAt)}
+            </time>
+          )}
+        </div>
       )}
     </CardFooter>
   </Card>

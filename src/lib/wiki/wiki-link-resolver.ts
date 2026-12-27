@@ -15,7 +15,7 @@ import {
 interface WikiLinkNode {
   value?: unknown;
   data?: {
-    hProperties?: {
+    hProperties?: Record<string, unknown> & {
       href?: unknown;
     };
   };
@@ -40,6 +40,18 @@ const slugById = new Map(
     slug ?? normalizeWikiTarget(id),
   ]),
 );
+const previewMetadata = new Map(
+  documents
+    .filter((document) => !document.draft && document.title)
+    .map((document) => [
+      normalizeWikiTarget(document.id),
+      {
+        title: document.title,
+        description: document.description,
+        growthStage: document.growthStage,
+      },
+    ]),
+);
 
 export const wikiLinkOptions = {
   permalinks: [...wikiIndex.ids],
@@ -54,22 +66,56 @@ export const wikiLinkOptions = {
   },
 };
 
+function attachPreviewMetadata(
+  rawValue: string,
+  properties: Record<string, unknown>,
+) {
+  const target = rawValue.split("|")[0].split("#")[0].trim();
+  const resolution = resolveWikiTarget(target, wikiIndex);
+  const metadata = resolution.id
+    ? previewMetadata.get(resolution.id)
+    : undefined;
+  if (!metadata) return;
+
+  properties["data-wiki-preview-title"] = metadata.title;
+  if (metadata.description) {
+    properties["data-wiki-preview-description"] = metadata.description;
+  }
+  properties["data-wiki-preview-stage"] = metadata.growthStage;
+}
+
+function attachHeadingAnchor(
+  rawValue: string,
+  properties: Record<string, unknown>,
+) {
+  const [, ...headingParts] = rawValue.split("#");
+  const heading = headingParts.join("#").trim();
+  if (!heading) return;
+
+  const slug = slugifyHeading(heading);
+  if (!slug) return;
+
+  const href = typeof properties.href === "string" ? properties.href : "";
+  properties.href = `${href}#${slug}`;
+}
+
+function readRawNodeValue(node: WikiLinkNode): string {
+  if (typeof node.value !== "string") return "";
+  return node.value;
+}
+
+function applyWikiLinkMetadata(node: Node & WikiLinkNode) {
+  const properties = node.data?.hProperties;
+  if (!properties) return;
+  const rawValue = readRawNodeValue(node);
+  attachPreviewMetadata(rawValue, properties);
+  attachHeadingAnchor(rawValue, properties);
+}
+
 export function remarkWikiLinkAnchors() {
   return (tree: Root) => {
     visit(tree, (node) => {
-      if (!isWikiLinkNode(node)) return;
-
-      const rawValue = typeof node.value === "string" ? node.value : "";
-      const [, ...headingParts] = rawValue.split("#");
-      const heading = headingParts.join("#").trim();
-      const properties = node.data?.hProperties;
-      if (!heading || !properties) return;
-
-      const slug = slugifyHeading(heading);
-      if (!slug) return;
-
-      const href = typeof properties.href === "string" ? properties.href : "";
-      properties.href = `${href}#${slug}`;
+      if (isWikiLinkNode(node)) applyWikiLinkMetadata(node);
     });
   };
 }

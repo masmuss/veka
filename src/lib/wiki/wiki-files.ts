@@ -11,6 +11,8 @@ interface WikiDocument {
   draft: boolean;
   aliases: string[];
   title: string;
+  description: string;
+  growthStage: "seedling" | "budding" | "evergreen";
   createdAt: Date | null;
   updatedAt: Date | null;
   slug?: string;
@@ -33,6 +35,50 @@ function readStringArray(value: unknown): string[] {
     .filter(Boolean);
 }
 
+function readTrimmedString(value: unknown): string {
+  if (typeof value !== "string") return "";
+  return value.trim();
+}
+
+function readGrowthStage(value: unknown): WikiDocument["growthStage"] {
+  if (value === "budding") return value;
+  if (value === "evergreen") return value;
+  return "seedling";
+}
+
+function readSlug(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  return normalizeNoteSlug(value);
+}
+
+function readRedirects(value: unknown): string[] {
+  const paths = readStringArray(value)
+    .map(normalizeRedirectPath)
+    .filter(Boolean);
+  return Array.from(new Set(paths));
+}
+
+function readWikiDocument(contentRoot: string, file: string): WikiDocument {
+  const relativePath = toPosix(file);
+  const source = fs.readFileSync(path.join(contentRoot, file), "utf8");
+  const { data, body } = splitFrontmatter(source);
+
+  return {
+    id: relativePath.replace(/\.(md|mdx)$/, ""),
+    relativePath,
+    body,
+    draft: data.draft === true,
+    aliases: readStringArray(data.aliases),
+    title: readTrimmedString(data.title),
+    description: readTrimmedString(data.description),
+    growthStage: readGrowthStage(data.growthStage),
+    createdAt: parseDate(data.createdAt),
+    updatedAt: parseDate(data.updatedAt),
+    slug: readSlug(data.slug),
+    redirectFrom: readRedirects(data.redirectFrom),
+  };
+}
+
 export function readWikiDocuments(contentRoot: string): WikiDocument[] {
   const files = fs
     .readdirSync(contentRoot, { recursive: true })
@@ -42,31 +88,5 @@ export function readWikiDocuments(contentRoot: string): WikiDocument[] {
     )
     .toSorted((a, b) => a.localeCompare(b));
 
-  return files.map((file) => {
-    const relativePath = toPosix(file);
-    const source = fs.readFileSync(path.join(contentRoot, file), "utf8");
-    const { data, body } = splitFrontmatter(source);
-
-    return {
-      id: relativePath.replace(/\.(md|mdx)$/, ""),
-      relativePath,
-      body,
-      draft: data.draft === true,
-      aliases: readStringArray(data.aliases),
-      title: typeof data.title === "string" ? data.title.trim() : "",
-      createdAt: parseDate(data.createdAt),
-      updatedAt: parseDate(data.updatedAt),
-      slug:
-        typeof data.slug === "string"
-          ? normalizeNoteSlug(data.slug)
-          : undefined,
-      redirectFrom: Array.from(
-        new Set(
-          readStringArray(data.redirectFrom)
-            .map(normalizeRedirectPath)
-            .filter(Boolean),
-        ),
-      ),
-    };
-  });
+  return files.map((file) => readWikiDocument(contentRoot, file));
 }

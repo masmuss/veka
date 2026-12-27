@@ -1,0 +1,168 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import NoteCard from "@/components/wiki/note/NoteCard.astro";
+import WikiPageHeader from "@/components/wiki/shell/WikiPageHeader.astro";
+import SelectField from "@/components/ui/select/SelectField.astro";
+import { getVisibleWikiEntries } from "@/lib/wiki/content";
+import { buildAllNotes } from "@/lib/wiki/all-notes";
+import { SITE } from "@/lib/site-config";
+
+const { notes, categories, tags } = buildAllNotes(
+  await getVisibleWikiEntries(),
+);
+
+const categoryOptions = [
+  { value: "", label: "All categories" },
+  ...categories.map((category) => ({
+    value: category.slug,
+    label: category.label,
+  })),
+];
+const tagOptions = [
+  { value: "", label: "All tags" },
+  ...tags.map((tag) => ({ value: tag, label: `#${tag}` })),
+];
+const sortOptions = [
+  { value: "title", label: "Title A–Z" },
+  { value: "updated", label: "Recently updated" },
+  { value: "growth", label: "Growth stage" },
+];
+---
+
+<BaseLayout
+  title={`All notes - ${SITE.name}`}
+  description={`Browse all ${notes.length} published notes in the ${SITE.name} wiki by title, update time, growth stage, category, or tag.`}
+>
+  <main
+    id="main-content"
+    data-all-index
+    class="mx-auto max-w-5xl px-5 py-14 sm:px-8 md:py-20"
+  >
+    <WikiPageHeader
+      overline="Index"
+      title="All notes"
+      meta={[
+        `${notes.length} ${notes.length === 1 ? "note" : "notes"}`,
+        `${categories.length} ${categories.length === 1 ? "section" : "sections"}`,
+      ]}
+    >
+      <Fragment slot="description">
+        Every published note in one place. Sort by title, update time, or growth
+        stage, then narrow by category or tag.
+      </Fragment>
+    </WikiPageHeader>
+
+    <section
+      aria-label="Filter and sort notes"
+      data-all-controls
+      class="mb-8 hidden flex-wrap items-center gap-x-4 gap-y-3 border-t border-border/70 pt-5"
+    >
+      <div class="flex items-center gap-2">
+        <span
+          aria-hidden="true"
+          class="font-mono text-meta font-medium uppercase tracking-label text-muted-foreground"
+        >
+          Category
+        </span>
+        <SelectField
+          data-all-category
+          label="Filter by category"
+          placeholder="All categories"
+          options={categoryOptions}
+        />
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span
+          aria-hidden="true"
+          class="font-mono text-meta font-medium uppercase tracking-label text-muted-foreground"
+        >
+          Tag
+        </span>
+        <SelectField
+          data-all-tag
+          label="Filter by tag"
+          placeholder="All tags"
+          options={tagOptions}
+        />
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span
+          aria-hidden="true"
+          class="font-mono text-meta font-medium uppercase tracking-label text-muted-foreground"
+        >
+          Sort
+        </span>
+        <SelectField
+          data-all-sort
+          defaultValue="title"
+          label="Sort notes"
+          placeholder="Title A–Z"
+          options={sortOptions}
+        />
+      </div>
+
+      <p
+        data-all-count
+        aria-live="polite"
+        class="font-mono text-meta uppercase tracking-meta text-muted-foreground sm:ml-auto"
+      >
+        {notes.length} {notes.length === 1 ? "note" : "notes"}
+      </p>
+    </section>
+
+    <ol
+      data-all-list
+      class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+    >
+      {notes.map((note) => (
+        <li
+          class="min-w-0"
+          data-all-note
+          data-sort-title={note.title.toLowerCase()}
+          data-updated={note.updatedAt.valueOf()}
+          data-growth={note.growthStage}
+          data-category={note.category ?? ""}
+          data-tags={JSON.stringify(note.tags)}
+        >
+          <NoteCard
+            slug={note.slug}
+            title={note.title}
+            description={note.description}
+            growthStage={note.growthStage}
+            isPinned={note.isPinned}
+            category={note.categoryLabel}
+            tags={note.tags}
+            updatedAt={note.updatedAt}
+          />
+        </li>
+      ))}
+    </ol>
+
+    <div
+      data-all-empty
+      class="hidden border-t border-border/70 py-12 text-center"
+    >
+      <p class="text-sm text-muted-foreground">No notes match these filters.</p>
+      <button
+        type="button"
+        data-all-reset
+        class="mt-3 inline-flex min-h-8 items-center rounded-sm border border-border/70 px-3 font-mono text-meta uppercase tracking-meta text-muted-foreground transition-colors hover:border-accent/50 hover:text-foreground"
+      >
+        Clear filters
+      </button>
+    </div>
+  </main>
+</BaseLayout>
+
+<script>
+  import { initAllNotesIndex } from "@/lib/wiki/all-notes-client";
+
+  function initAllNotes() {
+    const root = document.querySelector<HTMLElement>("[data-all-index]");
+    if (root) initAllNotesIndex(root);
+  }
+
+  document.addEventListener("astro:page-load", initAllNotes);
+</script>

@@ -56,6 +56,9 @@ Additional job budgets in `scripts/budgets.mjs`:
   - home renders without runtime errors
   - Pagefind search finds `Authentication Flow`
   - search dialog opens after client-side navigation via click and keyboard shortcut
+  - search filters combine category and tag, recent searches replay, and `?` opens shortcut help
+  - all-notes index filters by category/tag and sorts by update time and growth stage
+  - note actions link to the repository and wiki links show hover/focus previews and contextual backlinks
   - desktop sidebar filter narrows notes and clears
   - theme toggle persists across reload
   - copy code writes to clipboard and toggles label

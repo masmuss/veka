@@ -21,11 +21,11 @@ Production demo available at [demo-veka.khoirul.me](https://demo-veka.khoirul.me
 ## ⚡ Why Veka?
 
 - **Zero-Config Routing:** No need to register navigation in a config file. Create folders as deep as you like (e.g. `src/content/wiki/koding/arsitektur/`), and URLs with sidebar navigation are generated automatically.
-- **Ultra-Fast Static Search:** Powered by [Pagefind](https://pagefind.app/). Search is indexed locally during the build process — no third-party services required.
+- **Ultra-Fast Static Search:** Powered by [Pagefind](https://pagefind.app/). Search is indexed locally during the build process — no third-party services required. Filter results by category or tag, revisit recent searches, prioritize title matches, and press `?` for shortcut help.
 - **Zod Schema Validation:** Frontmatter is strictly validated. No more build errors from a missing title or incorrectly formatted date.
-- **"Digital Garden" Concept:** Comes with a `growthStage` property (`seedling`, `budding`, `evergreen`) to track the maturity level of each note, static backlinks and related notes, a changelog, and pinned/recently updated sections on the home page.
+- **"Digital Garden" Concept:** Comes with a `growthStage` property (`seedling`, `budding`, `evergreen`) to track the maturity level of each note, contextual backlinks, related notes, an all-notes index with sorting and filters, a changelog, and pinned/recently updated sections on the home page.
 - **Minimalist Editorial UI:** Warm stone palette, Spectral headings, Geist body text, Geist Mono metadata, a constrained reading column, flat hairline cards, sticky sidebars with a colophon, and full light/dark themes.
-- **Wiki Links:** Use `[[note]]`, `[[note|alias]]`, and `[[note#heading]]` links. Unresolved links are highlighted, and `bun run check:links` reports broken links, ambiguous basenames, missing heading anchors, links to drafts, reversed dates, conflicting aliases, and duplicate slugs/titles.
+- **Wiki Links:** Use `[[note]]`, `[[note|alias]]`, and `[[note#heading]]` links. Rendered links show hover/focus previews with the note title, description, and growth stage. Unresolved links are highlighted, and `bun run check:links` reports broken links, ambiguous basenames, missing heading anchors, links to drafts, reversed dates, conflicting aliases, and duplicate slugs/titles.
 - **Feeds & Discovery:** RSS feed at `/rss.xml`, per-tag feeds at `/tag/<tag>/rss.xml`, tag pages, sitemap, and `llms.txt` for AI discovery.
 - **Static Mermaid Diagrams:** Write ` ```mermaid ` fences and get build-time SVG from [Pele](https://pele.run/) with no client JavaScript.
 - **Automated Quality Gates:** Playwright smoke tests, axe accessibility checks (light and dark), Lighthouse CI, weekly external link checks, and strict content validation run alongside the unit tests.
@@ -36,21 +36,22 @@ Production demo available at [demo-veka.khoirul.me](https://demo-veka.khoirul.me
 
 Veka is built as a quiet, document-first reading interface: **Spectral** for editorial headings, **Geist** for body copy, and **Geist Mono** for metadata and controls. The warm stone palette, hairline dividers, flat cards, and generous whitespace keep the focus on writing, while light and dark themes share the same semantic tokens.
 
-Layouts adapt from a single reading column to a three-column desktop grid with a sticky wiki index, reading column, and current-page TOC. On mobile, navigation moves into an accessible drawer and the TOC collapses into a compact `+`/`−` panel. Note pages expose copy raw, view source, and download actions, plus related notes, backlinks, and previous/next navigation.
+Layouts adapt from a single reading column to a three-column desktop grid with a sticky wiki index, reading column, and current-page TOC. On mobile, navigation moves into an accessible drawer and the TOC collapses into a compact `+`/`−` panel. Note pages expose copy raw, view source, download, edit-on-GitHub, and history actions, plus related notes, contextual backlinks, and previous/next navigation.
 
-| Route                                            | Purpose                                                                         |
-| ------------------------------------------------ | ------------------------------------------------------------------------------- |
-| `/`                                              | Home: pinned notes, recently updated notes, and category sections               |
-| `/wiki/`                                         | Wiki index note                                                                 |
-| `/wiki/<note>/`                                  | Note detail: prose, TOC, metadata, actions, related notes, backlinks, and pager |
-| `/wiki/<category>/`                              | Category page with a subsection index and note grid                             |
-| `/tags/`                                         | Alphabetical tag index                                                          |
-| `/tag/<tag>/`                                    | Tag detail with its own RSS feed                                                |
-| `/changelog/`                                    | Timeline of published notes sorted by recent updates                            |
-| `/404.html`                                      | Minimal not-found page                                                          |
-| `/rss.xml`, `/tag/<tag>/rss.xml`                 | Site and per-tag RSS feeds                                                      |
-| `/raw/<note>.md`                                 | Raw note source served as `text/plain`                                          |
-| `/llms.txt`, `/robots.txt`, `/sitemap-index.xml` | Discovery endpoints                                                             |
+| Route                                            | Purpose                                                                                 |
+| ------------------------------------------------ | --------------------------------------------------------------------------------------- |
+| `/`                                              | Home: pinned notes, recently updated notes, and category sections                       |
+| `/all/`                                          | All-notes index: sort by title, update time, or growth stage; filter by category or tag |
+| `/wiki/`                                         | Wiki index note                                                                         |
+| `/wiki/<note>/`                                  | Note detail: prose, TOC, metadata, actions, related notes, backlinks, and pager         |
+| `/wiki/<category>/`                              | Category page with a subsection index and note grid                                     |
+| `/tags/`                                         | Alphabetical tag index                                                                  |
+| `/tag/<tag>/`                                    | Tag detail with its own RSS feed                                                        |
+| `/changelog/`                                    | Timeline of published notes sorted by recent updates                                    |
+| `/404.html`                                      | Minimal not-found page                                                                  |
+| `/rss.xml`, `/tag/<tag>/rss.xml`                 | Site and per-tag RSS feeds                                                              |
+| `/raw/<note>.md`                                 | Raw note source served as `text/plain`                                                  |
+| `/llms.txt`, `/robots.txt`, `/sitemap-index.xml` | Discovery endpoints                                                                     |
 
 More views:
 
@@ -117,13 +118,18 @@ Zed project settings live in `.zed/settings.json` (workspace TypeScript, Astro l
 
 The Playwright smoke suite exercises these core flows against the built site:
 
-| Flow           | Key elements / locators                                             | Expected outcome                                                                                                                                                                           |
-| -------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Global search  | `[data-open-search]`, `[data-search-input]`, `[data-search-result]` | Dialog opens focused via click or `Cmd/Ctrl+K`, including after client-side navigation; querying `authentication` returns 2 results and the first links to `/wiki/architecture/auth-flow/` |
-| Sidebar filter | `[data-nav-filter]`, `[data-nav-note]`, `[data-nav-filter-clear]`   | Filtering by `security` leaves only `Security Best Practices` visible; clearing restores the tree                                                                                          |
-| Note TOC       | `[data-toc]`, heading `id`s                                         | Clicking `Diagrams` updates the URL to `#diagrams`, scrolls the heading below the sticky header, and highlights the active TOC link                                                        |
-| Copy code      | `.code-copy-button`                                                 | Clicking toggles `Copy` → `Copied` and sets `data-copied="true"`                                                                                                                           |
-| Theme toggle   | `#theme-toggle`, `html.dark`                                        | Toggles light/dark, updates `aria-pressed`, and persists the choice in `localStorage`                                                                                                      |
+| Flow           | Key elements / locators                                                                  | Expected outcome                                                                                                                                                                         |
+| -------------- | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Global search  | `[data-open-search]`, `[data-search-input]`, `[data-search-result]`                      | Dialog opens focused via click or `Cmd/Ctrl+K`, including after client-side navigation; querying `authentication` returns results and the first links to `/wiki/architecture/auth-flow/` |
+| Search filters | `[data-search-filter-category]`, `[data-search-filter-tag]`, `[data-search-recent-item]` | Selecting category `Notes` yields no results for `authentication`; `Architecture` + tag `security` returns only `Authentication Flow`; reopening shows the recent `authentication` query |
+| Shortcuts      | `[data-open-shortcuts]`, `?`                                                             | Pressing `?` outside a text field opens the keyboard shortcut reference dialog                                                                                                           |
+| All notes      | `[data-all-category]`, `[data-all-tag]`, `[data-all-sort]`                               | Filtering `notes` + `security` leaves `Security Best Practices`; sorting reorders by update time or growth stage                                                                         |
+| Note actions   | `[data-edit-note]`, `[data-note-history]`                                                | Edit and history links point to the configured repository file path and branch                                                                                                           |
+| Link preview   | `a[data-wiki-preview-title]`, `#wiki-link-preview`                                       | Hovering or focusing a wiki link shows its title, description, and growth stage; `Escape` dismisses it                                                                                   |
+| Sidebar filter | `[data-nav-filter]`, `[data-nav-note]`, `[data-nav-filter-clear]`                        | Filtering by `security` leaves only `Security Best Practices` visible; clearing restores the tree                                                                                        |
+| Note TOC       | `[data-toc]`, heading `id`s                                                              | Clicking `Diagrams` updates the URL to `#diagrams`, scrolls the heading below the sticky header, and highlights the active TOC link                                                      |
+| Copy code      | `.code-copy-button`                                                                      | Clicking toggles `Copy` → `Copied` and sets `data-copied="true"`                                                                                                                         |
+| Theme toggle   | `#theme-toggle`, `html.dark`                                                             | Toggles light/dark, updates `aria-pressed`, and persists the choice in `localStorage`                                                                                                    |
 
 Browser tests live in `e2e/smoke.e2e.ts` and `e2e/accessibility.e2e.ts`.
 
@@ -167,7 +173,7 @@ For writing style, growth-stage guidance, category and tag conventions, linking 
 ├── src/
 │   ├── components/          # Header, search, ThemeToggle, SEO, wiki components
 │   │   ├── shell/           # Site-wide head, theme, and site links
-│   │   ├── search/          # Command-palette search dialog
+│   │   ├── search/          # Command-palette search dialog and shortcut reference
 │   │   ├── seo/             # Meta, Open Graph, and JSON-LD
 │   │   ├── ui/              # Shared UI primitives
 │   │   └── wiki/            # Wiki UI grouped by role
@@ -188,6 +194,7 @@ For writing style, growth-stage guidance, category and tag conventions, linking 
 │   │   └── site-config.ts   # Site-wide configuration (name, URL, OG image, etc.)
 │   └── pages/
 │       ├── index.astro      # Dashboard / Home
+│       ├── all.astro        # All-notes index with filters and sorting
 │       ├── changelog.astro  # Timeline of recently updated notes
 │       ├── 404.astro        # Minimal not-found page
 │       ├── rss.xml.ts       # Site RSS feed
@@ -227,8 +234,14 @@ export const SITE = {
   url: "https://your-domain.com", // Canonical base URL (also used by sitemap & robots.txt)
   image: "/og-image.png", // Default Open Graph image
   favicon: "/favicon.svg", // Favicon path
+  repository: {
+    url: "https://github.com/masmuss/veka", // Source repository for Edit and History links
+    branch: "main", // Base branch for edit and commit-history URLs
+  },
 };
 ```
+
+Set `repository.url` to your GitHub repository to enable the per-note Edit and History actions. Leave `url` empty to hide those links.
 
 Design tokens live in `src/assets/styles/global.css`, and prose typography lives in `src/assets/styles/prose.css`.
 
