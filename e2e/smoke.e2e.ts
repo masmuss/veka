@@ -155,6 +155,20 @@ test.describe("site smoke", () => {
     const visibleNotes = page.locator("[data-all-note]:visible");
     await expect(visibleNotes.first()).toBeVisible();
 
+    const metadataFitsWithinNotes = await page
+      .locator("[data-all-note]")
+      .evaluateAll((items) =>
+        items.every((item) => {
+          const metadata = item.querySelector(":scope > div:last-child");
+          if (!metadata) return false;
+          return (
+            metadata.getBoundingClientRect().bottom <=
+            item.getBoundingClientRect().bottom + 1
+          );
+        }),
+      );
+    expect(metadataFitsWithinNotes).toBe(true);
+
     await chooseSelectOption(page, "[data-all-category]", "Notes");
     const categories = await visibleNotes.evaluateAll((items) =>
       items.map((item) => item.getAttribute("data-category")),

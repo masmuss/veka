@@ -175,6 +175,7 @@ const itemClass = "font-mono text-meta uppercase tracking-meta";
     >
       {notes.map((note) => (
         <li
+          class="flex min-w-0 flex-col"
           data-all-note
           data-sort-title={note.title.toLowerCase()}
           data-updated={note.updatedAt.valueOf()}
@@ -182,13 +183,15 @@ const itemClass = "font-mono text-meta uppercase tracking-meta";
           data-category={note.category ?? ""}
           data-tags={JSON.stringify(note.tags)}
         >
-          <NoteCard
-            slug={note.slug}
-            title={note.title}
-            description={note.description}
-            growthStage={note.growthStage}
-            isPinned={note.isPinned}
-          />
+          <div class="flex-1">
+            <NoteCard
+              slug={note.slug}
+              title={note.title}
+              description={note.description}
+              growthStage={note.growthStage}
+              isPinned={note.isPinned}
+            />
+          </div>
           <div class="mt-2 flex items-center justify-between gap-3 px-1 font-mono text-meta uppercase tracking-meta text-muted-foreground">
             <span>{note.categoryLabel ?? "General"}</span>
             <time datetime={note.updatedAt.toISOString()}>

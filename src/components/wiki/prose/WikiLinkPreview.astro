@@ -180,14 +180,13 @@
     if (event.key === "Escape") hidePreview();
   });
 
-  document.addEventListener(
-    "scroll",
-    () => {
-      if (preview && !preview.hidden) hidePreview();
-    },
-    true,
-  );
-  window.addEventListener("resize", hidePreview);
+  function repositionPreview() {
+    if (!preview || preview.hidden || !activeLink) return;
+    positionPreview(activeLink, preview);
+  }
+
+  document.addEventListener("scroll", repositionPreview, true);
+  window.addEventListener("resize", repositionPreview);
 
   document.addEventListener("astro:before-swap", () => {
     clearTimers();
