@@ -2,7 +2,21 @@
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/kbd";
+import SelectField from "@/components/ui/select/SelectField.astro";
 import { Search, LoaderCircle } from "@lucide/astro";
+import { buildSearchFilters } from "@/lib/search/search-filters";
+import { getVisibleWikiEntries } from "@/lib/wiki/content";
+
+const isDev = import.meta.env.DEV;
+const { categories, tags } = buildSearchFilters(await getVisibleWikiEntries());
+const categoryOptions = [
+  { value: "", label: "All categories" },
+  ...categories.map((category) => ({ value: category, label: category })),
+];
+const tagOptions = [
+  { value: "", label: "All tags" },
+  ...tags.map((tag) => ({ value: tag, label: `#${tag}` })),
+];
 ---
 
 <Dialog id="search-dialog" closeOnEscape lockScroll>
@@ -41,12 +55,62 @@ import { Search, LoaderCircle } from "@lucide/astro";
       </Button>
     </div>
 
+    <div
+      data-search-filter-bar
+      class="border-border/60 flex flex-wrap items-center gap-2 border-b px-3 py-2 font-mono text-meta uppercase tracking-meta text-muted-foreground"
+    >
+      <SelectField
+        data-search-filter-category
+        label="Filter by category"
+        placeholder="All categories"
+        options={categoryOptions}
+      />
+      <SelectField
+        data-search-filter-tag
+        label="Filter by tag"
+        placeholder="All tags"
+        options={tagOptions}
+      />
+    </div>
+
     <div data-search-results>
       <div data-search-hint class="text-muted-foreground py-12 text-center">
         <p class="text-sm">Search articles, projects, and more...</p>
       </div>
 
       <div data-search-empty class="hidden py-12 text-center"></div>
+
+      <div data-search-unavailable class="hidden px-6 py-12 text-center">
+        {isDev ? (
+          <>
+            <p class="text-sm">Search is unavailable in development.</p>
+            <p class="text-muted-foreground mt-1 text-xs">
+              Run <code class="font-mono">bun run build</code> and preview the
+              built site to use Pagefind.
+            </p>
+          </>
+        ) : (
+          <p class="text-muted-foreground text-sm">
+            Search is temporarily unavailable. Please try again later.
+          </p>
+        )}
+      </div>
+
+      <div data-search-recent class="hidden px-3 pt-3">
+        <div class="mb-2 flex items-center justify-between gap-3">
+          <span class="font-mono text-meta font-medium uppercase tracking-label text-muted-foreground">
+            Recent searches
+          </span>
+          <button
+            type="button"
+            data-search-recent-clear
+            class="inline-flex min-h-6 items-center font-mono text-meta uppercase tracking-meta text-muted-foreground transition-colors hover:text-foreground"
+          >
+            Clear
+          </button>
+        </div>
+        <div data-search-recent-list class="flex flex-wrap gap-1.5"></div>
+      </div>
 
       <div data-search-status class="hidden px-3 pt-3">
         <span
@@ -64,16 +128,23 @@ import { Search, LoaderCircle } from "@lucide/astro";
       ></div>
     </div>
 
-    <div class="border-border bg-muted/50 text-muted-foreground flex items-center justify-between border-t px-4 py-2 text-xs">
-      <div class="flex items-center gap-4">
+    <div class="border-border bg-muted/50 text-muted-foreground flex items-center justify-between gap-3 border-t px-4 py-2 text-xs">
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
         <span class="flex items-center gap-1">
           <Kbd>↵</Kbd> select
         </span>
         <span class="flex items-center gap-1">
           <Kbd>↑↓</Kbd> navigate
         </span>
+        <button
+          type="button"
+          data-open-shortcuts
+          class="inline-flex min-h-6 items-center gap-1 transition-colors hover:text-foreground"
+        >
+          <Kbd>?</Kbd> shortcuts
+        </button>
       </div>
-      <div class="flex items-center gap-1">
+      <div class="flex items-center gap-1 shrink-0">
         Search by <span class="text-primary font-semibold">Pagefind</span>
       </div>
     </div>

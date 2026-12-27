@@ -118,6 +118,8 @@ Jump to [[authentication-flow#Token refresh]] when your token expires.
 - Use `[[note|label]]` when the surrounding sentence needs a natural phrase.
 - Use `[[note#Heading]]` to link to an exact heading; the heading text is matched against the note's rendered headings.
 - Wiki links inside fenced code or inline code are ignored.
+- Hovering or focusing a rendered wiki link shows a small preview with the target note's title, description, and growth stage; press `Escape` to dismiss it.
+- Backlinks are listed with the sentence context around each link, so you can see why one note points at another without opening the source.
 - Links create backlinks automatically. A plain Markdown link does not count as a wiki-link backlink, though it still renders.
 - Related notes are computed from shared tags and bidirectional wiki links, ordered by score and then recency, with a maximum of three. Aim for two to five purposeful wiki links per note instead of a link dump.
 - Run `bun run check:links` after edits. It reports broken links, ambiguous basenames, missing heading anchors, links to drafts, duplicate slugs/titles, conflicting aliases, and bad dates.

@@ -6,6 +6,11 @@ interface WikiLinkReference {
   heading?: string;
 }
 
+export interface WikiLinkOccurrence extends WikiLinkReference {
+  index: number;
+  length: number;
+}
+
 interface WikiDocument {
   id: string;
   aliases?: string[];
@@ -33,32 +38,54 @@ export function normalizeWikiTarget(target: string): string {
     .toLowerCase();
 }
 
-function stripCodeFromMarkdown(markdown: string): string {
-  return markdown.replace(/```[\s\S]*?```/g, "").replace(/`[^`\n]*`/g, "");
+function maskCodeFromMarkdown(markdown: string): string {
+  return markdown
+    .replace(/```[\s\S]*?```/g, (block) => " ".repeat(block.length))
+    .replace(/`[^`\n]*`/g, (span) => " ".repeat(span.length));
 }
 
-export function extractWikiLinks(markdown: string): WikiLinkReference[] {
-  const source = stripCodeFromMarkdown(markdown);
-  const links: WikiLinkReference[] = [];
+function parseWikiLink(raw: string): WikiLinkReference | null {
+  const [targetAndHeading, ...aliasParts] = raw.split("|");
+  const [rawTarget, ...headingParts] = targetAndHeading.split("#");
+  const target = rawTarget.trim();
+  if (!target) return null;
+
+  const heading = headingParts.join("#").trim();
+  const alias = aliasParts.join("|").trim();
+
+  return {
+    target,
+    ...(alias ? { alias } : {}),
+    ...(heading ? { heading } : {}),
+  };
+}
+
+export function extractWikiLinkOccurrences(
+  markdown: string,
+): WikiLinkOccurrence[] {
+  const source = maskCodeFromMarkdown(markdown);
+  const occurrences: WikiLinkOccurrence[] = [];
 
   for (const match of source.matchAll(WIKI_LINK_PATTERN)) {
-    const raw = match[1];
-    const [targetAndHeading, ...aliasParts] = raw.split("|");
-    const [rawTarget, ...headingParts] = targetAndHeading.split("#");
-    const target = rawTarget.trim();
-    if (!target) continue;
-
-    const heading = headingParts.join("#").trim();
-    const alias = aliasParts.join("|").trim();
-
-    links.push({
-      target,
-      ...(alias ? { alias } : {}),
-      ...(heading ? { heading } : {}),
+    const parsed = parseWikiLink(match[1]);
+    if (!parsed) continue;
+    occurrences.push({
+      ...parsed,
+      index: match.index ?? 0,
+      length: match[0].length,
     });
   }
 
-  return links;
+  return occurrences;
+}
+
+export function extractWikiLinks(markdown: string): WikiLinkReference[] {
+  return extractWikiLinkOccurrences(markdown).map((occurrence) => {
+    const reference: WikiLinkReference = { target: occurrence.target };
+    if (occurrence.alias) reference.alias = occurrence.alias;
+    if (occurrence.heading) reference.heading = occurrence.heading;
+    return reference;
+  });
 }
 
 function basenameOf(id: string): string {

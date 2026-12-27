@@ -6,9 +6,9 @@ import { buildWikiCategories } from "@/lib/wiki/categories";
 import { getBacklinkMap, getVisibleWikiEntries } from "@/lib/wiki/content";
 import { buildNoteNavigation } from "@/lib/wiki/navigation";
 import { getWikiNavOrder } from "@/lib/wiki/nav-order-file";
-import { toNoteSummary } from "@/lib/wiki/notes";
 import { buildWikiRedirects } from "@/lib/wiki/redirects";
 import { buildRelatedNotesMap } from "@/lib/wiki/related-notes";
+import { buildBacklinkDetailsMap } from "@/lib/wiki/backlinks";
 import { getNoteSlug } from "@/lib/wiki/slug";
 
 export async function getStaticPaths() {
@@ -20,6 +20,7 @@ export async function getStaticPaths() {
   const categoryOrder = getWikiNavOrder();
   const navigationMap = buildNoteNavigation(wikiEntries, categoryOrder);
   const relatedMap = buildRelatedNotesMap(wikiEntries, backlinkMap);
+  const backlinkDetailsMap = buildBacklinkDetailsMap(wikiEntries);
 
   function noteNavigation(entry: (typeof wikiEntries)[number]) {
     return (
@@ -31,7 +32,7 @@ export async function getStaticPaths() {
   }
 
   function noteBacklinks(entry: (typeof wikiEntries)[number]) {
-    return (backlinkMap.get(entry.id.toLowerCase()) ?? []).map(toNoteSummary);
+    return backlinkDetailsMap.get(entry.id.toLowerCase()) ?? [];
   }
 
   function buildNotePath(entry: (typeof wikiEntries)[number]) {

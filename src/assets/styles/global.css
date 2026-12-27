@@ -197,6 +197,10 @@
   max-width: var(--layout-mobile-drawer-max-width);
 }
 
+@utility select-viewport-max-height {
+  max-height: var(--select-content-available-height, 300px);
+}
+
 @utility wiki-filetree-item {
   margin-left: var(--layout-filetree-indent);
 }
