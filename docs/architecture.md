@@ -39,20 +39,21 @@ components/ui -> no wiki or page code
 
 ## Routes
 
-| Route                                            | Source                                              | Notes                                                                                |
-| ------------------------------------------------ | --------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| `/`                                              | `src/pages/index.astro`                             | Pinned notes, five most recently updated notes, then sections grouped by top folder. |
-| `/wiki/`                                         | `wiki/[...slug].astro`                              | Root `src/content/wiki/index.md`; special-cased as the wiki hub.                     |
-| `/wiki/<note>/`                                  | `wiki/[...slug].astro`                              | Note detail: header, prose, related notes, backlinks, pager.                         |
-| `/wiki/<category>/`                              | `wiki/[...slug].astro`                              | Generated for folders with no note at that slug; lists child categories and notes.   |
-| `/wiki/<old-path>/`                              | `wiki/[...slug].astro`                              | Static `noindex` redirect generated from `redirectFrom`; excluded from the sitemap.  |
-| `/tags/`                                         | `tags/index.astro`                                  | Alphabetical tag index.                                                              |
-| `/tag/<tag>/`                                    | `tag/[tag].astro`                                   | Notes for one tag, newest first, plus a per-tag RSS feed.                            |
-| `/changelog/`                                    | `changelog.astro`                                   | All published notes sorted by `updatedAt`; `New` marks notes where both dates match. |
-| `/404.html`                                      | `404.astro`                                         | Minimal not-found page with home, search, and tag actions.                           |
-| `/rss.xml`, `/tag/<tag>/rss.xml`                 | `rss.xml.ts`, `tag/[tag]/rss.xml.ts`                | Site and per-tag feeds.                                                              |
-| `/raw/<note>.md`                                 | `raw/[...slug].md.ts`                               | Raw Markdown source as `text/plain`.                                                 |
-| `/llms.txt`, `/robots.txt`, `/sitemap-index.xml` | `llms.txt.ts`, `robots.txt.ts`, sitemap integration | Discovery endpoints. Redirect paths are filtered from the sitemap.                   |
+| Route                                            | Source                                              | Notes                                                                                                                                       |
+| ------------------------------------------------ | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`                                              | `src/pages/index.astro`                             | Pinned notes, five most recently updated notes, then sections grouped by top folder.                                                        |
+| `/wiki/`                                         | `wiki/[...slug].astro`                              | Root `src/content/wiki/index.md`; special-cased as the wiki hub.                                                                            |
+| `/wiki/<note>/`                                  | `wiki/[...slug].astro`                              | Note detail: header, prose, related notes, backlinks, pager.                                                                                |
+| `/wiki/<category>/`                              | `wiki/[...slug].astro`                              | Generated for folders with no note at that slug; lists child categories and notes.                                                          |
+| `/wiki/<old-path>/`                              | `wiki/[...slug].astro`                              | Static `noindex` redirect generated from `redirectFrom`; excluded from the sitemap.                                                         |
+| `/tags/`                                         | `tags/index.astro`                                  | Alphabetical tag index.                                                                                                                     |
+| `/tag/<tag>/`                                    | `tag/[tag].astro`                                   | Notes for one tag, newest first, plus a per-tag RSS feed.                                                                                   |
+| `/changelog/`                                    | `changelog.astro`                                   | All published notes sorted by `updatedAt`; `New` marks notes where both dates match.                                                        |
+| `/all/`                                          | `all.astro`                                         | All-notes index with client-side sorting (title, updated, growth stage) and category/tag filters; usable without JavaScript in title order. |
+| `/404.html`                                      | `404.astro`                                         | Minimal not-found page with home, search, and tag actions.                                                                                  |
+| `/rss.xml`, `/tag/<tag>/rss.xml`                 | `rss.xml.ts`, `tag/[tag]/rss.xml.ts`                | Site and per-tag feeds.                                                                                                                     |
+| `/raw/<note>.md`                                 | `raw/[...slug].md.ts`                               | Raw Markdown source as `text/plain`.                                                                                                        |
+| `/llms.txt`, `/robots.txt`, `/sitemap-index.xml` | `llms.txt.ts`, `robots.txt.ts`, sitemap integration | Discovery endpoints. Redirect paths are filtered from the sitemap.                                                                          |
 
 Dynamic paths are built in `src/pages/wiki/[...slug].astro`:
 
@@ -119,7 +120,10 @@ Important rules:
 
 ## Search, SEO, and Discovery
 
-- **Pagefind** (`astro-pagefind`) indexes the built site. The generated index is not available in `astro dev`; use `bun run build && bun run preview` when testing search.
+- **Pagefind** (`astro-pagefind`) indexes the built site. The generated index is not available in `astro dev`; use `bun run build && bun run preview` when testing search. When the index cannot be loaded, the dialog shows an unavailable message instead of an empty result list.
+- Note pages emit hidden `data-pagefind-filter` values for their top-level category and tags, and `data-pagefind-meta` title/description values in the head. The search dialog passes category/tag selections to Pagefind, boosts title matches through Pagefind's `ranking.metaWeights.title`, stores the last five queries in `localStorage`, and offers a `?` shortcut reference dialog. Filter options come from the visible wiki collection at build time.
+- `src/components/wiki/nav/WikiBreadcrumbs.astro` and `WikiPager` handle orientation; `WikiHeader` adds Edit and History links built from `SITE.repository` and the note's source `filePath` (`src/lib/wiki/repo-links.ts`).
+- Wiki links render hover/focus previews from note metadata (`data-wiki-preview-*`, hydrated by `WikiLinkPreview.astro` in vanilla TypeScript). Backlink sections show sentence-level context extracted from each linking note (`src/lib/wiki/backlink-context.ts`).
 - `src/components/shell/BaseHead.astro` owns the head: SEO tags, theme script, RSS link, font preloads, and Pagefind metadata.
 - `src/lib/seo.ts` normalizes titles (site suffix, 60-character target), descriptions (120-160 characters), canonical URLs, and `BreadcrumbList` data.
 - JSON-LD includes `WebSite` for all pages, `Article` for notes, and `BreadcrumbList` for notes and categories.

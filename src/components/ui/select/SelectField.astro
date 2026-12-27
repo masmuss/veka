@@ -1,0 +1,48 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import { cn } from "@/lib/utils";
+import Select from "./Select.astro";
+import SelectTrigger from "./SelectTrigger.astro";
+import SelectValue from "./SelectValue.astro";
+import SelectContent from "./SelectContent.astro";
+import SelectItem from "./SelectItem.astro";
+
+interface Option {
+  value: string;
+  label: string;
+}
+
+interface Props extends HTMLAttributes<"div"> {
+  label: string;
+  placeholder: string;
+  options: Option[];
+  defaultValue?: string;
+  class?: string;
+}
+
+const {
+  label,
+  placeholder,
+  options,
+  defaultValue,
+  class: className = "",
+  ...rest
+} = Astro.props as Props;
+
+const triggerClass =
+  "h-8 min-w-36 rounded-sm border-border/70 bg-background px-2 font-mono text-meta uppercase tracking-meta text-foreground shadow-none focus-visible:border-foreground focus-visible:ring-2 focus-visible:ring-ring/50";
+const itemClass = "font-mono text-meta uppercase tracking-meta";
+---
+
+<Select {...rest} defaultValue={defaultValue} class={cn("min-w-0", className)}>
+  <SelectTrigger size="sm" class={triggerClass} aria-label={label}>
+    <SelectValue placeholder={placeholder} />
+  </SelectTrigger>
+  <SelectContent size="sm" position="popper" align="start" class="font-mono">
+    {options.map((option) => (
+      <SelectItem value={option.value} class={itemClass}>
+        {option.label}
+      </SelectItem>
+    ))}
+  </SelectContent>
+</Select>

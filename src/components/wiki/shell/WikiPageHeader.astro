@@ -1,0 +1,42 @@
+---
+interface Props {
+  overline: string;
+  title: string;
+  meta?: string[];
+  class?: string;
+}
+
+const {
+  overline,
+  title,
+  meta = [],
+  class: className = "mb-10 max-w-3xl",
+} = Astro.props;
+---
+
+<header class={className}>
+  <p class="mb-4 font-mono text-meta font-medium uppercase tracking-label text-muted-foreground">
+    {overline}
+  </p>
+  <h1 class="max-w-3xl text-4xl font-bold leading-display tracking-display text-balance md:text-5xl">
+    {title}
+  </h1>
+  <p class="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground md:text-lg">
+    <slot name="description" />
+  </p>
+  {meta.length > 0 && (
+    <div class="mt-6 flex flex-wrap items-center gap-x-2.5 font-mono text-meta uppercase tracking-meta text-muted-foreground">
+      {meta.map((item, index) => (
+        <>
+          {index > 0 && (
+            <span aria-hidden="true" class="text-muted-foreground/40">
+              /
+            </span>
+          )}
+          <span>{item}</span>
+        </>
+      ))}
+    </div>
+  )}
+  <slot />
+</header>

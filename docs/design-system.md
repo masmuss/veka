@@ -74,13 +74,13 @@ Breakpoint behavior:
 
 ## Editorial Patterns
 
-- **Flat cards**: `NoteCard` uses a hairline `ring-1 ring-border/70`, no heavy shadow or gradient; hover shifts to `bg-card/70`, `ring-accent/50`, and an accent title.
+- **Flat cards**: `NoteCard` uses a hairline `ring-1 ring-border/70`, no heavy shadow or gradient; hover shifts to `bg-card/70`, `ring-accent/50`, and an accent title. Optional `category`, `tags`, and `updatedAt` props render as mono metadata inside the card; `/all/` passes them to keep metadata within the card bounds.
 - **Hairline sections**: sections start with `border-t border-border/70 pt-6` or `border-b border-border/60`; metadata and actions separate with `border-border/60`.
 - **Small controls**: buttons and metadata links use compact mono uppercase type. Actions are at least `h-8` (32px) on touch sizes; small text links in nav, tags, TOC, colophon, and footer keep `min-h-6` (24px) to satisfy touch-target and Lighthouse checks.
 - **Breadcrumbs and colophon**: mono uppercase, `/` separators marked `aria-hidden`, and plain links rather than pill containers.
 - **Tag presentation**: plain `#tag` links in mono type; tag detail pages use the shared editorial header and `NoteGrid`.
 - **Growth stage badge**: `GrowthStageBadge` is small mono uppercase (`h-5`, `rounded-sm`, `text-micro`), consistent on cards, headers, and changelog entries.
-- **Note header**: breadcrumbs and action bar on one row; title and summary below; growth stage, updated date, reading time in a hairline meta row. Actions are Copy raw, View source, and Download `.md`.
+- **Note header**: breadcrumbs and action bar on one row; title and summary below; growth stage, updated date, reading time in a hairline meta row. Actions are Copy raw, View source, Download `.md`, and—when `SITE.repository` is configured—Edit and History links.
 - **TOC rail**: vertical border rail with `border-l` and active link highlight via `text-foreground`; heading levels indent progressively.
 - **Prose** (`src/assets/styles/prose.css`):
   - H2 has a short accent rule underneath; H3 is serif; H4 uses sans; H5 uses small mono uppercase.
@@ -98,7 +98,8 @@ Avoid gradients, glossy shadows, oversized rounded corners, decorative blobs, an
 - Transitions are short and functional (`transition-colors`, usually 150ms); drawers use 300ms transform/opacity transitions.
 - Respect `prefers-reduced-motion` for non-essential motion (the mobile drawer already disables transitions).
 - Every interactive control needs visible `:focus-visible` styling and a clear accessible name.
-- Search dialog uses `[data-open-search]`, `[data-search-input]`, and `[data-search-result]`; keep these hooks stable for tests.
+- Search dialog uses `[data-open-search]`, `[data-search-input]`, `[data-search-filter-category]`, `[data-search-filter-tag]`, `[data-search-recent-item]`, and `[data-search-result]`; keep these hooks stable for tests. The shortcut dialog opens via `?` or `[data-open-shortcuts]`.
+- Dropdowns use the Bejamas Select primitive from `src/components/ui/select/` (powered by `@data-slot/select`), not raw `<select>` elements. Give filter controls stable `data-*` attributes on the Select root and listen for `select:change`; read or set values through `src/lib/select-control.ts`.
 - Copy code toggles `Copy` to `Copied` and sets `data-copied="true"`; sidebar filter uses `[data-nav-filter]`, `[data-nav-note]`, and `[data-nav-filter-clear]`; theme toggle is `#theme-toggle` with `aria-pressed`.
 
 ## Accessibility Requirements

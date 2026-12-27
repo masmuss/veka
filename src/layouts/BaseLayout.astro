@@ -4,6 +4,7 @@ import "@/assets/styles/global.css";
 import BaseHead from "@/components/shell/BaseHead.astro";
 import Header from "@/components/Header.astro";
 import Search from "@/components/search/Search.astro";
+import Shortcuts from "@/components/search/Shortcuts.astro";
 import type { SeoProps } from "@/lib/seo";
 
 type Props = SeoProps;
@@ -25,6 +26,7 @@ type Props = SeoProps;
     <Header />
     <slot />
     <Search />
+    <Shortcuts />
   </body>
 </html>
 

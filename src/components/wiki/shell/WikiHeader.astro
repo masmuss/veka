@@ -5,7 +5,7 @@ import GrowthStageBadge from "@/components/wiki/note/GrowthStageBadge.astro";
 import WikiBreadcrumbs from "@/components/wiki/nav/WikiBreadcrumbs.astro";
 import type { Breadcrumb as BreadcrumbType } from "@/lib/wiki/generate-breadcrumbs";
 import type { GrowthStage } from "@/lib/wiki/types";
-import { Copy, Download, FileCode } from "@lucide/astro";
+import { Clock, Copy, Download, FileCode, Pencil } from "@lucide/astro";
 
 interface Props {
   title: string;
@@ -17,6 +17,8 @@ interface Props {
   rawContent?: string;
   downloadFilename?: string;
   sourceHref?: string;
+  editHref?: string;
+  historyHref?: string;
 }
 
 const {
@@ -29,6 +31,8 @@ const {
   rawContent,
   downloadFilename,
   sourceHref,
+  editHref,
+  historyHref,
 } = Astro.props;
 
 function formatDate(date: Date): string {
@@ -38,6 +42,7 @@ function formatDate(date: Date): string {
 const markdown = rawContent ?? "";
 const downloadName = downloadFilename ?? "note";
 const showDownload = Boolean(rawContent && downloadFilename);
+const showActions = showDownload || Boolean(editHref || historyHref);
 const actionClass =
   "h-8 border border-border/70 bg-background/60 px-1.5 font-mono text-micro uppercase tracking-compact text-muted-foreground shadow-none hover:bg-muted hover:text-foreground sm:h-7";
 ---
@@ -49,50 +54,86 @@ const actionClass =
       class="mb-0"
       listClass="font-mono text-meta uppercase tracking-breadcrumb"
     />
-    {showDownload && (
+    {showActions && (
       <ButtonGroup aria-label="Note actions">
-        <Button
-          type="button"
-          size="sm"
-          variant="ghost"
-          class={actionClass}
-          data-copy-raw-markdown
-          title="Copy raw Markdown"
-        >
-          <Copy class="size-3.5" />
-          <span class="sr-only sm:not-sr-only" data-copy-raw-label>
-            Copy raw
-          </span>
-        </Button>
-        {sourceHref && (
+        {showDownload && (
+          <>
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              class={actionClass}
+              data-copy-raw-markdown
+              title="Copy raw Markdown"
+            >
+              <Copy class="size-3.5" />
+              <span class="sr-only sm:not-sr-only" data-copy-raw-label>
+                Copy raw
+              </span>
+            </Button>
+            {sourceHref && (
+              <Button
+                as="a"
+                href={sourceHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-view-source
+                size="sm"
+                variant="ghost"
+                class:list={[actionClass, "cursor-pointer"]}
+                title="View raw source in new tab"
+              >
+                <FileCode class="size-3.5" />
+                <span class="sr-only sm:not-sr-only">View source</span>
+              </Button>
+            )}
+            <Button
+              as="a"
+              href={`data:text/markdown;charset=utf-8,${encodeURIComponent(markdown)}`}
+              download={`${downloadName}.md`}
+              data-download-markdown
+              size="sm"
+              variant="ghost"
+              class:list={[actionClass, "cursor-pointer"]}
+              title="Download as Markdown"
+            >
+              <Download class="size-3.5" />
+              <span class="sr-only sm:not-sr-only">Download .md</span>
+            </Button>
+          </>
+        )}
+        {editHref && (
           <Button
             as="a"
-            href={sourceHref}
+            href={editHref}
             target="_blank"
             rel="noopener noreferrer"
-            data-view-source
+            data-edit-note
             size="sm"
             variant="ghost"
             class:list={[actionClass, "cursor-pointer"]}
-            title="View raw source in new tab"
+            title="Edit note source on GitHub"
           >
-            <FileCode class="size-3.5" />
-            <span class="sr-only sm:not-sr-only">View source</span>
+            <Pencil class="size-3.5" />
+            <span class="sr-only sm:not-sr-only">Edit</span>
           </Button>
         )}
-        <Button
-          as="a"
-          href={`data:text/markdown;charset=utf-8,${encodeURIComponent(markdown)}`}
-          download={`${downloadName}.md`}
-          data-download-markdown
-          size="sm"
-          variant="ghost"
-          class:list={[actionClass, "cursor-pointer"]}
-          title="Download as Markdown"
-        >
-          <Download class="size-3.5" />
-          <span class="sr-only sm:not-sr-only">Download .md</span>
-        </Button>
+        {historyHref && (
+          <Button
+            as="a"
+            href={historyHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-note-history
+            size="sm"
+            variant="ghost"
+            class:list={[actionClass, "cursor-pointer"]}
+            title="View note history on GitHub"
+          >
+            <Clock class="size-3.5" />
+            <span class="sr-only sm:not-sr-only">History</span>
+          </Button>
+        )}
       </ButtonGroup>
     )}
   </div>
@@ -132,25 +173,32 @@ const actionClass =
     button.setAttribute("aria-label", text);
   }
 
-  async function copyRawMarkdown(button: HTMLButtonElement) {
+  function getDownloadHref(button: HTMLButtonElement): string {
     const header = button.closest("header");
-    const link = header?.querySelector<HTMLAnchorElement>(
+    if (!header) return "";
+    const link = header.querySelector<HTMLAnchorElement>(
       "[data-download-markdown]",
     );
-    const href = link?.getAttribute("href") ?? "";
+    if (!link) return "";
+    return link.getAttribute("href") ?? "";
+  }
+
+  function getRawMarkdown(button: HTMLButtonElement): string | null {
+    const href = getDownloadHref(button);
     const separator = href.indexOf(",");
-    if (separator === -1) return;
+    if (separator === -1) return null;
+    return decodeURIComponent(href.slice(separator + 1));
+  }
 
+  async function tryCopy(text: string): Promise<boolean> {
     try {
-      const markdown = decodeURIComponent(href.slice(separator + 1));
-      const copied = await copyText(markdown);
-      button.dataset.copied = String(copied);
-      setCopyLabel(button, copied ? "Copied" : "Copy failed");
+      return await copyText(text);
     } catch {
-      button.dataset.copied = "false";
-      setCopyLabel(button, "Copy failed");
+      return false;
     }
+  }
 
+  function scheduleCopyReset(button: HTMLButtonElement) {
     window.clearTimeout(resetTimer);
     resetTimer = window.setTimeout(() => {
       delete button.dataset.copied;
@@ -158,12 +206,24 @@ const actionClass =
     }, 2000);
   }
 
-  document.addEventListener("click", (event) => {
+  async function copyRawMarkdown(button: HTMLButtonElement) {
+    const markdown = getRawMarkdown(button);
+    if (markdown === null) return;
+
+    const copied = await tryCopy(markdown);
+    button.dataset.copied = String(copied);
+    setCopyLabel(button, copied ? "Copied" : "Copy failed");
+    scheduleCopyReset(button);
+  }
+
+  function handleCopyClick(event: MouseEvent) {
     if (!(event.target instanceof Element)) return;
     const button = event.target.closest<HTMLButtonElement>(
       "[data-copy-raw-markdown]",
     );
     if (!button) return;
     void copyRawMarkdown(button);
-  });
+  }
+
+  document.addEventListener("click", handleCopyClick);
 </script>

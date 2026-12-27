@@ -2,11 +2,14 @@
 import CodeCopy from "@/components/wiki/prose/CodeCopy.astro";
 import HeadingAnchors from "@/components/wiki/prose/HeadingAnchors.astro";
 import PeleDiagrams from "@/components/wiki/prose/PeleDiagrams.astro";
+import WikiLinkPreview from "@/components/wiki/prose/WikiLinkPreview.astro";
 import WikiHeader from "@/components/wiki/shell/WikiHeader.astro";
 import WikiPager from "@/components/wiki/nav/WikiPager.astro";
 import WikiSidebarRight from "@/components/wiki/shell/WikiSidebarRight.astro";
 import NoteLinkList from "@/components/wiki/note/NoteLinkList.astro";
+import BacklinkList from "@/components/wiki/note/BacklinkList.astro";
 import WikiShell from "./WikiShell.astro";
+import type { BacklinkSummary } from "@/lib/wiki/backlinks";
 import { generateBreadcrumbs } from "@/lib/wiki/generate-breadcrumbs";
 import { selectTocHeadings } from "@/lib/wiki/headings";
 import type { NoteNavigation } from "@/lib/wiki/navigation";
@@ -28,12 +31,15 @@ interface Props {
   readingTime?: number;
   headings?: Heading[];
   tags?: string[];
-  backlinks?: NoteSummary[];
+  backlinks?: BacklinkSummary[];
   navigation?: NoteNavigation;
   related?: NoteSummary[];
   rawContent?: string;
   downloadFilename?: string;
   sourceHref?: string;
+  category?: string;
+  editHref?: string;
+  historyHref?: string;
 }
 
 const {
@@ -51,6 +57,9 @@ const {
   rawContent,
   downloadFilename,
   sourceHref,
+  category,
+  editHref,
+  historyHref,
 } = Astro.props;
 
 const breadcrumbs = generateBreadcrumbs(Astro.url.pathname, title);
@@ -68,6 +77,13 @@ const tocHeadings = selectTocHeadings(headings);
   hasRightSidebar
 >
   <div class="max-w-reading">
+    <div hidden data-pagefind-ignore>
+      {category && <span data-pagefind-filter="category">{category}</span>}
+      {tags.map((tag) => (
+        <span data-pagefind-filter="tag">{tag}</span>
+      ))}
+    </div>
+
     <WikiHeader
       {title}
       summary={description}
@@ -78,6 +94,8 @@ const tocHeadings = selectTocHeadings(headings);
       {rawContent}
       {downloadFilename}
       {sourceHref}
+      {editHref}
+      {historyHref}
     />
 
     <article class="custom-prose" data-pagefind-body>
@@ -111,7 +129,7 @@ const tocHeadings = selectTocHeadings(headings);
           Linked from · {backlinks.length}{" "}
           {backlinks.length === 1 ? "note" : "notes"}
         </h2>
-        <NoteLinkList notes={backlinks} />
+        <BacklinkList notes={backlinks} />
       </section>
     )}
 
@@ -163,6 +181,7 @@ const tocHeadings = selectTocHeadings(headings);
 <CodeCopy />
 <HeadingAnchors />
 <PeleDiagrams />
+<WikiLinkPreview />
 
 <script>
   let tocObserver: IntersectionObserver | null = null;
