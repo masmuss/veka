@@ -119,7 +119,7 @@ Important rules:
 
 ## Search, SEO, and Discovery
 
-- **Pagefind** (`astro-pagefind`) indexes the built site. The generated index is not available in `astro dev`; use `bun run build && bun run preview` when testing search.
+- **Pagefind** (`astro-pagefind`) indexes the built site. The generated index is not available in `astro dev`; use `bun run build && bun run preview` when testing search. When the index cannot be loaded, the dialog shows an unavailable message instead of an empty result list.
 - `src/components/shell/BaseHead.astro` owns the head: SEO tags, theme script, RSS link, font preloads, and Pagefind metadata.
 - `src/lib/seo.ts` normalizes titles (site suffix, 60-character target), descriptions (120-160 characters), canonical URLs, and `BreadcrumbList` data.
 - JSON-LD includes `WebSite` for all pages, `Article` for notes, and `BreadcrumbList` for notes and categories.

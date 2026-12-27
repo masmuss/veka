@@ -188,9 +188,21 @@ const {
 </div>
 
 <script>
-  import { createDialog } from "@data-slot/dialog";
+  import { create, type DialogController } from "@data-slot/dialog";
 
-  document
-    .querySelectorAll<HTMLElement>('[data-slot="dialog"]')
-    .forEach((el) => createDialog(el));
+  let controllers: DialogController[] = [];
+
+  function destroyDialogs() {
+    for (const controller of controllers) {
+      controller.destroy();
+    }
+    controllers = [];
+  }
+
+  function bindDialogs() {
+    controllers = create(document);
+  }
+
+  document.addEventListener("astro:before-swap", destroyDialogs);
+  document.addEventListener("astro:page-load", bindDialogs);
 </script>
