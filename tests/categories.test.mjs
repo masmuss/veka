@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 import { buildWikiCategories } from "../src/lib/wiki/categories.ts";
 
-function makeEntry(id, title = id, updatedAt = "2026-01-01") {
+function makeEntry(id, title = id, data = {}) {
   return {
     id,
     data: {
@@ -10,10 +10,11 @@ function makeEntry(id, title = id, updatedAt = "2026-01-01") {
       description: `${title} description`,
       tags: [],
       growthStage: "seedling",
-      updatedAt: new Date(updatedAt),
+      updatedAt: new Date("2026-01-01"),
       isPinned: false,
       draft: false,
       aliases: [],
+      ...data,
     },
   };
 }
@@ -82,6 +83,37 @@ describe("buildWikiCategories", () => {
         ),
       ),
       false,
+    );
+  });
+
+  it("orders notes and child categories manually with alphabetical fallback", () => {
+    const orderedEntries = [
+      makeEntry("architecture/notes/gamma", "Gamma"),
+      makeEntry("architecture/notes/alpha", "Alpha", { order: 20 }),
+      makeEntry("architecture/notes/beta", "Beta", { order: 10 }),
+      makeEntry("architecture/basics/intro", "Intro"),
+    ];
+    const categories = buildWikiCategories(
+      orderedEntries,
+      new Map([
+        ["architecture/notes", 2],
+        ["architecture/basics", 1],
+      ]),
+    );
+    const architecture = categories.find(
+      (category) => category.slug === "architecture",
+    );
+    const notesCategory = categories.find(
+      (category) => category.slug === "architecture/notes",
+    );
+
+    assert.deepEqual(
+      architecture.children.map((child) => child.slug),
+      ["architecture/basics", "architecture/notes"],
+    );
+    assert.deepEqual(
+      notesCategory.notes.map((note) => note.title),
+      ["Beta", "Alpha", "Gamma"],
     );
   });
 });

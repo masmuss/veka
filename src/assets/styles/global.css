@@ -107,7 +107,9 @@
   --sidebar-accent-foreground: #1a1a18;
   --sidebar-border: #d6d0c6;
   --sidebar-ring: #b5ada0;
-  --layout-sidebar-width: 204px;
+  --layout-shell-max-width: 100rem;
+  --layout-shell-padding: clamp(1.25rem, 4vw, 4rem);
+  --layout-sidebar-width: clamp(256px, 18vw, 300px);
   --layout-toc-width: 220px;
   --layout-changelog-date-width: 8rem;
   --layout-sticky-clearance: 12rem;
@@ -154,6 +156,13 @@
   --sidebar-accent-foreground: #e8e4dc;
   --sidebar-border: #2e2b26;
   --sidebar-ring: #3d3933;
+}
+
+@utility wiki-frame {
+  width: 100%;
+  max-width: var(--layout-shell-max-width);
+  margin-inline: auto;
+  padding-inline: var(--layout-shell-padding);
 }
 
 @utility wiki-shell-grid {

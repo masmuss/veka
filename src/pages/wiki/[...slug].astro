@@ -5,6 +5,7 @@ import WikiRedirectPage from "@/components/wiki/page/WikiRedirectPage.astro";
 import { buildWikiCategories } from "@/lib/wiki/categories";
 import { getBacklinkMap, getVisibleWikiEntries } from "@/lib/wiki/content";
 import { buildNoteNavigation } from "@/lib/wiki/navigation";
+import { getWikiNavOrder } from "@/lib/wiki/nav-order-file";
 import { toNoteSummary } from "@/lib/wiki/notes";
 import { buildWikiRedirects } from "@/lib/wiki/redirects";
 import { buildRelatedNotesMap } from "@/lib/wiki/related-notes";
@@ -16,7 +17,8 @@ export async function getStaticPaths() {
     getBacklinkMap(),
   ]);
   const noteIds = new Set(wikiEntries.map((entry) => getNoteSlug(entry)));
-  const navigationMap = buildNoteNavigation(wikiEntries);
+  const categoryOrder = getWikiNavOrder();
+  const navigationMap = buildNoteNavigation(wikiEntries, categoryOrder);
   const relatedMap = buildRelatedNotesMap(wikiEntries, backlinkMap);
 
   function noteNavigation(entry: (typeof wikiEntries)[number]) {
@@ -48,7 +50,7 @@ export async function getStaticPaths() {
 
   const notePaths = wikiEntries.map(buildNotePath);
 
-  const categoryPaths = buildWikiCategories(wikiEntries)
+  const categoryPaths = buildWikiCategories(wikiEntries, categoryOrder)
     .filter((category) => !noteIds.has(category.slug))
     .map((category) => ({
       params: { slug: category.slug },

@@ -3,7 +3,7 @@ import { describe, it } from "bun:test";
 import { buildWikiTree } from "../src/lib/wiki/nav-tree.ts";
 import { sortTreeNodes } from "../src/lib/wiki/tree-utils.ts";
 
-function makeEntry(id, title = id) {
+function makeEntry(id, title = id, data = {}) {
   return {
     id,
     data: {
@@ -15,6 +15,7 @@ function makeEntry(id, title = id) {
       isPinned: false,
       draft: false,
       aliases: [],
+      ...data,
     },
   };
 }
@@ -45,5 +46,42 @@ describe("buildWikiTree", () => {
     const root = buildWikiTree(entries);
 
     assert.deepEqual(sortTreeNodes(root), ["index", "architecture", "notes"]);
+  });
+
+  it("sorts manually ordered notes first and falls back alphabetically", () => {
+    const root = buildWikiTree([
+      makeEntry("notes/security", "Security"),
+      makeEntry("notes/git-workflow", "Git Workflow", { order: 2 }),
+      makeEntry("notes/alpha", "Alpha"),
+      makeEntry("notes/zeta", "Zeta"),
+      makeEntry("notes/claude", "Claude", { order: 1 }),
+    ]);
+
+    assert.deepEqual(sortTreeNodes(root.notes.children), [
+      "claude",
+      "git-workflow",
+      "alpha",
+      "security",
+      "zeta",
+    ]);
+  });
+
+  it("orders categories from the nav order map", () => {
+    const root = buildWikiTree(
+      entries,
+      new Map([
+        ["notes", 10],
+        ["architecture", 20],
+      ]),
+    );
+
+    assert.deepEqual(sortTreeNodes(root), ["notes", "architecture", "index"]);
+  });
+
+  it("rejects unknown category paths in the nav order map", () => {
+    assert.throws(
+      () => buildWikiTree(entries, new Map([["missing", 1]])),
+      /unknown category path/,
+    );
   });
 });
