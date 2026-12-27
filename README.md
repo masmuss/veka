@@ -117,13 +117,13 @@ Zed project settings live in `.zed/settings.json` (workspace TypeScript, Astro l
 
 The Playwright smoke suite exercises these core flows against the built site:
 
-| Flow           | Key elements / locators                                             | Expected outcome                                                                                                                    |
-| -------------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| Global search  | `[data-open-search]`, `[data-search-input]`, `[data-search-result]` | Dialog opens focused; querying `authentication` returns 2 results and the first links to `/wiki/architecture/auth-flow/`            |
-| Sidebar filter | `[data-nav-filter]`, `[data-nav-note]`, `[data-nav-filter-clear]`   | Filtering by `security` leaves only `Security Best Practices` visible; clearing restores the tree                                   |
-| Note TOC       | `[data-toc]`, heading `id`s                                         | Clicking `Diagrams` updates the URL to `#diagrams`, scrolls the heading below the sticky header, and highlights the active TOC link |
-| Copy code      | `.code-copy-button`                                                 | Clicking toggles `Copy` → `Copied` and sets `data-copied="true"`                                                                    |
-| Theme toggle   | `#theme-toggle`, `html.dark`                                        | Toggles light/dark, updates `aria-pressed`, and persists the choice in `localStorage`                                               |
+| Flow           | Key elements / locators                                             | Expected outcome                                                                                                                                                                           |
+| -------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Global search  | `[data-open-search]`, `[data-search-input]`, `[data-search-result]` | Dialog opens focused via click or `Cmd/Ctrl+K`, including after client-side navigation; querying `authentication` returns 2 results and the first links to `/wiki/architecture/auth-flow/` |
+| Sidebar filter | `[data-nav-filter]`, `[data-nav-note]`, `[data-nav-filter-clear]`   | Filtering by `security` leaves only `Security Best Practices` visible; clearing restores the tree                                                                                          |
+| Note TOC       | `[data-toc]`, heading `id`s                                         | Clicking `Diagrams` updates the URL to `#diagrams`, scrolls the heading below the sticky header, and highlights the active TOC link                                                        |
+| Copy code      | `.code-copy-button`                                                 | Clicking toggles `Copy` → `Copied` and sets `data-copied="true"`                                                                                                                           |
+| Theme toggle   | `#theme-toggle`, `html.dark`                                        | Toggles light/dark, updates `aria-pressed`, and persists the choice in `localStorage`                                                                                                      |
 
 Browser tests live in `e2e/smoke.e2e.ts` and `e2e/accessibility.e2e.ts`.
 

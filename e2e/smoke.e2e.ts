@@ -37,6 +37,46 @@ test.describe("site smoke", () => {
     );
   });
 
+  test("search opens after client-side navigation via click and shortcut", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await page.evaluate(() => {
+      (window as Window & { searchNavMarker?: boolean }).searchNavMarker = true;
+    });
+
+    await page.locator('main a[href^="/wiki/"]').first().click();
+    await expect(page).toHaveURL(/\/wiki\/.+/);
+    const markerSurvived = await page.evaluate(
+      () =>
+        (window as Window & { searchNavMarker?: boolean }).searchNavMarker ===
+        true,
+    );
+    expect(markerSurvived).toBe(true);
+
+    const dialogContent = page.locator('[data-slot="dialog-content"]');
+    const input = page.locator("[data-search-input]");
+    const searchButton = page.getByRole("button", { name: /Search notes/ });
+
+    await searchButton.click();
+    await expect(dialogContent).toBeVisible();
+    await expect(input).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(dialogContent).toBeHidden();
+
+    await page.keyboard.press("ControlOrMeta+k");
+    await expect(dialogContent).toBeVisible();
+    await expect(input).toBeFocused();
+
+    await input.fill("authentication");
+    const firstResult = page.locator("[data-search-result]").first();
+    await expect(firstResult).toBeVisible({ timeout: 10_000 });
+    await expect(firstResult).toHaveAttribute(
+      "href",
+      "/wiki/architecture/auth-flow/",
+    );
+  });
+
   test("sidebar filter narrows notes and clears", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto(NOTE_PATH);

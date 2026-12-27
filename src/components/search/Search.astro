@@ -3,6 +3,8 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/kbd";
 import { Search, LoaderCircle } from "@lucide/astro";
+
+const isDev = import.meta.env.DEV;
 ---
 
 <Dialog id="search-dialog" closeOnEscape lockScroll>
@@ -47,6 +49,22 @@ import { Search, LoaderCircle } from "@lucide/astro";
       </div>
 
       <div data-search-empty class="hidden py-12 text-center"></div>
+
+      <div data-search-unavailable class="hidden px-6 py-12 text-center">
+        {isDev ? (
+          <>
+            <p class="text-sm">Search is unavailable in development.</p>
+            <p class="text-muted-foreground mt-1 text-xs">
+              Run <code class="font-mono">bun run build</code> and preview the
+              built site to use Pagefind.
+            </p>
+          </>
+        ) : (
+          <p class="text-muted-foreground text-sm">
+            Search is temporarily unavailable. Please try again later.
+          </p>
+        )}
+      </div>
 
       <div data-search-status class="hidden px-3 pt-3">
         <span

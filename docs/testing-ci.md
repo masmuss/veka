@@ -55,6 +55,7 @@ Additional job budgets in `scripts/budgets.mjs`:
 - `e2e/smoke.e2e.ts` covers:
   - home renders without runtime errors
   - Pagefind search finds `Authentication Flow`
+  - search dialog opens after client-side navigation via click and keyboard shortcut
   - desktop sidebar filter narrows notes and clears
   - theme toggle persists across reload
   - copy code writes to clipboard and toggles label

@@ -54,6 +54,7 @@ class SearchController {
   private query = "";
   private results: PagefindResultData[] = [];
   private isSearching = false;
+  private isSearchUnavailable = false;
   private totalResults = 0;
   private selectedIndex = -1;
   private pagefind: PagefindModule | null = null;
@@ -68,6 +69,7 @@ class SearchController {
     status: HTMLDivElement | null;
     count: HTMLSpanElement | null;
     empty: HTMLDivElement | null;
+    unavailable: HTMLDivElement | null;
     hint: HTMLDivElement | null;
     spinner: HTMLDivElement | null;
     escBtn: HTMLButtonElement | null;
@@ -95,6 +97,7 @@ class SearchController {
         status: null,
         count: null,
         empty: null,
+        unavailable: null,
         hint: null,
         spinner: null,
         escBtn: null,
@@ -107,6 +110,9 @@ class SearchController {
       status: content.querySelector<HTMLDivElement>("[data-search-status]"),
       count: content.querySelector<HTMLSpanElement>("[data-search-count]"),
       empty: content.querySelector<HTMLDivElement>("[data-search-empty]"),
+      unavailable: content.querySelector<HTMLDivElement>(
+        "[data-search-unavailable]",
+      ),
       hint: content.querySelector<HTMLDivElement>("[data-search-hint]"),
       spinner: content.querySelector<HTMLDivElement>("[data-search-spinner]"),
       escBtn: content.querySelector<HTMLButtonElement>("[data-search-esc]"),
@@ -165,24 +171,33 @@ class SearchController {
     );
   }
 
+  private async initPagefind(): Promise<void> {
+    const pagefindPath = `${import.meta.env.BASE_URL}pagefind/pagefind.js`;
+    const loaded: unknown = await import(/* @vite-ignore */ pagefindPath);
+    if (!isPagefindModule(loaded)) {
+      throw new Error("Pagefind module is missing init/search functions");
+    }
+    this.pagefind = loaded;
+    await this.pagefind.init();
+  }
+
   private loadPagefind(): Promise<void> {
-    if (this.initPromise) return this.initPromise;
-    this.initPromise = (async () => {
-      const pagefindPath = `${import.meta.env.BASE_URL}pagefind/pagefind.js`;
-      const loaded: unknown = await import(/* @vite-ignore */ pagefindPath);
-      if (!isPagefindModule(loaded)) {
-        throw new Error("Pagefind module is missing init/search functions");
-      }
-      this.pagefind = loaded;
-      await this.pagefind.init();
-    })();
+    if (!this.initPromise) {
+      this.initPromise = this.initPagefind().catch((error: unknown) => {
+        this.initPromise = null;
+        throw error;
+      });
+    }
     return this.initPromise;
   }
 
+  private markSearchUnavailable() {
+    this.isSearchUnavailable = true;
+    this.clearSearchState();
+  }
+
   private openSearch() {
-    void this.loadPagefind().catch((error) => {
-      console.error("Failed to load search", error);
-    });
+    void this.loadPagefind().catch(() => this.markSearchUnavailable());
     this.emit("open");
   }
 
@@ -207,6 +222,8 @@ class SearchController {
   }
 
   private handleSearch() {
+    if (this.isSearchUnavailable) return;
+
     const trimmed = this.query.trim();
     const requestId = ++this.searchRequestId;
 
@@ -248,10 +265,9 @@ class SearchController {
 
       this.totalResults = total;
       this.applySearchResults(results);
-    } catch (e) {
+    } catch {
       if (this.isCurrentRequest(requestId)) {
-        console.error("Search failed", e);
-        this.clearSearchState();
+        this.isSearchUnavailable = true;
       }
     } finally {
       if (this.isCurrentRequest(requestId)) {
@@ -280,22 +296,34 @@ class SearchController {
 
   private render() {
     this.el.spinner?.classList.toggle("hidden", !this.isSearching);
+    if (this.isSearchUnavailable) {
+      this.renderUnavailable();
+      return;
+    }
+    this.renderMatches();
+  }
+
+  private renderMatches() {
     const hasResults = this.results.length > 0;
     this.el.input?.setAttribute("aria-expanded", String(hasResults));
 
     if (hasResults) {
       this.renderResults();
-      this.el.input?.setAttribute(
-        "aria-activedescendant",
-        `search-result-${this.selectedIndex}`,
-      );
     } else if (this.query.trim().length >= 2) {
       this.renderEmpty();
-      this.el.input?.removeAttribute("aria-activedescendant");
     } else {
       this.renderHint();
-      this.el.input?.removeAttribute("aria-activedescendant");
     }
+  }
+
+  private setActiveDescendant(index: number | null) {
+    const input = this.el.input;
+    if (!input) return;
+    if (index === null) {
+      input.removeAttribute("aria-activedescendant");
+      return;
+    }
+    input.setAttribute("aria-activedescendant", `search-result-${index}`);
   }
 
   private renderResults() {
@@ -303,6 +331,7 @@ class SearchController {
     this.el.empty?.classList.add("hidden");
     this.el.list?.classList.remove("hidden");
     this.el.status?.classList.remove("hidden");
+    this.setActiveDescendant(this.selectedIndex);
     if (this.el.count) {
       this.el.count.textContent = formatResultCount(
         this.results.length,
@@ -386,6 +415,17 @@ class SearchController {
     }
     this.el.list?.classList.add("hidden");
     this.el.status?.classList.add("hidden");
+    this.setActiveDescendant(null);
+  }
+
+  private renderUnavailable() {
+    this.el.hint?.classList.add("hidden");
+    this.el.empty?.classList.add("hidden");
+    this.el.list?.classList.add("hidden");
+    this.el.status?.classList.add("hidden");
+    this.el.unavailable?.classList.remove("hidden");
+    this.el.input?.setAttribute("aria-expanded", "false");
+    this.setActiveDescendant(null);
   }
 
   private renderHint() {
@@ -393,6 +433,7 @@ class SearchController {
     this.el.empty?.classList.add("hidden");
     this.el.list?.classList.add("hidden");
     this.el.status?.classList.add("hidden");
+    this.setActiveDescendant(null);
   }
 
   private onKeydown(e: KeyboardEvent) {
