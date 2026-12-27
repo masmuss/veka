@@ -17,10 +17,6 @@ const { notes, categories, tags } = buildAllNotes(
   await getVisibleWikiEntries(),
 );
 
-function formatDate(date: Date): string {
-  return date.toLocaleDateString("en-US", { dateStyle: "medium" });
-}
-
 const triggerClass =
   "h-8 min-w-36 rounded-sm border-border/70 bg-background px-2 font-mono text-meta uppercase tracking-meta text-foreground shadow-none focus-visible:border-foreground focus-visible:ring-2 focus-visible:ring-ring/50";
 const itemClass = "font-mono text-meta uppercase tracking-meta";
@@ -175,7 +171,7 @@ const itemClass = "font-mono text-meta uppercase tracking-meta";
     >
       {notes.map((note) => (
         <li
-          class="flex min-w-0 flex-col"
+          class="min-w-0"
           data-all-note
           data-sort-title={note.title.toLowerCase()}
           data-updated={note.updatedAt.valueOf()}
@@ -183,21 +179,16 @@ const itemClass = "font-mono text-meta uppercase tracking-meta";
           data-category={note.category ?? ""}
           data-tags={JSON.stringify(note.tags)}
         >
-          <div class="flex-1">
-            <NoteCard
-              slug={note.slug}
-              title={note.title}
-              description={note.description}
-              growthStage={note.growthStage}
-              isPinned={note.isPinned}
-            />
-          </div>
-          <div class="mt-2 flex items-center justify-between gap-3 px-1 font-mono text-meta uppercase tracking-meta text-muted-foreground">
-            <span>{note.categoryLabel ?? "General"}</span>
-            <time datetime={note.updatedAt.toISOString()}>
-              {formatDate(note.updatedAt)}
-            </time>
-          </div>
+          <NoteCard
+            slug={note.slug}
+            title={note.title}
+            description={note.description}
+            growthStage={note.growthStage}
+            isPinned={note.isPinned}
+            category={note.categoryLabel}
+            tags={note.tags}
+            updatedAt={note.updatedAt}
+          />
         </li>
       ))}
     </ol>

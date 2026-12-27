@@ -159,11 +159,14 @@ test.describe("site smoke", () => {
       .locator("[data-all-note]")
       .evaluateAll((items) =>
         items.every((item) => {
-          const metadata = item.querySelector(":scope > div:last-child");
-          if (!metadata) return false;
+          const card = item.querySelector('[data-slot="card"]');
+          const metadata = item.querySelector("[data-note-meta]");
+          if (!card || !metadata) return false;
           return (
             metadata.getBoundingClientRect().bottom <=
-            item.getBoundingClientRect().bottom + 1
+              card.getBoundingClientRect().bottom + 1 &&
+            card.getBoundingClientRect().bottom <=
+              item.getBoundingClientRect().bottom + 1
           );
         }),
       );

@@ -74,7 +74,7 @@ Breakpoint behavior:
 
 ## Editorial Patterns
 
-- **Flat cards**: `NoteCard` uses a hairline `ring-1 ring-border/70`, no heavy shadow or gradient; hover shifts to `bg-card/70`, `ring-accent/50`, and an accent title.
+- **Flat cards**: `NoteCard` uses a hairline `ring-1 ring-border/70`, no heavy shadow or gradient; hover shifts to `bg-card/70`, `ring-accent/50`, and an accent title. Optional `category`, `tags`, and `updatedAt` props render as mono metadata inside the card; `/all/` passes them to keep metadata within the card bounds.
 - **Hairline sections**: sections start with `border-t border-border/70 pt-6` or `border-b border-border/60`; metadata and actions separate with `border-border/60`.
 - **Small controls**: buttons and metadata links use compact mono uppercase type. Actions are at least `h-8` (32px) on touch sizes; small text links in nav, tags, TOC, colophon, and footer keep `min-h-6` (24px) to satisfy touch-target and Lighthouse checks.
 - **Breadcrumbs and colophon**: mono uppercase, `/` separators marked `aria-hidden`, and plain links rather than pill containers.
