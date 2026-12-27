@@ -324,36 +324,75 @@
     }
 
     .pele-mermaid {
+      display: flex;
+      flex-direction: column;
       margin-block: 1.5rem;
-      overflow-x: auto;
+      overflow: hidden;
       border: 1px solid
         color-mix(in oklab, var(--color-border) 75%, transparent);
       border-radius: 0.5rem;
-      padding: 1rem;
       background-color: var(--color-card);
+    }
 
-      --pele-bg: var(--color-card);
-      --pele-fg: var(--color-foreground);
-      --pele-muted: color-mix(
+    .pele-mermaid-viewport {
+      overflow: auto;
+      overscroll-behavior: contain;
+      padding: 1rem;
+    }
+
+    .pele-mermaid-viewport:focus-visible,
+    .pele-mermaid-source:focus-visible {
+      outline: 2px solid var(--color-ring);
+      outline-offset: -2px;
+    }
+
+    .pele-mermaid-canvas {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: max-content;
+      min-width: 100%;
+      min-height: 100%;
+    }
+
+    .pele-mermaid-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.25rem;
+      padding: 0.375rem 0.5rem;
+      border-bottom: 1px solid
+        color-mix(in oklab, var(--color-border) 70%, transparent);
+    }
+
+    .pele-mermaid-source {
+      margin: 0;
+      border-top: 1px solid
+        color-mix(in oklab, var(--color-border) 70%, transparent);
+      padding: 1rem;
+      background-color: color-mix(
         in oklab,
-        var(--color-foreground) 72%,
-        var(--color-background)
+        var(--color-muted) 55%,
+        transparent
       );
-      --pele-line: var(--color-foreground);
-      --pele-surface: var(--color-card);
-      --pele-surface-alt: color-mix(
-        in oklab,
-        var(--color-foreground) 7%,
-        var(--color-background)
-      );
-      --pele-border: color-mix(
-        in oklab,
-        var(--color-foreground) 35%,
-        var(--color-background)
-      );
-      --pele-accent: var(--color-primary);
-      --pele-font: var(--font-sans, sans-serif);
-      --pele-font-mono: var(--font-mono, monospace);
+      font-family: var(--font-mono);
+      font-size: var(--text-nav);
+      line-height: 1.65;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .pele-mermaid-source code {
+      display: block;
+      width: max-content;
+      min-width: 100%;
+      background: none;
+      border: 0;
+      padding: 0;
+      font-size: inherit;
+      color: inherit;
+      white-space: pre;
     }
 
     .external-link-icon {
@@ -493,15 +532,179 @@
     }
   }
 
-  .pele-mermaid svg {
+  .pele-mermaid-canvas svg {
     display: block;
-    margin-inline: auto;
+    flex: none;
     max-width: 100%;
     height: auto;
   }
 
   a:hover .external-link-icon {
     opacity: 1;
+  }
+}
+
+.pele-mermaid,
+.pele-dialog-viewport {
+  --pele-bg: var(--color-card);
+  --pele-fg: var(--color-foreground);
+  --pele-muted: color-mix(
+    in oklab,
+    var(--color-foreground) 72%,
+    var(--color-background)
+  );
+  --pele-line: var(--color-foreground);
+  --pele-surface: var(--color-card);
+  --pele-surface-alt: color-mix(
+    in oklab,
+    var(--color-foreground) 7%,
+    var(--color-background)
+  );
+  --pele-border: color-mix(
+    in oklab,
+    var(--color-foreground) 35%,
+    var(--color-background)
+  );
+  --pele-accent: var(--color-primary);
+  --pele-font: var(--font-sans, sans-serif);
+  --pele-font-mono: var(--font-mono, monospace);
+}
+
+@layer components {
+  .pele-control {
+    display: inline-flex;
+    min-width: 1.75rem;
+    min-height: 1.75rem;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid transparent;
+    border-radius: 0.25rem;
+    background-color: transparent;
+    padding: 0.25rem 0.5rem;
+    color: var(--color-muted-foreground);
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    font-weight: 500;
+    line-height: 1;
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-compact);
+    cursor: pointer;
+    transition:
+      color 150ms ease,
+      background-color 150ms ease,
+      border-color 150ms ease;
+  }
+
+  .pele-control:hover {
+    background-color: var(--color-muted);
+    color: var(--color-foreground);
+  }
+
+  .pele-control:focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+
+  .pele-control:disabled {
+    background-color: transparent;
+    color: var(--color-muted-foreground);
+    cursor: default;
+    opacity: 0.4;
+  }
+
+  .pele-control[aria-expanded="true"] {
+    background-color: var(--color-muted);
+    color: var(--color-foreground);
+  }
+
+  .pele-zoom-value {
+    display: inline-flex;
+    min-width: 2.75rem;
+    min-height: 1.75rem;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-muted-foreground);
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: var(--tracking-compact);
+  }
+
+  .pele-dialog {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(72rem, calc(100vw - 2rem));
+    max-width: none;
+    max-height: calc(100vh - 2rem);
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: 0.5rem;
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    padding: 0;
+  }
+
+  .pele-dialog::backdrop {
+    background-color: rgb(0 0 0 / 0.45);
+    backdrop-filter: blur(2px);
+  }
+
+  .pele-dialog-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    border-bottom: 1px solid
+      color-mix(in oklab, var(--color-border) 70%, transparent);
+    padding: 0.5rem 0.625rem;
+  }
+
+  .pele-dialog-title {
+    margin: 0;
+    color: var(--color-muted-foreground);
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-label);
+  }
+
+  .pele-dialog-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .pele-dialog-viewport {
+    max-height: calc(100vh - 7rem);
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 1rem;
+    background-color: var(--color-card);
+  }
+
+  .pele-dialog-viewport:focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: -2px;
+  }
+
+  .pele-dialog-canvas {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: max-content;
+    min-width: 100%;
+    min-height: 100%;
+  }
+
+  .pele-dialog-canvas svg {
+    display: block;
+    flex: none;
+    max-width: 100%;
+    height: auto;
   }
 }
 
