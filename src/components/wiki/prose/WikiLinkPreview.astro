@@ -1,0 +1,197 @@
+---
+---
+
+<script>
+  const PREVIEW_ID = "wiki-link-preview";
+  const SHOW_DELAY = 120;
+  const HIDE_DELAY = 80;
+  const VIEWPORT_MARGIN = 8;
+  const LINK_GAP = 8;
+
+  let preview: HTMLElement | null = null;
+  let activeLink: HTMLAnchorElement | null = null;
+  let showTimer: number | undefined;
+  let hideTimer: number | undefined;
+
+  function clearTimers() {
+    if (showTimer !== undefined) window.clearTimeout(showTimer);
+    if (hideTimer !== undefined) window.clearTimeout(hideTimer);
+    showTimer = undefined;
+    hideTimer = undefined;
+  }
+
+  function ensurePreview(): HTMLElement {
+    if (preview?.isConnected) return preview;
+
+    const element = document.createElement("div");
+    element.id = PREVIEW_ID;
+    element.setAttribute("role", "tooltip");
+    element.hidden = true;
+    element.className =
+      "fixed z-50 max-w-xs rounded-lg border border-border bg-popover p-3 text-popover-foreground shadow-md";
+
+    const title = document.createElement("p");
+    title.dataset.previewTitle = "";
+    title.className =
+      "font-serif text-sm font-medium leading-snug text-foreground";
+
+    const description = document.createElement("p");
+    description.dataset.previewDescription = "";
+    description.className =
+      "mt-1 text-xs leading-relaxed text-muted-foreground";
+
+    const stage = document.createElement("p");
+    stage.dataset.previewStage = "";
+    stage.className =
+      "mt-2 font-mono text-micro uppercase tracking-badge text-muted-foreground";
+
+    element.append(title, description, stage);
+    element.addEventListener("pointerenter", clearTimers);
+    element.addEventListener("pointerleave", scheduleHide);
+    document.body.append(element);
+    preview = element;
+    return element;
+  }
+
+  function positionPreview(link: HTMLAnchorElement, element: HTMLElement) {
+    const rect = link.getBoundingClientRect();
+    const previewRect = element.getBoundingClientRect();
+
+    const maxLeft = Math.max(
+      VIEWPORT_MARGIN,
+      window.innerWidth - previewRect.width - VIEWPORT_MARGIN,
+    );
+    const left = Math.min(
+      Math.max(
+        rect.left + rect.width / 2 - previewRect.width / 2,
+        VIEWPORT_MARGIN,
+      ),
+      maxLeft,
+    );
+
+    let top = rect.top - previewRect.height - LINK_GAP;
+    if (top < VIEWPORT_MARGIN) top = rect.bottom + LINK_GAP;
+    const maxTop = Math.max(
+      VIEWPORT_MARGIN,
+      window.innerHeight - previewRect.height - VIEWPORT_MARGIN,
+    );
+    top = Math.min(Math.max(top, VIEWPORT_MARGIN), maxTop);
+
+    element.style.left = `${Math.round(left)}px`;
+    element.style.top = `${Math.round(top)}px`;
+  }
+
+  function showPreview(link: HTMLAnchorElement) {
+    const titleText = link.dataset.wikiPreviewTitle?.trim();
+    if (!titleText) return;
+
+    const element = ensurePreview();
+    const title = element.querySelector<HTMLElement>("[data-preview-title]");
+    const description = element.querySelector<HTMLElement>(
+      "[data-preview-description]",
+    );
+    const stage = element.querySelector<HTMLElement>("[data-preview-stage]");
+    if (!title || !description || !stage) return;
+
+    if (activeLink && activeLink !== link) {
+      activeLink.removeAttribute("aria-describedby");
+    }
+    activeLink = link;
+    link.setAttribute("aria-describedby", PREVIEW_ID);
+
+    const descriptionText = link.dataset.wikiPreviewDescription?.trim() ?? "";
+    const stageText = link.dataset.wikiPreviewStage?.trim() ?? "";
+
+    title.textContent = titleText;
+    description.textContent = descriptionText;
+    description.hidden = !descriptionText;
+    stage.textContent = stageText;
+    stage.hidden = !stageText;
+
+    element.hidden = false;
+    positionPreview(link, element);
+  }
+
+  function hidePreview() {
+    clearTimers();
+    if (activeLink) {
+      activeLink.removeAttribute("aria-describedby");
+      activeLink = null;
+    }
+    if (preview) preview.hidden = true;
+  }
+
+  function scheduleShow(link: HTMLAnchorElement) {
+    window.clearTimeout(hideTimer);
+    if (activeLink === link && preview && !preview.hidden) return;
+    window.clearTimeout(showTimer);
+    showTimer = window.setTimeout(() => showPreview(link), SHOW_DELAY);
+  }
+
+  function scheduleHide() {
+    window.clearTimeout(showTimer);
+    window.clearTimeout(hideTimer);
+    hideTimer = window.setTimeout(hidePreview, HIDE_DELAY);
+  }
+
+  function linkFromTarget(
+    target: EventTarget | null,
+  ): HTMLAnchorElement | null {
+    if (!(target instanceof Element)) return null;
+    return target.closest<HTMLAnchorElement>("a[data-wiki-preview-title]");
+  }
+
+  document.addEventListener("pointerover", (event) => {
+    if (event.pointerType === "touch") return;
+    const link = linkFromTarget(event.target);
+    if (link) scheduleShow(link);
+  });
+
+  document.addEventListener("pointerout", (event) => {
+    if (event.pointerType === "touch") return;
+    const link = linkFromTarget(event.target);
+    if (!link) return;
+    const next = event.relatedTarget;
+    if (
+      next instanceof Node &&
+      (link.contains(next) || preview?.contains(next))
+    ) {
+      return;
+    }
+    scheduleHide();
+  });
+
+  document.addEventListener("focusin", (event) => {
+    const link = linkFromTarget(event.target);
+    if (!link) return;
+    clearTimers();
+    showPreview(link);
+  });
+
+  document.addEventListener("focusout", (event) => {
+    const link = linkFromTarget(event.target);
+    if (!link) return;
+    const next = event.relatedTarget;
+    if (next instanceof Node && preview?.contains(next)) return;
+    scheduleHide();
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") hidePreview();
+  });
+
+  document.addEventListener(
+    "scroll",
+    () => {
+      if (preview && !preview.hidden) hidePreview();
+    },
+    true,
+  );
+  window.addEventListener("resize", hidePreview);
+
+  document.addEventListener("astro:before-swap", () => {
+    clearTimers();
+    activeLink = null;
+    preview = null;
+  });
+</script>

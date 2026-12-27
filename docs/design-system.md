@@ -80,7 +80,7 @@ Breakpoint behavior:
 - **Breadcrumbs and colophon**: mono uppercase, `/` separators marked `aria-hidden`, and plain links rather than pill containers.
 - **Tag presentation**: plain `#tag` links in mono type; tag detail pages use the shared editorial header and `NoteGrid`.
 - **Growth stage badge**: `GrowthStageBadge` is small mono uppercase (`h-5`, `rounded-sm`, `text-micro`), consistent on cards, headers, and changelog entries.
-- **Note header**: breadcrumbs and action bar on one row; title and summary below; growth stage, updated date, reading time in a hairline meta row. Actions are Copy raw, View source, and Download `.md`.
+- **Note header**: breadcrumbs and action bar on one row; title and summary below; growth stage, updated date, reading time in a hairline meta row. Actions are Copy raw, View source, Download `.md`, and—when `SITE.repository` is configured—Edit and History links.
 - **TOC rail**: vertical border rail with `border-l` and active link highlight via `text-foreground`; heading levels indent progressively.
 - **Prose** (`src/assets/styles/prose.css`):
   - H2 has a short accent rule underneath; H3 is serif; H4 uses sans; H5 uses small mono uppercase.
@@ -98,7 +98,7 @@ Avoid gradients, glossy shadows, oversized rounded corners, decorative blobs, an
 - Transitions are short and functional (`transition-colors`, usually 150ms); drawers use 300ms transform/opacity transitions.
 - Respect `prefers-reduced-motion` for non-essential motion (the mobile drawer already disables transitions).
 - Every interactive control needs visible `:focus-visible` styling and a clear accessible name.
-- Search dialog uses `[data-open-search]`, `[data-search-input]`, and `[data-search-result]`; keep these hooks stable for tests.
+- Search dialog uses `[data-open-search]`, `[data-search-input]`, `[data-search-filter-category]`, `[data-search-filter-tag]`, `[data-search-recent-item]`, and `[data-search-result]`; keep these hooks stable for tests. The shortcut dialog opens via `?` or `[data-open-shortcuts]`.
 - Copy code toggles `Copy` to `Copied` and sets `data-copied="true"`; sidebar filter uses `[data-nav-filter]`, `[data-nav-note]`, and `[data-nav-filter-clear]`; theme toggle is `#theme-toggle` with `aria-pressed`.
 
 ## Accessibility Requirements

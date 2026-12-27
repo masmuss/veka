@@ -11,9 +11,23 @@ interface PagefindSearchResult {
   data: () => Promise<PagefindResultData>;
 }
 
+interface PagefindSearchOptions {
+  filters?: Record<string, string>;
+}
+
+interface PagefindRankingOptions {
+  ranking?: {
+    metaWeights?: Record<string, number>;
+  };
+}
+
 export interface PagefindModule {
   init: () => Promise<void>;
-  search: (query: string) => Promise<{ results: PagefindSearchResult[] }>;
+  search: (
+    query: string,
+    options?: PagefindSearchOptions,
+  ) => Promise<{ results: PagefindSearchResult[] }>;
+  options?: (options: PagefindRankingOptions) => Promise<void>;
 }
 
 export function normalizeResultUrl(

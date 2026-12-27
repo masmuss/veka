@@ -1,0 +1,266 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import NoteCard from "@/components/wiki/note/NoteCard.astro";
+import { getVisibleWikiEntries } from "@/lib/wiki/content";
+import { buildAllNotes } from "@/lib/wiki/all-notes";
+import { SITE } from "@/lib/site-config";
+
+const { notes, categories, tags } = buildAllNotes(
+  await getVisibleWikiEntries(),
+);
+
+function formatDate(date: Date): string {
+  return date.toLocaleDateString("en-US", { dateStyle: "medium" });
+}
+
+const selectClass =
+  "h-8 rounded-sm border border-border/70 bg-background px-2 font-mono text-meta uppercase tracking-meta text-foreground outline-none focus-visible:border-foreground focus-visible:ring-2 focus-visible:ring-ring/50";
+---
+
+<BaseLayout
+  title={`All notes - ${SITE.name}`}
+  description={`Browse all ${notes.length} published notes in the ${SITE.name} wiki by title, update time, growth stage, category, or tag.`}
+>
+  <main
+    id="main-content"
+    data-all-index
+    class="mx-auto max-w-5xl px-5 py-14 sm:px-8 md:py-20"
+  >
+    <header class="mb-10 max-w-3xl">
+      <p class="mb-4 font-mono text-meta font-medium uppercase tracking-label text-muted-foreground">
+        Index
+      </p>
+      <h1 class="max-w-3xl text-4xl font-bold leading-display tracking-display text-balance md:text-5xl">
+        All notes
+      </h1>
+      <p class="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground md:text-lg">
+        Every published note in one place. Sort by title, update time, or growth
+        stage, then narrow by category or tag.
+      </p>
+      <div class="mt-6 flex flex-wrap items-center gap-x-2.5 font-mono text-meta uppercase tracking-meta text-muted-foreground">
+        <span>
+          {notes.length} {notes.length === 1 ? "note" : "notes"}
+        </span>
+        <span aria-hidden="true" class="text-muted-foreground/40">
+          /
+        </span>
+        <span>
+          {categories.length} {categories.length === 1 ? "section" : "sections"}
+        </span>
+      </div>
+    </header>
+
+    <section
+      aria-label="Filter and sort notes"
+      data-all-controls
+      class="mb-8 hidden flex-wrap items-center gap-x-4 gap-y-3 border-t border-border/70 pt-5"
+    >
+      <div class="flex items-center gap-2">
+        <label
+          for="all-category"
+          class="font-mono text-meta font-medium uppercase tracking-label text-muted-foreground"
+        >
+          Category
+        </label>
+        <select id="all-category" data-all-category class={selectClass}>
+          <option value="">All categories</option>
+          {categories.map((category) => (
+            <option value={category.slug}>{category.label}</option>
+          ))}
+        </select>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <label
+          for="all-tag"
+          class="font-mono text-meta font-medium uppercase tracking-label text-muted-foreground"
+        >
+          Tag
+        </label>
+        <select id="all-tag" data-all-tag class={selectClass}>
+          <option value="">All tags</option>
+          {tags.map((tag) => (
+            <option value={tag}>#{tag}</option>
+          ))}
+        </select>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <label
+          for="all-sort"
+          class="font-mono text-meta font-medium uppercase tracking-label text-muted-foreground"
+        >
+          Sort
+        </label>
+        <select id="all-sort" data-all-sort class={selectClass}>
+          <option value="title">Title A–Z</option>
+          <option value="updated">Recently updated</option>
+          <option value="growth">Growth stage</option>
+        </select>
+      </div>
+
+      <p
+        data-all-count
+        aria-live="polite"
+        class="font-mono text-meta uppercase tracking-meta text-muted-foreground sm:ml-auto"
+      >
+        {notes.length} {notes.length === 1 ? "note" : "notes"}
+      </p>
+    </section>
+
+    <ol
+      data-all-list
+      class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+    >
+      {notes.map((note) => (
+        <li
+          data-all-note
+          data-sort-title={note.title.toLowerCase()}
+          data-updated={note.updatedAt.valueOf()}
+          data-growth={note.growthStage}
+          data-category={note.category ?? ""}
+          data-tags={JSON.stringify(note.tags)}
+        >
+          <NoteCard
+            slug={note.slug}
+            title={note.title}
+            description={note.description}
+            growthStage={note.growthStage}
+            isPinned={note.isPinned}
+          />
+          <div class="mt-2 flex items-center justify-between gap-3 px-1 font-mono text-meta uppercase tracking-meta text-muted-foreground">
+            <span>{note.categoryLabel ?? "General"}</span>
+            <time datetime={note.updatedAt.toISOString()}>
+              {formatDate(note.updatedAt)}
+            </time>
+          </div>
+        </li>
+      ))}
+    </ol>
+
+    <div
+      data-all-empty
+      class="hidden border-t border-border/70 py-12 text-center"
+    >
+      <p class="text-sm text-muted-foreground">No notes match these filters.</p>
+      <button
+        type="button"
+        data-all-reset
+        class="mt-3 inline-flex min-h-8 items-center rounded-sm border border-border/70 px-3 font-mono text-meta uppercase tracking-meta text-muted-foreground transition-colors hover:border-accent/50 hover:text-foreground"
+      >
+        Clear filters
+      </button>
+    </div>
+  </main>
+</BaseLayout>
+
+<script>
+  const GROWTH_RANK: Record<string, number> = {
+    seedling: 0,
+    budding: 1,
+    evergreen: 2,
+  };
+
+  function noteCountLabel(visible: number, total: number): string {
+    if (visible === total) return `${total} ${total === 1 ? "note" : "notes"}`;
+    return `${visible} of ${total} notes`;
+  }
+
+  function titleOf(note: HTMLElement): string {
+    return note.dataset.sortTitle ?? "";
+  }
+
+  function parseTags(raw: string | undefined): Set<string> {
+    try {
+      const parsed: unknown = JSON.parse(raw ?? "[]");
+      if (!Array.isArray(parsed)) return new Set();
+      return new Set(
+        parsed.filter((tag): tag is string => typeof tag === "string"),
+      );
+    } catch {
+      return new Set();
+    }
+  }
+
+  function initAllNotes() {
+    const root = document.querySelector<HTMLElement>("[data-all-index]");
+    if (!root) return;
+
+    const controls = root.querySelector<HTMLElement>("[data-all-controls]");
+    const list = root.querySelector<HTMLOListElement>("[data-all-list]");
+    const count = root.querySelector<HTMLElement>("[data-all-count]");
+    const empty = root.querySelector<HTMLElement>("[data-all-empty]");
+    const reset = root.querySelector<HTMLButtonElement>("[data-all-reset]");
+    const categorySelect = root.querySelector<HTMLSelectElement>(
+      "[data-all-category]",
+    );
+    const tagSelect = root.querySelector<HTMLSelectElement>("[data-all-tag]");
+    const sortSelect = root.querySelector<HTMLSelectElement>("[data-all-sort]");
+    if (!controls || !list || !categorySelect || !tagSelect || !sortSelect) {
+      return;
+    }
+
+    const notes = Array.from(
+      list.querySelectorAll<HTMLElement>("[data-all-note]"),
+    );
+    const tagSets = new Map(
+      notes.map((note) => [note, parseTags(note.dataset.tags)]),
+    );
+
+    const sortedNotes = (mode: string) => {
+      const sorted = [...notes];
+      if (mode === "updated") {
+        sorted.sort(
+          (a, b) =>
+            Number(b.dataset.updated ?? "0") -
+              Number(a.dataset.updated ?? "0") ||
+            titleOf(a).localeCompare(titleOf(b)),
+        );
+      } else if (mode === "growth") {
+        sorted.sort(
+          (a, b) =>
+            (GROWTH_RANK[a.dataset.growth ?? ""] ?? 0) -
+              (GROWTH_RANK[b.dataset.growth ?? ""] ?? 0) ||
+            titleOf(a).localeCompare(titleOf(b)),
+        );
+      } else {
+        sorted.sort((a, b) => titleOf(a).localeCompare(titleOf(b)));
+      }
+      return sorted;
+    };
+
+    const apply = () => {
+      const category = categorySelect.value;
+      const tag = tagSelect.value;
+      let visibleCount = 0;
+
+      for (const note of notes) {
+        const matchesCategory = !category || note.dataset.category === category;
+        const matchesTag = !tag || Boolean(tagSets.get(note)?.has(tag));
+        const visible = matchesCategory && matchesTag;
+        note.classList.toggle("hidden", !visible);
+        if (visible) visibleCount += 1;
+      }
+
+      list.append(...sortedNotes(sortSelect.value));
+      list.classList.toggle("hidden", visibleCount === 0);
+      empty?.classList.toggle("hidden", visibleCount > 0);
+      if (count) count.textContent = noteCountLabel(visibleCount, notes.length);
+    };
+
+    controls.classList.remove("hidden");
+    controls.classList.add("flex");
+    categorySelect.addEventListener("change", apply);
+    tagSelect.addEventListener("change", apply);
+    sortSelect.addEventListener("change", apply);
+    reset?.addEventListener("click", () => {
+      categorySelect.value = "";
+      tagSelect.value = "";
+      sortSelect.value = "title";
+      apply();
+    });
+    apply();
+  }
+
+  document.addEventListener("astro:page-load", initAllNotes);
+</script>

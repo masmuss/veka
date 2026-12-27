@@ -11,6 +11,8 @@ interface WikiDocument {
   draft: boolean;
   aliases: string[];
   title: string;
+  description: string;
+  growthStage: "seedling" | "budding" | "evergreen";
   createdAt: Date | null;
   updatedAt: Date | null;
   slug?: string;
@@ -54,6 +56,12 @@ export function readWikiDocuments(contentRoot: string): WikiDocument[] {
       draft: data.draft === true,
       aliases: readStringArray(data.aliases),
       title: typeof data.title === "string" ? data.title.trim() : "",
+      description:
+        typeof data.description === "string" ? data.description.trim() : "",
+      growthStage:
+        data.growthStage === "budding" || data.growthStage === "evergreen"
+          ? data.growthStage
+          : "seedling",
       createdAt: parseDate(data.createdAt),
       updatedAt: parseDate(data.updatedAt),
       slug:

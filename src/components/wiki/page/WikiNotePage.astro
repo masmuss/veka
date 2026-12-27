@@ -1,15 +1,19 @@
 ---
 import { render } from "astro:content";
 import WikiLayout from "@/layouts/WikiLayout.astro";
+import type { BacklinkSummary } from "@/lib/wiki/backlinks";
 import type { NoteNavigation } from "@/lib/wiki/navigation";
 import type { NoteSummary } from "@/lib/wiki/notes";
 import { estimateReadingTime } from "@/lib/wiki/reading-time";
+import { buildRepoLinks } from "@/lib/wiki/repo-links";
+import { getSearchCategory } from "@/lib/search/search-filters";
+import { SITE } from "@/lib/site-config";
 import { getNoteSlug } from "@/lib/wiki/slug";
 import type { WikiEntry } from "@/lib/wiki/types";
 
 interface Props {
   entry: WikiEntry;
-  backlinks: NoteSummary[];
+  backlinks: BacklinkSummary[];
   navigation: NoteNavigation;
   related: NoteSummary[];
 }
@@ -20,6 +24,8 @@ const { title, description, createdAt, updatedAt, tags, growthStage } =
   entry.data;
 const readingTime = estimateReadingTime(entry.body ?? "");
 const slug = getNoteSlug(entry);
+const repoLinks = buildRepoLinks(entry.filePath, SITE.repository);
+const category = getSearchCategory(entry) ?? undefined;
 ---
 
 <WikiLayout
@@ -27,9 +33,9 @@ const slug = getNoteSlug(entry);
   description={description}
   headings={headings}
   tags={tags}
+  growthStage={growthStage}
   createdAt={createdAt}
   updatedAt={updatedAt}
-  growthStage={growthStage}
   readingTime={readingTime}
   backlinks={backlinks}
   navigation={navigation}
@@ -37,6 +43,9 @@ const slug = getNoteSlug(entry);
   rawContent={entry.body}
   downloadFilename={slug.split("/").pop()}
   sourceHref={`/raw/${slug}.md`}
+  category={category}
+  editHref={repoLinks?.editHref}
+  historyHref={repoLinks?.historyHref}
 >
   <Content />
 </WikiLayout>

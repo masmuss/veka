@@ -1,4 +1,5 @@
 import { navigate } from "astro:transitions/client";
+import { addRecentSearch, parseRecentSearches } from "./recent-searches";
 import {
   formatResultCount,
   isSafeResultUrl,
@@ -8,6 +9,8 @@ import {
 } from "./search-results";
 
 const MAX_RESULTS = 10;
+const RECENT_SEARCHES_KEY = "veka:recent-searches";
+const TITLE_META_WEIGHT = 8;
 
 function readBooleanProperty(value: object, key: string): boolean | undefined {
   const candidate: unknown = Reflect.get(value, key);
@@ -52,6 +55,8 @@ class SearchController {
   private dialogRoot: HTMLElement;
   private isOpen = false;
   private query = "";
+  private category = "";
+  private tag = "";
   private results: PagefindResultData[] = [];
   private isSearching = false;
   private isSearchUnavailable = false;
@@ -71,6 +76,11 @@ class SearchController {
     empty: HTMLDivElement | null;
     unavailable: HTMLDivElement | null;
     hint: HTMLDivElement | null;
+    recent: HTMLDivElement | null;
+    recentList: HTMLDivElement | null;
+    recentClear: HTMLButtonElement | null;
+    filterCategory: HTMLSelectElement | null;
+    filterTag: HTMLSelectElement | null;
     spinner: HTMLDivElement | null;
     escBtn: HTMLButtonElement | null;
   };
@@ -99,6 +109,11 @@ class SearchController {
         empty: null,
         unavailable: null,
         hint: null,
+        recent: null,
+        recentList: null,
+        recentClear: null,
+        filterCategory: null,
+        filterTag: null,
         spinner: null,
         escBtn: null,
       };
@@ -114,12 +129,34 @@ class SearchController {
         "[data-search-unavailable]",
       ),
       hint: content.querySelector<HTMLDivElement>("[data-search-hint]"),
+      recent: content.querySelector<HTMLDivElement>("[data-search-recent]"),
+      recentList: content.querySelector<HTMLDivElement>(
+        "[data-search-recent-list]",
+      ),
+      recentClear: content.querySelector<HTMLButtonElement>(
+        "[data-search-recent-clear]",
+      ),
+      filterCategory: content.querySelector<HTMLSelectElement>(
+        "[data-search-filter-category]",
+      ),
+      filterTag: content.querySelector<HTMLSelectElement>(
+        "[data-search-filter-tag]",
+      ),
       spinner: content.querySelector<HTMLDivElement>("[data-search-spinner]"),
       escBtn: content.querySelector<HTMLButtonElement>("[data-search-esc]"),
     };
   }
 
   private setupEventListeners() {
+    document.addEventListener("keydown", this.onKeydownBound);
+    this.setupDialogEvents();
+    this.setupListEvents();
+    this.setupInputEvents();
+    this.setupFilterEvents();
+    this.setupRecentEvents();
+  }
+
+  private setupDialogEvents() {
     this.dialogRoot.addEventListener("dialog:change", (event) => {
       if (!(event instanceof CustomEvent)) return;
       const detail: unknown = event.detail;
@@ -128,19 +165,16 @@ class SearchController {
       if (isOpen === undefined) return;
       this.isOpen = isOpen;
       if (this.isOpen) {
+        this.render();
         requestAnimationFrame(() => this.el.input?.focus());
       } else {
         this.reset();
       }
     });
+  }
 
-    document.addEventListener("keydown", this.onKeydownBound);
+  private setupListEvents() {
     this.el.escBtn?.addEventListener("click", () => this.emit("close"));
-    this.el.input?.addEventListener("input", (e) => {
-      if (!(e.currentTarget instanceof HTMLInputElement)) return;
-      this.query = e.currentTarget.value;
-      this.handleSearch();
-    });
     this.el.list?.addEventListener(
       "mouseover",
       this.onListMouseover.bind(this),
@@ -150,6 +184,46 @@ class SearchController {
       if (event.target.closest("[data-search-result]")) {
         this.closeSearch();
       }
+    });
+  }
+
+  private setupInputEvents() {
+    this.el.input?.addEventListener("input", (e) => {
+      if (!(e.currentTarget instanceof HTMLInputElement)) return;
+      this.query = e.currentTarget.value;
+      this.handleSearch();
+    });
+  }
+
+  private setupFilterEvents() {
+    this.el.filterCategory?.addEventListener("change", (e) => {
+      if (!(e.currentTarget instanceof HTMLSelectElement)) return;
+      this.category = e.currentTarget.value;
+      this.handleSearch();
+    });
+    this.el.filterTag?.addEventListener("change", (e) => {
+      if (!(e.currentTarget instanceof HTMLSelectElement)) return;
+      this.tag = e.currentTarget.value;
+      this.handleSearch();
+    });
+  }
+
+  private setupRecentEvents() {
+    this.el.recentList?.addEventListener("click", (event) => {
+      if (!(event.target instanceof Element)) return;
+      const button = event.target.closest<HTMLButtonElement>(
+        "[data-search-recent-item]",
+      );
+      const term = button?.dataset.searchRecentItem;
+      if (!term) return;
+      this.query = term;
+      if (this.el.input) this.el.input.value = term;
+      this.el.input?.focus();
+      this.handleSearch();
+    });
+    this.el.recentClear?.addEventListener("click", () => {
+      this.writeRecentSearches([]);
+      this.renderRecentSearches();
     });
   }
 
@@ -179,6 +253,11 @@ class SearchController {
     }
     this.pagefind = loaded;
     await this.pagefind.init();
+    if (this.pagefind.options) {
+      await this.pagefind.options({
+        ranking: { metaWeights: { title: TITLE_META_WEIGHT } },
+      });
+    }
   }
 
   private loadPagefind(): Promise<void> {
@@ -202,14 +281,45 @@ class SearchController {
   }
 
   private closeSearch() {
-    this.query = "";
-    this.clearSearchState();
+    this.reset();
     this.emit("close");
   }
 
   private reset() {
     this.query = "";
+    this.category = "";
+    this.tag = "";
+    if (this.el.input) this.el.input.value = "";
+    if (this.el.filterCategory) this.el.filterCategory.value = "";
+    if (this.el.filterTag) this.el.filterTag.value = "";
     this.clearSearchState();
+  }
+
+  private readRecentSearches(): string[] {
+    try {
+      return parseRecentSearches(
+        window.localStorage.getItem(RECENT_SEARCHES_KEY),
+      );
+    } catch {
+      return [];
+    }
+  }
+
+  private writeRecentSearches(searches: string[]) {
+    try {
+      window.localStorage.setItem(
+        RECENT_SEARCHES_KEY,
+        JSON.stringify(searches),
+      );
+    } catch {
+      /* Storage can be unavailable in private browsing; recents are optional. */
+    }
+  }
+
+  private rememberSearch(trimmed: string) {
+    this.writeRecentSearches(
+      addRecentSearch(this.readRecentSearches(), trimmed),
+    );
   }
 
   private clearSearchState() {
@@ -265,6 +375,7 @@ class SearchController {
 
       this.totalResults = total;
       this.applySearchResults(results);
+      this.rememberSearch(trimmed);
     } catch {
       if (this.isCurrentRequest(requestId)) {
         this.isSearchUnavailable = true;
@@ -288,7 +399,10 @@ class SearchController {
       return { results: [], total: 0 };
     }
 
-    const search = await this.pagefind.search(trimmed);
+    const filters: Record<string, string> = {};
+    if (this.category) filters.category = this.category;
+    if (this.tag) filters.tag = this.tag;
+    const search = await this.pagefind.search(trimmed, { filters });
     const limited = search.results.slice(0, MAX_RESULTS);
     const results = await Promise.all(limited.map((r) => r.data()));
     return { results, total: search.results.length };
@@ -331,6 +445,7 @@ class SearchController {
     this.el.empty?.classList.add("hidden");
     this.el.list?.classList.remove("hidden");
     this.el.status?.classList.remove("hidden");
+    this.hideRecentSearches();
     this.setActiveDescendant(this.selectedIndex);
     if (this.el.count) {
       this.el.count.textContent = formatResultCount(
@@ -415,6 +530,7 @@ class SearchController {
     }
     this.el.list?.classList.add("hidden");
     this.el.status?.classList.add("hidden");
+    this.hideRecentSearches();
     this.setActiveDescendant(null);
   }
 
@@ -425,6 +541,7 @@ class SearchController {
     this.el.status?.classList.add("hidden");
     this.el.unavailable?.classList.remove("hidden");
     this.el.input?.setAttribute("aria-expanded", "false");
+    this.hideRecentSearches();
     this.setActiveDescendant(null);
   }
 
@@ -434,6 +551,37 @@ class SearchController {
     this.el.list?.classList.add("hidden");
     this.el.status?.classList.add("hidden");
     this.setActiveDescendant(null);
+    this.renderRecentSearches();
+  }
+
+  private hideRecentSearches() {
+    this.el.recent?.classList.add("hidden");
+  }
+
+  private renderRecentSearches() {
+    const container = this.el.recent;
+    const list = this.el.recentList;
+    if (!container || !list) return;
+
+    const searches = this.readRecentSearches();
+    if (searches.length === 0) {
+      list.replaceChildren();
+      container.classList.add("hidden");
+      return;
+    }
+
+    list.replaceChildren(
+      ...searches.map((term) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.dataset.searchRecentItem = term;
+        button.className =
+          "inline-flex min-h-6 items-center rounded-sm border border-border/70 bg-background/60 px-2 font-mono text-meta text-muted-foreground transition-colors hover:border-accent/50 hover:text-foreground";
+        button.textContent = term;
+        return button;
+      }),
+    );
+    container.classList.remove("hidden");
   }
 
   private onKeydown(e: KeyboardEvent) {

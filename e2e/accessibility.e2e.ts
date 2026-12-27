@@ -7,6 +7,7 @@ const pages = [
   { name: "category", path: "/wiki/architecture/" },
   { name: "changelog", path: "/changelog/" },
   { name: "tags", path: "/tags/" },
+  { name: "all notes", path: "/all/" },
   { name: "404", path: "/404.html" },
 ];
 
@@ -26,6 +27,35 @@ test("note page has no axe violations in dark mode", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/wiki/notes/markdown-kitchen-sink/");
   await expect(page.locator("html")).toHaveClass(/\bdark\b/);
+
+  const results = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .analyze();
+
+  expect(results.violations).toEqual([]);
+});
+
+test("shortcuts dialog has no axe violations", async ({ page }) => {
+  await page.goto("/");
+  await page.keyboard.press("?");
+  await expect(
+    page.getByRole("heading", { name: "Keyboard shortcuts" }),
+  ).toBeVisible();
+
+  const results = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .analyze();
+
+  expect(results.violations).toEqual([]);
+});
+
+test("search dialog has no axe violations", async ({ page }) => {
+  await page.goto("/");
+  await page.keyboard.press("ControlOrMeta+k");
+  await page.locator("[data-search-input]").fill("security");
+  await expect(page.locator("[data-search-result]").first()).toBeVisible({
+    timeout: 10_000,
+  });
 
   const results = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
